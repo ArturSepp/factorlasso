@@ -79,7 +79,9 @@ numpy/pandas/scipy/cvxpy — no numba, no custom coordinate descent. The solver 
   asset's loadings, FCGL over a cluster's assets on each factor);
 - you want **group-level selection with within-group elementwise sparsity** (sparse group LASSO);
 - you want the **sign coherence within a group to be soft** (cooperative LASSO) or a
-  **per-response univariate-guided** estimator with no grouping (UniLasso).
+  **per-response univariate-guided** estimator with no grouping (UniLasso);
+- you need a **dense ridge baseline** with the same time weighting, missing-data handling and
+  fitted-result interface (added in the 1.1.0 development source; publication is separate).
 
 ### Key differentiators
 
@@ -95,7 +97,11 @@ solver consumes, pooling per `model_type` (per response for LASSO, per group or 
 cluster for the grouped modes). `auto_sign_threshold_t` (default `0.75`, not a significance test)
 pins factors below the noise floor to zero; explicit sign entries override the derived matrix
 per cell; `auto_sign_adaptive_weights=True` adds Zou (2006) adaptive L1 weights from the same
-slopes. See [gated cluster-pooled signs](docs/gated_cluster_pooled_signs.md) and
+slopes. The default single-factor sign-guided Lasso uses `auto_sign_method='single_factor_sign_guided'`.
+The sign-guided Lasso uses `auto_sign_method='multi_factor_sign_guided'` and takes its signs
+from pooled multi-factor regressions (WLS, date-score HC1). Both rules use single-factor slopes for
+the adaptive weights. The standalone gate is `compute_sign_guided_gate`. See
+[gated cluster-pooled signs](docs/gated_cluster_pooled_signs.md) and
 [adaptive penalty weights](docs/adaptive_penalty_weights.md).
 
 **3. Prior-centered regularisation.** `factors_beta_prior` penalises `‖β − β₀‖` instead of
@@ -228,7 +234,7 @@ tactical asset allocation and the MATF-CMA framework for capital market assumpti
 | Paper | Implemented analytics | Where |
 |---|---|---|
 | Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with Cluster-Grouped Sign Constraints in Python*, submitted to the Journal of Statistical Software | The estimator: `LassoModel` with its model types, sign constraints, priors, cross-validation, residual diagnostics and factor covariance assembly; sklearn interoperability | [sparse factor model](docs/sparse_factor_model.md), [software design](docs/software_design.md), [research availability](docs/scientific-replication.md) (manuscript and replication workspace retained locally) |
-| Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression*, revised working manuscript prepared for Computational Statistics | Cluster-pooled sign screening (`auto_sign_constraints`, `auto_sign_threshold_t`), matched fitted-estimator comparisons and limitations; the revised experiments do not validate adaptive weights or prior targets | [gated cluster-pooled signs](docs/gated_cluster_pooled_signs.md), [`papers/sign_pooling_2026/`](papers/sign_pooling_2026/) (approved manuscript, figures, replication code and tests) |
+| Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression*, revised working manuscript prepared for Computational Statistics | Cluster-pooled sign screening (`auto_sign_constraints`, `auto_sign_threshold_t`), matched fitted-estimator comparisons and limitations; the revised experiments do not validate adaptive weights or prior targets | [gated cluster-pooled signs](docs/gated_cluster_pooled_signs.md), [research availability](docs/scientific-replication.md) (current manuscript and replication maintained privately) |
 | Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios*, The Journal of Portfolio Management 52(4), 86–120 | The loadings that feed the ROSAA risk model, consumed through `factormodels` and `optimalportfolios` | [portfolio risk models](docs/app_portfolio_risk_models.md) |
 | Sepp, A., Hansen, E. and Kastenholz, M. (2026), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [SSRN 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](docs/factor_covariance_assembly.md) |
 
@@ -250,6 +256,7 @@ The [software design](docs/software_design.md) page draws the imports and the
 | `LassoModelType` | Penalty | Selected by | Article | Example |
 |---|---|---|---|---|
 | `LASSO` | `λ ‖β − β₀‖₁` with per-element sign constraints | default | [sign constraints and priors](docs/sign_constraints_and_priors.md) | [`sign_constraints_and_priors.py`](examples/docs/sign_constraints_and_priors.py) |
+| `RIDGE` | `λ ‖β‖²_F`, zero-centred and unconstrained | `model_type=RIDGE`; tune `reg_lambda` separately | [ridge baseline](docs/sparse_factor_model.md#ridge-baseline) | [`sparse_factor_model.py`](examples/docs/sparse_factor_model.py) |
 | `GROUP_LASSO` | group L2 over supplied `group_data` | `group_data` | [group penalties](docs/group_penalties_hcgl_fcgl.md) | [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
 | `HIERARCHICAL_CLUSTER_GROUP_LASSO` | `(1−α) λ Σ_g w_g ‖β_g − β₀‖_{2,1} + α λ ‖β − β₀‖₁` over each asset's loading row, clusters discovered from the response correlation | `cutoff_fraction` or `n_clusters`, `span`, `l1_weight` | [group penalties](docs/group_penalties_hcgl_fcgl.md), [cluster discovery](docs/cluster_discovery.md) | [`cluster_discovery.py`](examples/docs/cluster_discovery.py) |
 | `FACTOR_CLUSTER_GROUP_LASSO` | `(1−α) λ Σ_g w_g Σ_j ‖β_{g,j} − β⁰_{g,j}‖₂ + α λ ‖β − β⁰‖₁` over a cluster's assets on each factor | as HCGL | [group penalties](docs/group_penalties_hcgl_fcgl.md) | [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
@@ -359,7 +366,7 @@ their figures.
 
 | Method | Implementation | Article · script |
 |---|---|---|
-| Gated cluster-pooled sign derivation and screening threshold | `auto_sign_constraints`, `auto_sign_threshold_t`, `derived_signs_` | [article](docs/gated_cluster_pooled_signs.md) · [`gated_cluster_pooled_signs.py`](examples/docs/gated_cluster_pooled_signs.py) |
+| Gated cluster-pooled sign derivation and screening threshold (sign-guided and single-factor sign-guided Lasso) | `auto_sign_constraints`, `auto_sign_method`, `auto_sign_threshold_t`, `derived_signs_`, `compute_sign_guided_gate` | [article](docs/gated_cluster_pooled_signs.md) · [`gated_cluster_pooled_signs.py`](examples/docs/gated_cluster_pooled_signs.py) |
 | Adaptive L1 and adaptive group weights (Zou 2006; Wang and Leng 2008) | `auto_sign_adaptive_weights`, `auto_sign_adaptive_gamma`, `auto_sign_adaptive_floor` | [article](docs/adaptive_penalty_weights.md) · [`adaptive_penalty_weights.py`](examples/docs/adaptive_penalty_weights.py) |
 | HCGL and FCGL group penalties, sparse-group mixing | `HIERARCHICAL_CLUSTER_GROUP_LASSO`, `FACTOR_CLUSTER_GROUP_LASSO`, `l1_weight` | [article](docs/group_penalties_hcgl_fcgl.md) · [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
 | Distance transforms, dependence measures, dominant common-mode removal | `DistanceTransform`, `DependenceMeasure`, `ClusterCorrelationTransform` | [cluster discovery](docs/cluster_discovery.md), [common-mode removal](docs/common_mode_removal.md) · [`common_mode_removal.py`](examples/docs/common_mode_removal.py) |
@@ -405,7 +412,7 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
   title   = {factorlasso: Sparse Multi-Output Factor-Model Estimation in
              {Python}},
   year    = {2026},
-  version = {1.0.6},
+  version = {1.1.0},
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 

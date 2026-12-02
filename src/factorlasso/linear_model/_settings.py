@@ -57,6 +57,30 @@ def validate_loss_mode(model) -> None:
                          'loss_normalization must be sample')
 
 
+def validate_ridge_mode(model) -> None:
+    """Keep ridge an explicit zero-centred, unconstrained quadratic baseline."""
+    if model.model_type != LassoModelType.RIDGE:
+        return
+    value = model.reg_lambda
+    if (isinstance(value, (bool, np.bool_))
+            or not isinstance(value, (int, float, np.integer, np.floating))
+            or np.isnan(value) or value < 0):
+        raise ValueError('RIDGE reg_lambda must be nonnegative (positive infinity is allowed)')
+    for name in ('auto_sign_constraints', 'auto_sign_adaptive_weights', 'apply_ols_prior',
+                 'nonneg'):
+        if getattr(model, name):
+            raise ValueError(f'{name} is not supported by the RIDGE baseline')
+    for name in ('factors_beta_loading_signs', 'factors_beta_prior', 'factor_for_prior',
+                 'group_data', 'n_clusters', 'excluded_factors', 'auto_sign_excluded_factors',
+                 'expert_prior_bound_n_std', 'expert_prior_exposure_budget'):
+        if getattr(model, name) is not None:
+            raise ValueError(f'{name} is not supported by the RIDGE baseline')
+    if model.l1_weight != 0.0 or model.group_penalty != 'normalized':
+        raise ValueError('RIDGE takes no group or L1 penalty; keep their default settings')
+    if model.expert_prior_budget_rule != 'n_std':
+        raise ValueError('expert_prior_budget_rule is not supported by the RIDGE baseline')
+
+
 def validate_sign_inputs_mode(model) -> None:
     """Reject hard sign inputs for the solvers that cannot enforce them."""
     validate_exclusion_settings(model)
@@ -137,8 +161,10 @@ def validate_ols_prior_mode(model) -> None:
 def validate_configuration(model) -> None:
     """Construction-time checks of every configuration parameter."""
     validate_loss_mode(model)
+    validate_ridge_mode(model)
     validate_ols_prior_mode(model)
     validate_sign_inputs_mode(model)
+    validate_sign_method(model)
     if _mode_spec(model.model_type).grouping == "user" and model.group_data is None:
         raise ValueError(
             "group_data must be provided for model_type="
@@ -236,17 +262,52 @@ def validate_configuration(model) -> None:
 def validate_fit_modes(model) -> None:
     """Fit-time repeat of the mode checks; parameters may have changed since construction."""
     validate_loss_mode(model)
+    validate_ridge_mode(model)
     validate_ols_prior_mode(model)
     validate_sign_inputs_mode(model)
 
 
 def validate_sign_settings(model) -> None:
     """Fit-time checks of the automatic-sign span and variance settings."""
+    validate_sign_method(model)
     _validate_span(model.auto_sign_ewma_span, name="auto_sign_ewma_span")
     if model.auto_sign_variance not in ('date', 'independent'):
         raise ValueError("auto_sign_variance must be 'date' or 'independent'")
     if model.auto_sign_use_fit_span and model.auto_sign_ewma_span is not None:
         raise ValueError("select either auto_sign_use_fit_span or auto_sign_ewma_span")
+
+
+#: Canonical sign rules and their warning-free historical spellings.
+SIGN_METHODS = ('multi_factor_sign_guided', 'single_factor_sign_guided')
+LEGACY_SIGN_METHODS = {
+    'sign_guided': 'multi_factor_sign_guided',
+    'conditional': 'multi_factor_sign_guided',
+    'ols_sign_guided': 'single_factor_sign_guided',
+    'marginal': 'single_factor_sign_guided',
+}
+
+
+def resolve_sign_method(value) -> str:
+    """Return the canonical spelling of an ``auto_sign_method`` value.
+
+    Historical spellings resolve to the same two rules. The constructor retains
+    the supplied spelling, while fitted attributes record the canonical value.
+    """
+    if isinstance(value, str) and value in LEGACY_SIGN_METHODS:
+        return LEGACY_SIGN_METHODS[value]
+    if isinstance(value, str) and value in SIGN_METHODS:
+        return value
+    raise ValueError(
+        f"auto_sign_method must be one of {SIGN_METHODS} "
+        f"(aliases {tuple(LEGACY_SIGN_METHODS)} are also accepted), got {value!r}"
+    )
+
+
+def validate_sign_method(model) -> None:
+    """Validate opt-in evidence and failure policy without changing legacy settings."""
+    resolve_sign_method(model.auto_sign_method)
+    if model.auto_sign_on_unidentified not in ('raise','release'):
+        raise ValueError("auto_sign_on_unidentified must be 'raise' or 'release'")
 
 
 def validate_excluded_factors(model, x: pd.DataFrame) -> None:

@@ -8,6 +8,8 @@ on:
   workflow_call:
 
 env:
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   MPLBACKEND: Agg
 
@@ -19,7 +21,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Install uv and Python
-      uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         python-version: "3.12"
 
@@ -27,11 +29,6 @@ jobs:
       run: |
         python .github/scripts/check_paper_policy.py
         python .github/scripts/paper_policy_test.py
-
-    - name: Check offline paper replication
-      run: |
-        uv sync --locked --group test
-        uv run --no-sync python -m unittest discover -s papers/sign_pooling_2026/replication/tests -p 'test_*.py'
 
     - name: Check lint and stack invariants
       run: uv run --locked --only-group lint ruff check src/factorlasso tests

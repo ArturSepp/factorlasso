@@ -1,9 +1,10 @@
 """
-LASSO and Group LASSO factor model estimation using CVXPY.
+Sparse and ridge factor model estimation using CVXPY.
 
 Implements sparse multi-output regression with support for:
 
 - **Standard L1 LASSO** — element-wise sparsity
+- **Ridge** — zero-centred squared-L2 shrinkage without loading restrictions
 - **Group LASSO** with predefined groups — structured sparsity
 - **Hierarchical Clustering Group LASSO (HCGL)** — data-driven group
   discovery via Ward's method, then Group LASSO with adaptive penalties
@@ -80,10 +81,10 @@ from factorlasso.utils._panel import get_x_y_np
 @dataclass
 class LassoModel:
     """
-    Configurable LASSO / Group LASSO / HCGL factor model estimator.
+    Configurable sparse or ridge factor model estimator.
 
-    Estimates the model ``Y_t = α + β X_t + ε_t`` with sparse β using
-    L1 (LASSO) or Group L2/L1 (Group LASSO) regularisation via CVXPY.
+    Estimates the model ``Y_t = α + β X_t + ε_t`` using L1 (LASSO),
+    group norms or squared-L2 (ridge) regularisation via CVXPY.
 
     The API follows scikit-learn conventions:
 
@@ -110,12 +111,14 @@ class LassoModel:
 
     Enforced by ``LASSO``, ``GROUP_LASSO``, ``HIERARCHICAL_CLUSTER_GROUP_LASSO``
     and ``FACTOR_CLUSTER_GROUP_LASSO``; rejected with ``ValueError`` by
-    ``UNILASSO`` and the cooperative modes, whose solvers take none.
+    ``UNILASSO``, ``RIDGE`` and the cooperative modes, whose solvers take none.
 
     Prior-centered regularisation
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     ``factors_beta_prior`` is ``(N × M)``.  The penalty becomes
-    ``‖β − β₀‖`` instead of ``‖β‖``.
+    ``‖β − β₀‖`` instead of ``‖β‖``. ``RIDGE`` is a zero-centred
+    baseline and rejects prior targets, automatic signs, adaptive weights,
+    hard exclusions and nondefault group penalties rather than ignoring them.
 
     Parameters
     ----------
@@ -129,12 +132,14 @@ class LassoModel:
         ``COOPERATIVE_GROUP_LASSO`` (cooperative-LASSO on an external
         partition, soft within-block sign coherence), or
         ``COOPERATIVE_CLUSTER_GROUP_LASSO`` (cooperative-LASSO on the
-        discovered partition).  HCGL and FCGL impose a hard pooled sign only
+        discovered partition), or ``RIDGE`` (zero-centred squared-L2, no
+        grouping, signs or priors). HCGL and FCGL impose a hard pooled sign only
         when ``auto_sign_constraints=True``.  ``UNILASSO`` and the two
         cooperative modes take no sign constraint: ``factors_beta_loading_signs``
         and ``nonneg=True`` raise ``ValueError`` with them, derived signs are
         not enforced and ``derived_signs_`` stays ``None``; the cooperative
-        penalty encourages sign coherence softly.
+        penalty encourages sign coherence softly. Ridge also rejects automatic
+        sign derivation rather than calculating unused signs.
     loss_normalization : {"sample", "weight_sum"}, default "sample"
         ``sample`` preserves the historical loss divided by panel row count.
         ``weight_sum`` divides each response's weighted squared error by its
@@ -145,9 +150,13 @@ class LassoModel:
         old fit. This option does not change signs, targets or diagnostic SSE units.
         UniLasso retains its separate unweighted loss and rejects ``weight_sum``.
     reg_lambda : float, default 1e-5
-        Penalty strength multiplying the L1 and group terms. Its scale depends
+        Penalty strength multiplying the L1, group or squared-L2 terms. Its scale depends
         on ``loss_normalization``, the observation frequency and the return
         units; ``LassoModelCV`` selects it on expanding time-series splits.
+        Ridge requires a nonnegative value: zero is minimum-norm weighted least
+        squares and positive infinity gives exactly zero loadings. Its objective
+        is the stated squared loss plus ``reg_lambda * sum(beta**2)``, without
+        a one-half factor. Factors are not automatically standardized.
     span : float, optional
         EWMA span for observation weighting.  Must be ≥ 1 when provided.
         Float accepted — integer is the common case, but the recursion
@@ -338,6 +347,25 @@ class LassoModel:
         Excluded factor columns remain exempt. Non-NaN entries of
         ``factors_beta_loading_signs`` take precedence over both prior and
         detected signs. Adaptive weights retain the original detected values.
+    auto_sign_method : {"single_factor_sign_guided", "multi_factor_sign_guided"}
+        Default "single_factor_sign_guided". This rule pools single-factor OLS signs within each
+        response group. The sign-guided Lasso takes its signs from a pooled
+        multi-factor WLS regression with a shared group intercept and date-clustered
+        HC1. It uses observed cells and preserves original-grid EWMA ages.
+        Explicit signs, exclusions, priors and expert bounds retain precedence.
+        Adaptive penalties use the pooled single-factor signs and slope magnitudes
+        for either rule. The single-factor aliases "ols_sign_guided" and "marginal"
+        and the multi-factor aliases "sign_guided" and "conditional" remain accepted
+        without warnings.
+    auto_sign_on_unidentified : {"raise", "release"}, default "raise"
+        Multi-factor screening raises for insufficient dates or deficient design
+        rank. Explicit release warns and records missing automatic restrictions
+        and evidence for that group. This policy is inert for single-factor screening.
+        ``sign_group_diagnostics_`` records group support and status, and
+        ``auto_sign_method_`` records the canonical spelling of the rule.
+        When adaptive weights are enabled, ``adaptive_detected_signs_`` and
+        ``adaptive_sign_slopes_`` hold their pooled single-factor evidence and
+        ``adaptive_sign_method_`` records "single_factor_sign_guided".
     auto_sign_threshold_t : float, optional, default 0.75
         Noise-floor gate on the univariate screening statistic. For finite
         positive thresholds, cells whose absolute statistic falls below it
@@ -361,7 +389,9 @@ class LassoModel:
         gate). ``"date"`` sums scores by date and retains within-date response
         covariance. It assumes independent dates; it is not HAC inference.
         Both are screening rules without calibrated p-values. The variance
-        choice changes gates, not raw slopes.
+        choice changes gates, not raw slopes. Sign-guided screening always uses
+        date-clustered HC1; this option still controls the pooled single-factor
+        evidence retained for its adaptive penalties.
     auto_sign_adaptive_weights : bool, default False
         If True, together with ``auto_sign_constraints=True``, each cell's L1
         penalty is weighted by ``1 / max(|b|, floor) ** gamma`` of its pooled
@@ -737,6 +767,15 @@ class LassoModel:
     excluded_factors: Optional[Union[Mapping, pd.Series]] = None
     excluded_factor_mask_: Optional[pd.DataFrame] = field(default=None, init=False)
 
+    # Preserve the historical single-factor default and constructor field order.
+    auto_sign_method: str = 'single_factor_sign_guided'
+    auto_sign_on_unidentified: str = 'raise'
+    auto_sign_method_: Optional[str] = field(default=None, init=False)
+    sign_group_diagnostics_: Optional[pd.DataFrame] = field(default=None, init=False)
+    adaptive_sign_method_: Optional[str] = field(default=None, init=False)
+    adaptive_detected_signs_: Optional[pd.DataFrame] = field(default=None, init=False)
+    adaptive_sign_slopes_: Optional[pd.DataFrame] = field(default=None, init=False)
+
     def __post_init__(self):
         """Validate the configuration; see :mod:`factorlasso.linear_model._settings`."""
         validate_configuration(self)
@@ -1023,7 +1062,7 @@ class LassoModel:
         ``reg_lambda``-independent derivation (clustering, signs, adaptive
         weights) is computed once via :meth:`_prepare_fit` and the penalty
         path is solved with :func:`solve_group_lasso_path`, which reuses one
-        canonical form across the grid. LASSO, the cooperative estimators,
+        canonical form across the grid. LASSO, ridge, the cooperative estimators,
         and UniLasso have no path solver, so each grid point is a full
         :meth:`fit`. Cluster-mean budgets also use full fits because the budgets
         depend on the first-pass coefficients at the current penalty.

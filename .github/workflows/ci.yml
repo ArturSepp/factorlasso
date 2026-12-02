@@ -1,6 +1,6 @@
 # SHARED CI CORE v1.0 — T2 — synced 2026-08-22
 name: CI
-run-name: ${{ github.event_name == 'schedule' && 'Dependency compatibility (live resolution)' || 'CI' }}
+run-name: ${{ (github.event_name == 'schedule' || inputs.live_dependencies) && 'Dependency compatibility (live resolution)' || 'CI' }}
 
 permissions:
   contents: read
@@ -10,8 +10,19 @@ on:
   schedule:
     - cron: "37 3 * * *"
   workflow_dispatch:
+    inputs:
+      live_dependencies:
+        description: Resolve current dependencies as in scheduled CI
+        type: boolean
+        default: false
 
 env:
+  # FontTools 4.69.0 shipped only a few CPython 3.11 wheels and no source archive.
+  LIVE_UPGRADE_ARGS: --upgrade --upgrade-package fonttools!=4.69.0
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
+  PIP_RETRIES: "5"
+  PIP_TIMEOUT: "60"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   MPLBACKEND: Agg
 
@@ -24,7 +35,8 @@ jobs:
       fail-fast: false
       # The full OS × Python product is an existing FactorLasso compatibility gate.
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Pin Intel macOS while the hosted ARM pool fails runner allocation.
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
         include:
           - {os: ubuntu-latest, python-version: "3.12", primary: true}
@@ -32,7 +44,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Install uv and Python ${{ matrix.python-version }}
-      uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         python-version: ${{ matrix.python-version }}
 
@@ -41,7 +53,7 @@ jobs:
       # Resolution is retried because observed failures are transport failures, not test failures.
       shell: bash
       run: |
-        sync_cmd=(uv sync --group test ${{ github.event_name == 'schedule' && '--upgrade' || '--locked' }})
+        sync_cmd=(uv sync --group test ${{ (github.event_name == 'schedule' || inputs.live_dependencies) && env.LIVE_UPGRADE_ARGS || '--locked' }})
         for attempt in 1 2 3; do
           if "${sync_cmd[@]}"; then exit 0; fi
           if [ "$attempt" -eq 3 ]; then echo "::error::uv sync failed after 3 attempts"; exit 1; fi
@@ -66,7 +78,7 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Install uv and Python
-      uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
       with:
         python-version: "3.12"
 
@@ -122,7 +134,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.12"
           enable-cache: false
@@ -139,14 +151,14 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: "3.10"
       - name: Keep the test environment outside the checkout
         run: echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/lowest-dependencies" >> "$GITHUB_ENV"
       - name: Resolve a fresh lowest-direct test environment
         # Upgrade ignores lockfile preference; this job never commits its experimental lock.
-        run: uv sync --python 3.10 --resolution lowest-direct --upgrade --group test
+        run: uv sync --python 3.10 --resolution lowest-direct ${{ env.LIVE_UPGRADE_ARGS }} --group test
       - name: Record installed versions
         run: uv pip freeze --python "$UV_PROJECT_ENVIRONMENT/bin/python"
       - name: Check optional dependencies stay outside package-root import

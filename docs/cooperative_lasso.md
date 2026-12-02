@@ -105,6 +105,7 @@ def fit_three(x: pd.DataFrame, y: pd.DataFrame, reg_lambda: float = REG_LAMBDA) 
     hard = fl.LassoModel(
         model_type=fl.LassoModelType.FACTOR_CLUSTER_GROUP_LASSO,
         reg_lambda=reg_lambda,
+        auto_sign_method="single_factor_sign_guided",
         auto_sign_constraints=True,
         auto_sign_threshold_t=None,
     ).fit(x=x, y=y, external_clusters=CLUSTERS)
@@ -181,7 +182,7 @@ python examples/docs/cooperative_lasso.py
   DOI 10.1214/11-AOAS520.
 - Sepp, A., and Kastenholz, M. A. (2026a). Gated Cluster-Pooled Sign Constraints for Multi-Output
   Sparse Regression. Revised working manuscript; prepared for *Computational Statistics*.
-  [Manuscript](../papers/sign_pooling_2026/paper/article.pdf).
+  Current manuscript and replication maintained privately.
 - Sepp, A., and Kastenholz, M. A. (2026b). factorlasso: Sparse Multi-Output Regression with
   Cluster-Grouped Sign Constraints in Python. Submitted to the *Journal of Statistical
   Software*. Manuscript retained locally; not distributed in this checkout.

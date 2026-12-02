@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  UV_HTTP_RETRIES: "5"
+  UV_HTTP_TIMEOUT: "60"
+  PIP_RETRIES: "5"
+  PIP_TIMEOUT: "60"
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -38,7 +44,7 @@ jobs:
           repository: ${{ matrix.repository }}
           ref: ${{ matrix.commit }}
           path: consumer
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
         with:
           python-version: "3.12"
           version: "0.12.23"

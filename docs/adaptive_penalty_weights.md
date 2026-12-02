@@ -104,6 +104,7 @@ def fit(x: pd.DataFrame, y: pd.DataFrame, adaptive: bool,
     model = fl.LassoModel(
         model_type=model_type,
         reg_lambda=REG_LAMBDA,
+        auto_sign_method="single_factor_sign_guided",
         auto_sign_constraints=True,
         auto_sign_threshold_t=TAU,
         auto_sign_adaptive_weights=adaptive,
@@ -198,7 +199,7 @@ python examples/docs/adaptive_penalty_weights.py
 
 - Sepp, A., and Kastenholz, M. A. (2026a). Gated Cluster-Pooled Sign Constraints for Multi-Output
   Sparse Regression. Revised working manuscript; prepared for *Computational Statistics*.
-  [Manuscript](../papers/sign_pooling_2026/paper/article.pdf).
+  Current manuscript and replication maintained privately.
 - Sepp, A., and Kastenholz, M. A. (2026b). factorlasso: Sparse Multi-Output Regression with
   Cluster-Grouped Sign Constraints in Python. Submitted to the *Journal of Statistical
   Software*. Manuscript retained locally; not distributed in this checkout.
