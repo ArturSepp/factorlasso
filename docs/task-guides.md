@@ -2,12 +2,13 @@
 myst:
   html_meta:
     description: >-
-      Examples and recipes for factorlasso: every runnable script with what it shows and the
-      article that explains it, and short checked recipes for constrained fits, automatic prior
-      centres, cluster-aware estimation, causal rolling partitions and covariance assembly.
+      Run a sign-constrained LASSO fit in Python on synthetic data. Find working examples for
+      prior loadings, cluster-based penalties and factor covariance estimation.
 ---
 
-# Examples and recipes
+<a id="examples-and-recipes"></a>
+
+# Python examples for constrained LASSO and factor models
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-08-16](https://github.com/ArturSepp/factorlasso/commit/c89cf6d380358d4744592feeccb6073d989bc004)*
 
@@ -18,8 +19,49 @@ Every script listed here runs offline from a checkout, on synthetic data or on d
 the repository. The minimum supported released version for this catalogue is
 **`factorlasso>=1.0.4`**; the test suite executes the canonical scripts. See
 [versions and compatibility](index.md#versions-and-compatibility) for the support-floor meaning.
-The first table routes from a task to its article and script; the recipes below are checked
-starting points.
+Start with the constrained fit below. The [script inventory](#scripts-by-article) links each
+remaining task to its article and runnable example.
+
+## Hard signs and a prior centre
+
+From a source checkout, run this fit and print the three responses' factor loadings:
+
+```console
+python -c "from examples.docs.task_guides import constrained_fit; print(constrained_fit()[0].coef_)"
+```
+
+In `factors_beta_loading_signs`, 1 constrains a loading to be non-negative, $-1$ non-positive, 0
+fixes it at zero and `NaN` leaves it free; `factors_beta_prior` centres the penalty on a supplied
+loading. Rows are responses and columns factors in both.
+
+```python
+def constrained_fit() -> tuple[fl.LassoModel, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Hard signs and a prior centre on three responses, one with a late start."""
+    rng = np.random.default_rng(12)
+    index = pd.date_range("2020-01-31", periods=80, freq="ME")
+    x = pd.DataFrame(rng.normal(size=(80, 2)), index=index, columns=["growth", "rates"])
+    beta = np.array([[0.7, -0.2], [-0.4, 0.0], [0.1, 0.6]])
+    y = pd.DataFrame(x.to_numpy() @ beta.T + 0.04 * rng.normal(size=(80, 3)),
+                     index=index, columns=["asset_a", "asset_b", "asset_c"])
+    y.loc[index[:8], "asset_c"] = np.nan
+    signs = pd.DataFrame([[1.0, np.nan], [-1.0, 0.0], [np.nan, 1.0]],
+                         index=y.columns, columns=x.columns)
+    prior = pd.DataFrame(0.0, index=y.columns, columns=x.columns)
+    prior.loc["asset_a", "growth"] = 0.5
+    model = fl.LassoModel(
+        reg_lambda=1e-3,
+        span=20,
+        warmup_period=12,
+        factors_beta_loading_signs=signs,
+        factors_beta_prior=prior,
+    ).fit(x=x, y=y)
+    return model, x, y, signs
+```
+
+The fitted loadings respect every constraint, the late-starting response is masked rather than
+imputed (`valid_mask_`), and `derived_signs_` holds the sign matrix the solver received. See
+[sign constraints and priors](sign_constraints_and_priors.md) and
+[EWMA weighting and ragged histories](ewma_weighting_and_ragged_histories.md).
 
 ## Scripts by article
 
@@ -78,41 +120,6 @@ python examples/finance_factor_model.py
 The recipes are excerpts of
 [`examples/docs/task_guides.py`](../examples/docs/task_guides.py), which checks structural
 contracts rather than solver-sensitive decimals.
-
-### Hard signs and a prior centre
-
-In `factors_beta_loading_signs`, 1 constrains a loading to be non-negative, $-1$ non-positive, 0
-fixes it at zero and `NaN` leaves it free; `factors_beta_prior` centres the penalty on a supplied
-loading. Rows are responses and columns factors in both.
-
-```python
-def constrained_fit() -> tuple[fl.LassoModel, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Hard signs and a prior centre on three responses, one with a late start."""
-    rng = np.random.default_rng(12)
-    index = pd.date_range("2020-01-31", periods=80, freq="ME")
-    x = pd.DataFrame(rng.normal(size=(80, 2)), index=index, columns=["growth", "rates"])
-    beta = np.array([[0.7, -0.2], [-0.4, 0.0], [0.1, 0.6]])
-    y = pd.DataFrame(x.to_numpy() @ beta.T + 0.04 * rng.normal(size=(80, 3)),
-                     index=index, columns=["asset_a", "asset_b", "asset_c"])
-    y.loc[index[:8], "asset_c"] = np.nan
-    signs = pd.DataFrame([[1.0, np.nan], [-1.0, 0.0], [np.nan, 1.0]],
-                         index=y.columns, columns=x.columns)
-    prior = pd.DataFrame(0.0, index=y.columns, columns=x.columns)
-    prior.loc["asset_a", "growth"] = 0.5
-    model = fl.LassoModel(
-        reg_lambda=1e-3,
-        span=20,
-        warmup_period=12,
-        factors_beta_loading_signs=signs,
-        factors_beta_prior=prior,
-    ).fit(x=x, y=y)
-    return model, x, y, signs
-```
-
-The fitted loadings respect every constraint, the late-starting response is masked rather than
-imputed (`valid_mask_`), and `derived_signs_` holds the sign matrix the solver received. See
-[sign constraints and priors](sign_constraints_and_priors.md) and
-[EWMA weighting and ragged histories](ewma_weighting_and_ragged_histories.md).
 
 ### Automatic prior centres
 

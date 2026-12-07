@@ -38,6 +38,9 @@ with factor premia $\lambda$. Because both use the same $\beta$, any expected re
 factor premia is a declared adjustment that can be priced against the risk model (Sepp, Hansen and
 Kastenholz, 2026). The weight $w$ on the residual block selects the use: the ROSAA replication
 includes it for strategic risk budgeting and excludes it for tactical tracking error.
+When the fitted residuals move together, the [residual correlation and covariance
+example](empirical_residual_correlation.md#compare-portfolio-risk-with-and-without-residual-correlation)
+shows how retaining their correlation changes portfolio risk.
 
 ## Study design and data
 

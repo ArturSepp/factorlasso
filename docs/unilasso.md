@@ -2,12 +2,13 @@
 myst:
   html_meta:
     description: >-
-      UniLasso in factorlasso: the two-stage univariate-guided sparse regression of Chatterjee,
-      Hastie and Tibshirani, its leave-one-out and non-negativity options, how each loading
-      inherits the sign of its univariate slope, and what that means for a suppressor factor.
+      Fit a two-stage UniLasso model in Python. Use a correlated-factor example to see when a
+      loading inherits its univariate sign and when the model drops a factor.
 ---
 
-# UniLasso
+<a id="unilasso"></a>
+
+# UniLasso in Python for sparse regression
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-09-26](https://github.com/ArturSepp/factorlasso/commit/26290d6bb9f527a0276eb4caa231211ce07819a9)*
 
@@ -34,6 +35,19 @@ UniLasso's sign is not tested. It is right when the marginal slope points the wa
 loading does, and it cannot be right when they disagree, which happens when correlated factors
 offset each other (see [why a marginal slope can point the wrong way](prior_targets.md)). The
 worked example below is built on that case.
+
+### Run the sign-inheritance example
+
+From a source checkout, run the comparison on synthetic data:
+
+```console
+python examples/docs/unilasso.py
+```
+
+Look at the second factor. Its average univariate slope is positive, although its joint loading
+is negative. At the example's penalty, default UniLasso drops this factor for every response.
+Allowing a negative second-stage coefficient recovers a negative average loading.
+The [worked example](#worked-example) gives the three fits side by side.
 
 ## Inputs, notation, and assumptions
 
@@ -144,11 +158,7 @@ Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-
 
 The software paper lists the mode and its two options (Sepp and Kastenholz, 2026b, Section 3.1).
 Each response uses its own valid rows; a response with fewer than `warmup_period` valid rows is
-zeroed with a warning, as in the other modes. To run the example from a checkout:
-
-```console
-python examples/docs/unilasso.py
-```
+zeroed with a warning, as in the other modes.
 
 ## Interpretation and limitations
 

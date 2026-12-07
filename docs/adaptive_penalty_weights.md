@@ -2,12 +2,13 @@
 myst:
   html_meta:
     description: >-
-      Adaptive penalty weights in factorlasso: cell weights from pooled univariate slopes in the
-      manner of the adaptive LASSO, their root-mean-square aggregation into group and block
-      weights, the floor and exponent, and a worked example with an exact reparameterisation check.
+      Fit the same factor model with and without adaptive LASSO weights in Python. Compare
+      shrinkage of strong and weak loadings and see how the weight floor works.
 ---
 
-# Adaptive penalty weights
+<a id="adaptive-penalty-weights"></a>
+
+# Adaptive LASSO penalty weights in Python
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-09-26](https://github.com/ArturSepp/factorlasso/commit/26290d6bb9f527a0276eb4caa231211ce07819a9)*
 
@@ -30,6 +31,18 @@ idea to group penalties. factorlasso takes its first-stage estimates from the po
 slopes of the sign derivation, which are available before the fit and are computed on the same
 arrays. The binary gate of the sign derivation decides which cells may be non-zero at all; the
 weights decide, continuously, how hard the remaining cells are pulled towards their centre.
+
+### Compare weighted and unweighted fits
+
+From a source checkout, fit the same six-response panel twice:
+
+```console
+python examples/docs/adaptive_penalty_weights.py
+```
+
+The two fits use the same factors, sign constraints and penalty strength. Look at the errors
+for the strong and weak loadings in the [worked comparison](#worked-example) to see what
+changes when the penalty weights depend on the univariate slopes.
 
 ## Inputs, notation, and assumptions
 
@@ -162,11 +175,7 @@ Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-
 The weights use the slopes of the detection layer, `sign_slopes_`, before explicit signs or prior
 centres are applied: a cell whose sign an explicit constraint or a prior overrides keeps the
 weight of its detected slope. The weights apply to `LASSO`, `GROUP_LASSO`, HCGL and FCGL; the HCGL
-row weights are applied inside the solver and are not stored. To run the example from a checkout:
-
-```console
-python examples/docs/adaptive_penalty_weights.py
-```
+row weights are applied inside the solver and are not stored.
 
 ## Interpretation and limitations
 

@@ -198,6 +198,13 @@ def _write_api_reference(target: Path = DOCS_DIR / "_generated") -> Path:
 
     for article, names in inventory["symbols"].items():
         title, _ = _page_title(article, planned)
+        # Preserve the previous API section fragments for the renamed owning articles.
+        old_heading = {
+            "docs/unilasso.md": "unilasso",
+            "docs/empirical_residual_correlation.md": "empirical-residual-correlation",
+        }.get(article)
+        if old_heading:
+            lines.append(f".. _{old_heading}:\n\n")
         lines.append(_heading(title, "-"))
         lines.append(f"Explained in {_article_reference(article, planned)}.\n\n")
         lines.append(".. autosummary::\n   :nosignatures:\n\n")
@@ -222,4 +229,16 @@ def _write_api_reference(target: Path = DOCS_DIR / "_generated") -> Path:
 
 def setup(app) -> None:
     """Generate the API reference before Sphinx reads the sources."""
+    if os.environ.get("READTHEDOCS") == "True":
+        from sphinx.builders.html import StandaloneHTMLBuilder
+
+        class HostedHTMLBuilder(StandaloneHTMLBuilder):
+            """Use the version directory for home links and ordinary HTML files elsewhere."""
+
+            def get_target_uri(self, docname: str, typ: str | None = None) -> str:
+                if docname == self.config.root_doc:
+                    return ""
+                return super().get_target_uri(docname, typ)
+
+        app.add_builder(HostedHTMLBuilder, override=True)
     _write_api_reference()

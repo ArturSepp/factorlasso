@@ -2,12 +2,13 @@
 myst:
   html_meta:
     description: >-
-      Empirical residual correlation in factorlasso: estimating a dimensionless residual
-      correlation from available pairs on a common period grid, its availability date, and assembling the
-      residual covariance with a retention weight while keeping the stored residual variances.
+      Estimate residual correlations from a factor model in Python and use them to build a
+      covariance matrix. Compare portfolio risk at three levels of correlation retention.
 ---
 
-# Empirical residual correlation
+<a id="empirical-residual-correlation"></a>
+
+# Estimate residual correlation and covariance in Python
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-09-26](https://github.com/ArturSepp/factorlasso/commit/26290d6bb9f527a0276eb4caa231211ce07819a9)*
 
@@ -38,6 +39,19 @@ the retention weight. At $\rho = 0$ it is the orthogonal diagonal; at $\rho = 1$
 empirical correlation. The whole residual block can be scaled by a further weight $w$, and the
 cross term between factors and residuals is zero throughout. The [factor covariance
 assembly](factor_covariance_assembly.md) article covers the rest of the model.
+
+### Compare portfolio risk with and without residual correlation
+
+From a source checkout, run the quarterly correlation estimate on synthetic monthly residuals:
+
+```console
+python examples/docs/empirical_residual_correlation.py
+```
+
+For the equally weighted portfolio of four responses in the first block, annual residual
+volatility rises from 5.20% with diagonal covariance to 8.15% with the full estimated
+correlation. Only the covariances between responses change. The [worked example](#worked-example)
+shows the intermediate estimate and how the quarterly grid handles missing observations.
 
 ## Inputs, notation, and assumptions
 
@@ -206,12 +220,7 @@ Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-
 A `CurrentFactorCovarData` carries the prepared correlation as `residual_correlation`.
 `get_residual_covar` and `get_y_covar` accept all four `ResidualType` values and
 `residual_corr_weight` $= \rho$; `ResidualType.ORTHOGONAL`, the default, keeps the diagonal
-block and rejects any other retention. `residual_var_weight` scales the whole block. To run the
-example from a checkout:
-
-```console
-python examples/docs/empirical_residual_correlation.py
-```
+block and rejects any other retention. `residual_var_weight` scales the whole block.
 
 ## Interpretation and limitations
 
