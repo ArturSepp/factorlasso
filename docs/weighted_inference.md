@@ -666,6 +666,18 @@ calibration while retaining the saved estimator weights. Irregular native suppor
 AR1 bounds unavailable. These adapters do not silently renormalize initialization mass or
 refit the factor model as part of uncertainty estimation.
 
+### Joint scores by group or calendar
+
+Pass one column per target to `estimate_influence_covariance`. For calendar
+HAC, supply observation dates and a bandwidth in calendar periods. Repeated
+dates are aggregated and an empty period contributes a zero score. For
+one-way clustering, supply aligned group identifiers. Group scores are
+summed before forming the joint covariance. The optional CR1 multiplier is
+$G/(G-1)$ times $(n-1)/(n-p)$ for $G$ groups, $n$ observations and $p$ fitted
+parameters. Apply this correction only to uncorrected influences. The
+returned axes retain the target labels and the attributes report the
+actual period or cluster count and multiplier.
+
 ## Interpretation and limitations
 
 Bandwidth controls the dependence included in the variance estimate. Too few lags can miss

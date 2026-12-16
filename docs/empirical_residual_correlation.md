@@ -62,6 +62,7 @@ shows the intermediate estimate and how the quarterly grid handles missing obser
 | Common grid | `frequency` of the estimate, with `periods_per_year` | At most as fine as the coarsest native grid |
 | $R$ | Residual correlation on the common grid | Dimensionless, unit diagonal, PSD |
 | $\rho$ | `residual_corr_weight`, the retention of $R$ | In $[0, 1]$ |
+| $\eta$ | `residual_shrinkage`, the fraction moved toward the diagonal | In $[0, 1]$, default 0.5 for `shrinkage` |
 | $S$ | Residual volatilities stored with the fit | The fit's units, for example annual |
 
 ## Methodology
@@ -119,14 +120,31 @@ estimation date, because residuals recomputed with fitted loadings must not be b
 rolling container keeps one correlation vintage per availability date, returned by
 `get_residual_correlations`.
 
-### Four residual covariance choices
+<a id="four-residual-covariance-choices"></a>
 
-| `ResidualType` | Correlation target before retention |
+### Five residual covariance choices
+
+| `ResidualType` | Residual dependence |
 |---|---|
 | `ORTHOGONAL` (`orthogonal`) | Identity; this remains the library default. |
 | `EMPIRICAL` (`empirical`) | The full prepared residual correlation. |
+| `SHRINKAGE` (`shrinkage`) | The prepared empirical correlation shrunk toward the identity. |
 | `EXPOSURE_CLUSTER` (`exposure_cluster`) | Signed residual-correlation averages within the fitted exposure clusters; zero between clusters. |
 | `RESIDUAL_CLUSTER` (`residual_cluster`) | The same block averaging, using clusters estimated from the prepared residual correlation. |
+
+With `SHRINKAGE`, the fraction $\eta$ moves the empirical covariance toward its own
+diagonal. For the empirical block $D$ before scaling, the result is
+
+$$
+D_{\eta} = (1 - \eta) D + \eta \operatorname{diag}(D).
+$$
+
+Here $\operatorname{diag}(D)$ is the diagonal matrix of marginal residual variances.
+Each off-diagonal entry retains the fraction $1 - \eta$ of its value. At zero the
+empirical block is unchanged. At one the result equals the orthogonal block and no
+prepared correlation is needed. If $D$ is positive semidefinite and all marginal
+variances are positive, any positive shrinkage makes this block positive definite.
+Assets with zero residual variance still have zero residual risk.
 
 For either cluster choice, a block of size $n > 1$ has the arithmetic mean of its
 unordered off-diagonal correlations on every off-diagonal entry. Its diagonal is one;
@@ -150,7 +168,7 @@ their clusters and the native residuals used for alpha estimation remain unchang
 The prepared correlation vintage remains subject to its availability date; current
 snapshot variances still set the residual diagonal.
 
-`residual_corr_weight` applies to every nonorthogonal target. At zero it gives the
+`residual_corr_weight` applies to the empirical and two cluster targets. At zero it gives the
 orthogonal matrix without requiring prepared residual correlation or cluster labels.
 At one it retains the full selected target. This weight is distinct from
 `residual_var_weight`, which scales the entire residual covariance.
@@ -218,9 +236,27 @@ Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-
 | `ResidualCorrelationData` | `correlation`, the common-grid `residual_returns`, `asset_metadata`, `frequency`, `span`, `observation_date` and `estimation_date`; with `get_corr`, `filter_on_tickers`, `to_sheets`, `from_sheets` and `observation_count`. |
 
 A `CurrentFactorCovarData` carries the prepared correlation as `residual_correlation`.
-`get_residual_covar` and `get_y_covar` accept all four `ResidualType` values and
-`residual_corr_weight` $= \rho$; `ResidualType.ORTHOGONAL`, the default, keeps the diagonal
-block and rejects any other retention. `residual_var_weight` scales the whole block.
+The current getters `get_residual_covar` and `get_y_covar`, and the rolling getters
+`get_residual_covars` and `get_y_covars`, accept all five choices. The default remains
+`ResidualType.ORTHOGONAL`. The separate `residual_var_weight` scales the whole block.
+
+Requesting `residual_type="shrinkage"` alone applies 50% shrinkage. For a different
+fraction, pass `residual_shrinkage`. The following calls produce the same residual
+covariance for a snapshot with a prepared correlation.
+
+<!-- fragment -->
+```python
+shrunk = snapshot.get_residual_covar(
+    residual_type=fl.ResidualType.SHRINKAGE, residual_shrinkage=0.25
+)
+equivalent = snapshot.get_residual_covar(
+    residual_type="empirical", residual_corr_weight=0.75
+)
+```
+
+Choose one convention per call. Shrinkage requires the default `residual_corr_weight=1`.
+The other modes reject a supplied shrinkage fraction. The caller chooses the intensity.
+The library does not fit it to the data.
 
 ## Interpretation and limitations
 

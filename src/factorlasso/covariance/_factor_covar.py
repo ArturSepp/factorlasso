@@ -16,13 +16,14 @@ Convention
 - D is ``(N × N)`` diagonal residual variances by default, or an empirical
   common-period EWMA correlation scaled by current residual standard deviations;
   optionally projected onto exposure or residual cluster blocks.
-  All four modes assume zero factor-residual covariance
+  All modes assume zero factor-residual covariance.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from enum import Enum
+from numbers import Real
 from typing import Dict, List, Optional, Union
 
 import numpy as np
@@ -40,19 +41,34 @@ class ResidualType(str, Enum):
     EMPIRICAL = 'empirical'
     EXPOSURE_CLUSTER = 'exposure_cluster'
     RESIDUAL_CLUSTER = 'residual_cluster'
+    SHRINKAGE = 'shrinkage'
 
 
-def _validate_residual_options(residual_type, residual_var_weight, residual_corr_weight):
-    """Validate public assembly options even when no snapshots or risk are requested."""
+def _resolve_residual_options(
+    residual_type: Union[ResidualType, str],
+    residual_var_weight: float,
+    residual_corr_weight: float,
+    residual_shrinkage: Optional[float],
+) -> tuple[ResidualType, float]:
+    """Validate even empty schedules and map diagonal shrinkage to empirical retention."""
     kind = ResidualType(residual_type)
     if not np.isfinite(residual_corr_weight) or not 0 <= residual_corr_weight <= 1:
         raise ValueError("residual_corr_weight must be finite and in [0, 1]")
     if kind == ResidualType.ORTHOGONAL and residual_corr_weight != 1.:
-        raise ValueError("residual_corr_weight applies only to empirical, not orthogonal residuals")
+        raise ValueError("orthogonal residuals require residual_corr_weight=1")
     if kind != ResidualType.ORTHOGONAL:
         if not np.isfinite(residual_var_weight) or residual_var_weight < 0:
             raise ValueError("Empirical residual_var_weight must be finite and nonnegative")
-    return kind
+    if kind == ResidualType.SHRINKAGE:
+        if residual_corr_weight != 1.:
+            raise ValueError("Use residual_shrinkage alone and leave residual_corr_weight at 1")
+        amount = .5 if residual_shrinkage is None else residual_shrinkage
+        if isinstance(amount, bool) or not isinstance(amount, Real) or not 0 <= amount <= 1:
+            raise ValueError("residual_shrinkage must be finite and in [0, 1]")
+        return kind, 1. - float(amount)
+    if residual_shrinkage is not None:
+        raise ValueError("residual_shrinkage requires residual_type='shrinkage'")
+    return kind, residual_corr_weight
 
 
 class VarianceColumns(str, Enum):
@@ -196,6 +212,7 @@ class CurrentFactorCovarData:
         *,
         residual_type: Union[ResidualType, str] = ResidualType.ORTHOGONAL,
         residual_corr_weight: float = 1.0,
+        residual_shrinkage: Optional[float] = None,
     ) -> pd.DataFrame:
         """Assemble B F B' + w D, assuming zero factor-residual cross covariance.
 
@@ -204,6 +221,10 @@ class CurrentFactorCovarData:
         correlations scaled by current MATF residual standard deviations:
         D = S [(1-rho) I + rho R] S. ``residual_corr_weight`` is rho in [0, 1];
         ``residual_var_weight`` is w and scales the entire residual block.
+
+        SHRINKAGE uses the same empirical estimate with rho = 1 - residual_shrinkage.
+        The shrinkage fraction defaults to 0.5 in this mode. Leave residual_corr_weight
+        at 1. Zero shrinkage retains all correlations and one gives a diagonal block.
 
         Prepare correlation before retrieval; configure its grid and span during
         estimation. Correlation retrieval has no covariance scale conversion.
@@ -218,7 +239,7 @@ class CurrentFactorCovarData:
         """
         residual = self.get_residual_covar(
             residual_var_weight, assets, residual_type=residual_type,
-            residual_corr_weight=residual_corr_weight,
+            residual_corr_weight=residual_corr_weight, residual_shrinkage=residual_shrinkage,
         )
         betas = self.y_betas if assets is None else self.y_betas.loc[assets, :]
         beta = betas.to_numpy()
@@ -234,15 +255,22 @@ class CurrentFactorCovarData:
         *,
         residual_type: Union[ResidualType, str] = ResidualType.ORTHOGONAL,
         residual_corr_weight: float = 1.0,
+        residual_shrinkage: Optional[float] = None,
     ) -> pd.DataFrame:
         """Return w D using current marginal variances and available residual dependence.
 
         Units are those of y_variances (annual variance in OptimalPortfolios).
         Zero variance weight needs no residual state. Zero correlation retention
         yields the orthogonal matrix exactly and also needs no prepared state.
+
+        With residual_type='shrinkage', residual_shrinkage is the fraction in [0, 1]
+        moved from empirical covariance to its diagonal (default 0.5). Other modes
+        require residual_shrinkage=None. The separate residual_var_weight scales
+        the entire block after shrinkage.
         """
-        kind = _validate_residual_options(residual_type, residual_var_weight,
-                                         residual_corr_weight)
+        kind, residual_corr_weight = _resolve_residual_options(
+            residual_type, residual_var_weight, residual_corr_weight, residual_shrinkage
+        )
         names = self.y_betas.index if assets is None else self.y_betas.loc[assets].index
         resid = self.y_variances[VarianceColumns.RESIDUAL_VARS.value]
         resid = resid if assets is None else resid.loc[assets]
@@ -265,7 +293,12 @@ class CurrentFactorCovarData:
                     corr = self._cluster_residual_correlation(kind)
                 corr = corr.loc[names, names].to_numpy()
                 vol = np.sqrt(values)
-                covariance = residual_corr_weight * corr * vol[:, None] * vol[None, :]
+                if kind == ResidualType.SHRINKAGE:
+                    # Scale the assembled empirical block to reproduce covariance-level
+                    # sensitivity studies exactly, including floating-point rounding.
+                    covariance = (corr * vol[:, None] * vol[None, :]) * residual_corr_weight
+                else:
+                    covariance = residual_corr_weight * corr * vol[:, None] * vol[None, :]
                 # Preserve the MATF diagonal bit-for-bit, independently of sqrt rounding.
                 np.fill_diagonal(covariance, values)
         return pd.DataFrame(residual_var_weight * covariance, index=names, columns=names)
@@ -698,6 +731,7 @@ class RollingFactorCovarData:
         residual_type: Union[ResidualType, str] = ResidualType.ORTHOGONAL,
         dates: Optional[pd.DatetimeIndex] = None,
         residual_corr_weight: float = 1.0,
+        residual_shrinkage: Optional[float] = None,
     ) -> Dict[pd.Timestamp, pd.DataFrame]:
         """Return fitted or as-of total covariances with current MATF marginal risk.
 
@@ -705,10 +739,12 @@ class RollingFactorCovarData:
         updates R may be held, while B, F and residual variances come from the
         latest available snapshot. Retrieval never refits any component.
         """
-        _validate_residual_options(residual_type, residual_var_weight, residual_corr_weight)
+        _resolve_residual_options(
+            residual_type, residual_var_weight, residual_corr_weight, residual_shrinkage
+        )
         return {date: estimation.get_y_covar(
             residual_var_weight, assets, residual_type=residual_type,
-            residual_corr_weight=residual_corr_weight,
+            residual_corr_weight=residual_corr_weight, residual_shrinkage=residual_shrinkage,
         ) for date, estimation in self._snapshots_asof(dates)}
 
     def get_residual_covars(
@@ -719,12 +755,18 @@ class RollingFactorCovarData:
         residual_type: Union[ResidualType, str] = ResidualType.ORTHOGONAL,
         residual_corr_weight: float = 1.0,
         dates: Optional[pd.DatetimeIndex] = None,
+        residual_shrinkage: Optional[float] = None,
     ) -> Dict[pd.Timestamp, pd.DataFrame]:
-        """Assemble w D at every fit/query date, refreshing MATF marginal variances."""
-        _validate_residual_options(residual_type, residual_var_weight, residual_corr_weight)
+        """Assemble w D at each date using the options of get_residual_covar.
+
+        Shrinkage uses the current marginal variances and the latest available correlation.
+        """
+        _resolve_residual_options(
+            residual_type, residual_var_weight, residual_corr_weight, residual_shrinkage
+        )
         return {date: estimation.get_residual_covar(
             residual_var_weight, assets, residual_type=residual_type,
-            residual_corr_weight=residual_corr_weight,
+            residual_corr_weight=residual_corr_weight, residual_shrinkage=residual_shrinkage,
         ) for date, estimation in self._snapshots_asof(dates)}
 
     def get_residual_correlations(self) -> Dict[pd.Timestamp, pd.DataFrame]:

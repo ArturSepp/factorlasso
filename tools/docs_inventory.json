@@ -55,6 +55,7 @@
     "docs/production_bootstrap.md": ["FactorBootstrapResult", "bootstrap_factor_betas"],
     "docs/hierarchical_pooling.md": ["HierarchicalMeanPosterior", "pool_gaussian_means"],
     "docs/weighted_inference.md": [
+      "estimate_influence_covariance",
       "aggregate_influence_calendar", "compute_hac_covariance", "delta_method_hac_intervals",
       "calibrate_covariance_moments",
       "joint_wls_gaussian_region",
@@ -121,6 +122,8 @@
       "RiskClusterReport", "TaxonomyConfig", "analyze_cluster_lineage", "run_cluster_lineage_report"
     ],
     "docs/factor_covariance_assembly.md": [
+      "CovarianceRequest", "CovariancePath", "estimate_rolling_factor_covariance",
+      "estimate_sample_covariance", "estimate_covariance_scenarios",
       "CurrentFactorCovarData", "RollingFactorCovarData", "VarianceColumns", "ResidualType",
       "get_linkage_array", "get_clusters_by_freq", "get_linkages_by_freq", "get_cutoffs_by_freq"
     ],

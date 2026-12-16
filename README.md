@@ -279,7 +279,7 @@ gate. Observation weighting is EWMA with the effective `span` (uniform when `Non
 | Cluster lineage and stability | `analyze_cluster_lineage` → persistent derived tracks and `RiskClusterReport` (offline diagnostic, not a signal); `compute_cluster_stability_statistics`, `score_with_stability_pooled_clusters`, `compute_co_association_panel` — point-in-time co-association weights; see [cluster lineage](docs/cluster_lineage.md) and [stability and pooled scoring](docs/cluster_stability_and_pooled_scoring.md) |
 | Penalty selection | `LassoModelCV` (time-series expanding-window splits) and `LassoModelDiagonalityCV` (residual diagonality criterion) on shared splits and grid |
 | Residual diagnostics | `diagnose_residuals`, `missing_factor_components`, `effective_sparsity`, `suggest_tolerance` |
-| Factor covariance | `CurrentFactorCovarData`, `RollingFactorCovarData` → `B F B' + w D` with orthogonal or empirical residuals; `estimate_residual_correlation` → `ResidualCorrelationData`; ticker filtering and Excel save/load |
+| Factor covariance | `CurrentFactorCovarData`, `RollingFactorCovarData` → `B F B' + w D` with diagonal, empirical, shrinkage or clustered residuals. `estimate_residual_correlation` → `ResidualCorrelationData`; ticker filtering and Excel save/load |
 | Nowcasting | `LassoModel.nowcast(target_factors, alpha_span)` → `LassoNowcastResult` with factor component, statistical alpha, residuals and diagnostics; fails closed on look-ahead; see [residual-alpha nowcasting](docs/residual_alpha_nowcasting.md) |
 | Production inference | [production-estimator bootstrap](docs/production_bootstrap.md): full FCGL refits and joint coefficient draws with signed portfolio weights (95% percentile ranges labelled as stability ranges); [production test inversion](docs/production_test_inversion.md): candidate exposures tested through complete null refits |
 
@@ -371,7 +371,7 @@ their figures.
 | HCGL and FCGL group penalties, sparse-group mixing | `HIERARCHICAL_CLUSTER_GROUP_LASSO`, `FACTOR_CLUSTER_GROUP_LASSO`, `l1_weight` | [article](docs/group_penalties_hcgl_fcgl.md) · [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
 | Distance transforms, dependence measures, dominant common-mode removal | `DistanceTransform`, `DependenceMeasure`, `ClusterCorrelationTransform` | [cluster discovery](docs/cluster_discovery.md), [common-mode removal](docs/common_mode_removal.md) · [`common_mode_removal.py`](examples/docs/common_mode_removal.py) |
 | Strict-factor-structure test and diagonality-based penalty selection | `diagnose_residuals`, `LassoModelDiagonalityCV`, `effective_sparsity` | [residual diagnostics](docs/residual_diagnostics.md), [penalty selection](docs/penalty_selection.md) · [`residual_diagnostics.py`](examples/docs/residual_diagnostics.py) |
-| Factor covariance with orthogonal or empirical residuals | `CurrentFactorCovarData`, `RollingFactorCovarData`, `estimate_residual_correlation` | [factor covariance assembly](docs/factor_covariance_assembly.md), [empirical residual correlation](docs/empirical_residual_correlation.md) · [`factor_covariance_assembly.py`](examples/docs/factor_covariance_assembly.py) |
+| Factor covariance with diagonal, empirical, shrinkage or clustered residuals | `CurrentFactorCovarData`, `RollingFactorCovarData`, `estimate_residual_correlation` | [factor covariance assembly](docs/factor_covariance_assembly.md), [empirical residual correlation](docs/empirical_residual_correlation.md) · [`factor_covariance_assembly.py`](examples/docs/factor_covariance_assembly.py) |
 | Production bootstrap and test inversion | FCGL refits with joint coefficient draws; null refits of candidate exposures | [production bootstrap](docs/production_bootstrap.md), [production test inversion](docs/production_test_inversion.md) · [`production_bootstrap.py`](examples/docs/production_bootstrap.py), [`production_test_inversion.py`](examples/docs/production_test_inversion.py) |
 
 ## Testing
@@ -412,7 +412,7 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
   title   = {factorlasso: Sparse Multi-Output Factor-Model Estimation in
              {Python}},
   year    = {2026},
-  version = {1.1.0},
+  version = {1.3.0},
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 

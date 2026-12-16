@@ -1,4 +1,4 @@
-"""Four residual structures, independent block means, and portfolio selection."""
+"""Residual structures, independent block means, and portfolio selection."""
 from dataclasses import replace
 
 import numpy as np
@@ -31,10 +31,92 @@ def snapshot():
     )
 
 
-def test_four_public_choices():
+def test_public_choices():
     """The public enum names each supported covariance structure."""
     assert {x.value for x in fl.ResidualType} == {
-        'orthogonal', 'empirical', 'exposure_cluster', 'residual_cluster'}
+        'orthogonal', 'empirical', 'exposure_cluster', 'residual_cluster', 'shrinkage'}
+
+
+@pytest.mark.parametrize('amount', [0., .001, .1, .5, .75, 1.])
+def test_shrinkage_preserves_marginals_and_factor_risk(snapshot, amount):
+    """Compare against a convex combination of the two independent endpoint matrices."""
+    empirical = snapshot.get_residual_covar(residual_type='empirical')
+    diagonal = snapshot.get_residual_covar()
+    expected = (1. - amount) * empirical + amount * diagonal
+    options = dict(residual_type=fl.ResidualType.SHRINKAGE, residual_shrinkage=amount)
+    actual = snapshot.get_residual_covar(**options)
+    np.testing.assert_allclose(actual, expected, atol=1.e-15)
+    np.testing.assert_array_equal(np.diag(actual), np.diag(diagonal))
+    assert np.linalg.eigvalsh(actual).min() >= -1.e-14
+    pd.testing.assert_frame_equal(
+        actual, snapshot.get_residual_covar(residual_type='empirical',
+                                             residual_corr_weight=1. - amount),
+        rtol=1.e-15, atol=0.,
+    )
+    off_diagonal = ~np.eye(len(actual), dtype=bool)
+    np.testing.assert_array_equal(actual.to_numpy()[off_diagonal],
+                                  (1. - amount) * empirical.to_numpy()[off_diagonal])
+    names = ['d', 'b', 'cash']
+    total = snapshot.get_y_covar(.6, assets=names, **options)
+    factor_only = snapshot.get_y_covar(0., assets=names)
+    pd.testing.assert_frame_equal(total, factor_only + .6 * expected.loc[names, names])
+
+
+def test_shrinkage_rolling_asof_and_default(snapshot):
+    """Reuse a prepared correlation at updated marginal risk, including the string spelling."""
+    options = dict(residual_type='shrinkage')
+    pd.testing.assert_frame_equal(
+        snapshot.get_residual_covar(**options),
+        snapshot.get_residual_covar(residual_type='empirical', residual_corr_weight=.5),
+        check_exact=True,
+    )
+    second_date = snapshot.estimation_date + pd.Timedelta(days=5)
+    variances = snapshot.y_variances.copy()
+    variances.loc['a', 'residual_var'] *= 4
+    updated = replace(snapshot, estimation_date=second_date, y_variances=variances)
+    rolling = fl.RollingFactorCovarData({snapshot.estimation_date: snapshot, second_date: updated})
+    dates = pd.DatetimeIndex([snapshot.estimation_date, second_date]) + pd.Timedelta(days=1)
+    residual = rolling.get_residual_covars(**options, dates=dates, residual_shrinkage=.25)
+    total = rolling.get_y_covars(**options, dates=dates, residual_shrinkage=.25)
+    for t, data in zip(dates, [snapshot, updated]):
+        expected = data.get_residual_covar(residual_type='empirical', residual_corr_weight=.75)
+        pd.testing.assert_frame_equal(residual[t], expected, rtol=1.e-15, atol=0.)
+        direct = data.get_residual_covar(**options, residual_shrinkage=.25)
+        pd.testing.assert_frame_equal(residual[t], direct, check_exact=True)
+        pd.testing.assert_frame_equal(total[t], data.get_y_covar(0.) + expected)
+    assert residual[dates[1]].loc['a', 'b'] == pytest.approx(2 * residual[dates[0]].loc['a', 'b'])
+
+
+def test_shrinkage_causality_and_endpoints(snapshot):
+    """Only a positive retained fraction with nonzero scale needs an available estimate."""
+    data = replace(snapshot, residual_correlation=None)
+    options = dict(residual_type='shrinkage')
+    pd.testing.assert_frame_equal(data.get_y_covar(**options, residual_shrinkage=1.),
+                                  data.get_y_covar(), check_exact=True)
+    pd.testing.assert_frame_equal(data.get_y_covar(0., **options), data.get_y_covar(0.))
+    with pytest.raises(ValueError, match='prepared'):
+        data.get_residual_covar(**options)
+    with pytest.raises(ValueError, match='available'):
+        replace(snapshot, estimation_date=pd.Timestamp('2020-02-29')).get_y_covar(**options)
+
+
+@pytest.mark.parametrize('amount', [-.1, 1.1, np.nan, np.inf, True, '0.5', [0.5]])
+def test_shrinkage_invalid_amount(snapshot, amount):
+    """Reject invalid intensities even when neither a fit nor a residual is requested."""
+    options = dict(residual_type='shrinkage', residual_shrinkage=amount)
+    with pytest.raises(ValueError, match='residual_shrinkage'):
+        snapshot.get_y_covar(0., **options)
+    with pytest.raises(ValueError, match='residual_shrinkage'):
+        fl.RollingFactorCovarData().get_residual_covars(**options)
+
+
+def test_shrinkage_rejects_conflicting_options(snapshot):
+    """Prevent a second shrinkage step or an ignored parameter."""
+    with pytest.raises(ValueError, match='residual_corr_weight'):
+        snapshot.get_y_covar(residual_type='shrinkage', residual_corr_weight=.5)
+    for kind in ['orthogonal', 'empirical', 'exposure_cluster', 'residual_cluster']:
+        with pytest.raises(ValueError, match='residual_shrinkage'):
+            snapshot.get_residual_covar(residual_type=kind, residual_shrinkage=.3)
 
 
 @pytest.mark.parametrize('kind', ['exposure_cluster', 'residual_cluster'])

@@ -17,6 +17,7 @@ from factorlasso.inference._gaussian import gaussian_critical_value
 from factorlasso.inference._geometry import LinearHacGeometry, compute_wls_hac_geometry
 from factorlasso.inference._wls import WlsHacStatistics, compute_wls_hac_statistics
 from factorlasso.inference._joint_hac import (
+    estimate_influence_covariance,
     aggregate_influence_calendar, compute_hac_covariance, delta_method_hac_intervals,
 )
 from factorlasso.inference._mean import (
@@ -38,6 +39,7 @@ __all__ = [
     "RaggedPooledSignGateResult", "compute_ragged_pooled_sign_gate",
     "ConditionalGaussianGeometry", "GaussianSignGateRisk",
     "compute_conditional_gaussian_geometry", "gaussian_sign_gate_risk",
+    "estimate_influence_covariance",
     "aggregate_influence_calendar", "compute_hac_covariance", "delta_method_hac_intervals",
     "calibrate_covariance_moments",
     "HierarchicalMeanPosterior", "pool_gaussian_means",

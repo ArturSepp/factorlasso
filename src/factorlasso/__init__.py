@@ -81,6 +81,8 @@ from factorlasso.cluster import (
     smooth_similarity_ewma,
 )
 from factorlasso.covariance import (
+    CovarianceRequest, CovariancePath, estimate_rolling_factor_covariance,
+    estimate_sample_covariance, estimate_covariance_scenarios,
     CurrentFactorCovarData,
     ResidualCorrelationData,
     ResidualType,
@@ -123,6 +125,7 @@ from factorlasso.inference import (
     RaggedPooledSignGateResult, compute_ragged_pooled_sign_gate,
     ConditionalGaussianGeometry, GaussianSignGateRisk,
     compute_conditional_gaussian_geometry, gaussian_sign_gate_risk,
+    estimate_influence_covariance,
     aggregate_influence_calendar, compute_hac_covariance, delta_method_hac_intervals,
     calibrate_covariance_moments,
     HierarchicalMeanPosterior, pool_gaussian_means,
@@ -180,6 +183,7 @@ __all__ = [
     "calibrate_inversion_tests",
     "FactorBootstrapResult",
     "bootstrap_factor_betas",
+    "estimate_influence_covariance",
     "aggregate_influence_calendar", "compute_hac_covariance", "delta_method_hac_intervals",
     "calibrate_covariance_moments",
     "HierarchicalMeanPosterior", "pool_gaussian_means",
@@ -223,6 +227,8 @@ __all__ = [
     "two_factor_limit_risk",
     "two_factor_minimax_radius",
     # Factor covariance assembly
+    "CovarianceRequest", "CovariancePath", "estimate_rolling_factor_covariance",
+    "estimate_sample_covariance", "estimate_covariance_scenarios",
     "CurrentFactorCovarData",
     "ResidualType",
     "ResidualCorrelationData",

@@ -17,6 +17,7 @@
   "calibrate_inversion_tests",
   "FactorBootstrapResult",
   "bootstrap_factor_betas",
+  "estimate_influence_covariance",
   "aggregate_influence_calendar",
   "compute_hac_covariance",
   "delta_method_hac_intervals",
@@ -71,6 +72,11 @@
   "gaussian_dominance_information",
   "two_factor_limit_risk",
   "two_factor_minimax_radius",
+  "CovarianceRequest",
+  "CovariancePath",
+  "estimate_rolling_factor_covariance",
+  "estimate_sample_covariance",
+  "estimate_covariance_scenarios",
   "CurrentFactorCovarData",
   "ResidualType",
   "ResidualCorrelationData",
@@ -1708,6 +1714,46 @@
      "progress",
      "KEYWORD_ONLY",
      null
+    ]
+   ]
+  },
+  "estimate_influence_covariance": {
+   "kind": "function",
+   "signature": [
+    [
+     "influence",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "groups",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "dates",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "frequency",
+     "KEYWORD_ONLY",
+     "QE"
+    ],
+    [
+     "hac_lags",
+     "KEYWORD_ONLY",
+     0
+    ],
+    [
+     "parameters",
+     "KEYWORD_ONLY",
+     1
+    ],
+    [
+     "correction",
+     "KEYWORD_ONLY",
+     false
     ]
    ]
   },
@@ -5868,6 +5914,353 @@
     ]
    ]
   },
+  "CovarianceRequest": {
+   "kind": "class",
+   "module": "factorlasso.covariance._dated",
+   "dataclass": {
+    "frozen": true,
+    "fields": [
+     {
+      "name": "cutoff",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "available_through",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "factor_order",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "asset_order",
+      "init": true,
+      "default": {
+       "tuple": []
+      },
+      "factory": null
+     },
+     {
+      "name": "window_start",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "return_frequency",
+      "init": true,
+      "default": "ME",
+      "factory": null
+     },
+     {
+      "name": "review_frequency",
+      "init": true,
+      "default": "QE",
+      "factory": null
+     },
+     {
+      "name": "span",
+      "init": true,
+      "default": 60,
+      "factory": null
+     },
+     {
+      "name": "min_periods",
+      "init": true,
+      "default": 1,
+      "factory": null
+     },
+     {
+      "name": "demean",
+      "init": true,
+      "default": true,
+      "factory": null
+     },
+     {
+      "name": "units",
+      "init": true,
+      "default": "quarterly",
+      "factory": null
+     },
+     {
+      "name": "currency",
+      "init": true,
+      "default": "unspecified",
+      "factory": null
+     },
+     {
+      "name": "model_id",
+      "init": true,
+      "default": "ewma",
+      "factory": null
+     },
+     {
+      "name": "scenario",
+      "init": true,
+      "default": "base",
+      "factory": null
+     },
+     {
+      "name": "convention",
+      "init": true,
+      "default": "log excess",
+      "factory": null
+     },
+     {
+      "name": "max_close_age_days",
+      "init": true,
+      "default": null,
+      "factory": null
+     }
+    ]
+   },
+   "init": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "cutoff",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "available_through",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "factor_order",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "asset_order",
+     "POSITIONAL_OR_KEYWORD",
+     {
+      "tuple": []
+     }
+    ],
+    [
+     "window_start",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ],
+    [
+     "return_frequency",
+     "POSITIONAL_OR_KEYWORD",
+     "ME"
+    ],
+    [
+     "review_frequency",
+     "POSITIONAL_OR_KEYWORD",
+     "QE"
+    ],
+    [
+     "span",
+     "POSITIONAL_OR_KEYWORD",
+     60
+    ],
+    [
+     "min_periods",
+     "POSITIONAL_OR_KEYWORD",
+     1
+    ],
+    [
+     "demean",
+     "POSITIONAL_OR_KEYWORD",
+     true
+    ],
+    [
+     "units",
+     "POSITIONAL_OR_KEYWORD",
+     "quarterly"
+    ],
+    [
+     "currency",
+     "POSITIONAL_OR_KEYWORD",
+     "unspecified"
+    ],
+    [
+     "model_id",
+     "POSITIONAL_OR_KEYWORD",
+     "ewma"
+    ],
+    [
+     "scenario",
+     "POSITIONAL_OR_KEYWORD",
+     "base"
+    ],
+    [
+     "convention",
+     "POSITIONAL_OR_KEYWORD",
+     "log excess"
+    ],
+    [
+     "max_close_age_days",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ]
+   ],
+   "members": {}
+  },
+  "CovariancePath": {
+   "kind": "class",
+   "module": "factorlasso.covariance._dated",
+   "dataclass": {
+    "frozen": true,
+    "fields": [
+     {
+      "name": "request",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "matrices",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "diagnostics",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     }
+    ]
+   },
+   "init": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "request",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "matrices",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "diagnostics",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ]
+   ],
+   "members": {}
+  },
+  "estimate_rolling_factor_covariance": {
+   "kind": "function",
+   "signature": [
+    [
+     "levels",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "request",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "received_at",
+     "KEYWORD_ONLY",
+     null
+    ]
+   ]
+  },
+  "estimate_sample_covariance": {
+   "kind": "function",
+   "signature": [
+    [
+     "returns",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "periods_per_year",
+     "KEYWORD_ONLY",
+     1.0
+    ],
+    [
+     "units",
+     "KEYWORD_ONLY",
+     "native"
+    ]
+   ]
+  },
+  "estimate_covariance_scenarios": {
+   "kind": "function",
+   "signature": [
+    [
+     "factor_covariance",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "loadings",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "request",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "residual_variance",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "residuals",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "metadata",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "holdings",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "retention",
+     "KEYWORD_ONLY",
+     0.5
+    ],
+    [
+     "shock",
+     "KEYWORD_ONLY",
+     -2.0
+    ],
+    [
+     "missing_policy",
+     "KEYWORD_ONLY",
+     "pairwise_ffill"
+    ],
+    [
+     "factor_units",
+     "KEYWORD_ONLY",
+     "annual"
+    ]
+   ]
+  },
   "CurrentFactorCovarData": {
    "kind": "class",
    "module": "factorlasso.covariance._factor_covar",
@@ -6089,6 +6482,11 @@
        "residual_corr_weight",
        "KEYWORD_ONLY",
        1.0
+      ],
+      [
+       "residual_shrinkage",
+       "KEYWORD_ONLY",
+       null
       ]
      ]
     },
@@ -6147,6 +6545,11 @@
        "residual_corr_weight",
        "KEYWORD_ONLY",
        1.0
+      ],
+      [
+       "residual_shrinkage",
+       "KEYWORD_ONLY",
+       null
       ]
      ]
     },
@@ -6198,6 +6601,10 @@
     [
      "RESIDUAL_CLUSTER",
      "residual_cluster"
+    ],
+    [
+     "SHRINKAGE",
+     "shrinkage"
     ]
    ],
    "members": {}
@@ -6577,6 +6984,11 @@
        "dates",
        "KEYWORD_ONLY",
        null
+      ],
+      [
+       "residual_shrinkage",
+       "KEYWORD_ONLY",
+       null
       ]
      ]
     },
@@ -6679,6 +7091,11 @@
        "residual_corr_weight",
        "KEYWORD_ONLY",
        1.0
+      ],
+      [
+       "residual_shrinkage",
+       "KEYWORD_ONLY",
+       null
       ]
      ]
     },
@@ -8579,6 +8996,7 @@
    "GaussianSignGateRisk",
    "compute_conditional_gaussian_geometry",
    "gaussian_sign_gate_risk",
+   "estimate_influence_covariance",
    "aggregate_influence_calendar",
    "compute_hac_covariance",
    "delta_method_hac_intervals",
@@ -8670,6 +9088,11 @@
    "validate_cluster_signs"
   ],
   "covariance": [
+   "CovarianceRequest",
+   "CovariancePath",
+   "estimate_rolling_factor_covariance",
+   "estimate_sample_covariance",
+   "estimate_covariance_scenarios",
    "calibrate_alpha_uncertainty",
    "AlphaUncertainty",
    "estimate_alpha_uncertainty",

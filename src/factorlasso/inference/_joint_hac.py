@@ -4,6 +4,8 @@ Newey and West (1987), Econometrica 55, 703-708, doi:10.2307/1913610,
 provide the Bartlett covariance construction. The delta method propagates a
 target Jacobian through that covariance. Calendar aggregation and finite-sample
 score corrections are explicit implementation choices, not coverage guarantees.
+For one-way clustering we use the group-score sandwich and optional CR1 scaling
+of Cameron and Miller (2015), Journal of Human Resources 50, 317-372.
 No factor selection, shrinkage adjustment or future-return prediction is implied.
 """
 from numbers import Integral
@@ -14,6 +16,7 @@ import pandas as pd
 from factorlasso.inference._intervals import linear_confidence_intervals
 from factorlasso.inference._sandwich import lag_covariance
 from factorlasso.inference._validation import _confidence
+from factorlasso.utils._covariance_export import _digest, _observations, _release
 
 
 def aggregate_influence_calendar(influence, *, frequency='Q', start=None, end=None):
@@ -146,3 +149,73 @@ def delta_method_hac_intervals(estimate, influence, jacobian, *, hac_lags=0,
                  for level in levels}
     return dict(estimate=values.copy(), influence=target_influence, covariance=covariance,
                 intervals=intervals)
+
+
+def estimate_influence_covariance(
+    influence: pd.DataFrame, *, groups: pd.Series | None = None,
+    dates: pd.Series | None = None, frequency: str = "QE", hac_lags: int = 0,
+    parameters: int = 1, correction: bool = False,
+) -> pd.DataFrame:
+    """Aggregate observation influences and estimate a joint labelled covariance.
+
+    Parameters
+    ----------
+    influence : pandas.DataFrame
+        One column per coefficient or target. Pass uncorrected, fully scaled
+        observation influences, including any contrast weights.
+    groups : pandas.Series, optional
+        Cluster IDs, aligned exactly to observations. Mutually exclusive with dates.
+    dates : pandas.Series, optional
+        Observation dates. Sum simultaneous scores, then include empty calendar periods
+        with zero influence. Without dates or groups the rows form a regular grid.
+    frequency : str
+        Pandas calendar resampling offset for dated influences.
+    hac_lags : int
+        Bartlett bandwidth for a regular grid. Clusters require zero.
+    parameters : int
+        Number of fitted coefficients for the optional residual degrees of freedom.
+    correction : bool
+        Apply CR1 for clusters or n/(n-p) for an unclustered design, once.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Joint covariance with grouping, lag and correction diagnostics in attrs.
+    """
+    if (not isinstance(influence, pd.DataFrame) or influence.empty
+            or not influence.columns.is_unique or not np.isfinite(influence.to_numpy()).all()):
+        raise ValueError("expected complete labelled coefficient influences")
+    if groups is not None and (dates is not None or hac_lags != 0):
+        raise ValueError("one-way cluster and calendar HAC are separate specifications")
+    for key in (groups, dates):
+        if key is not None and (not key.index.equals(influence.index) or key.isna().any()):
+            raise ValueError("group and calendar identifiers must align with influence rows")
+    n = len(influence)
+    if (not isinstance(parameters, Integral) or isinstance(parameters, bool) or parameters < 1
+            or not isinstance(correction, bool) or (correction and n <= parameters)):
+        raise ValueError("invalid correction or residual degrees of freedom")
+    scores = influence
+    multiplier = 1.
+    if groups is not None:
+        scores = influence.groupby(groups, observed=True).sum()
+        g = len(scores)
+        if g < 2:
+            raise ValueError("at least two observed clusters required")
+        if correction:
+            multiplier = g / (g - 1) * ((n - 1) / (n - parameters))
+    elif correction:
+        multiplier = n / (n - parameters)
+    if dates is not None:
+        grid = pd.DatetimeIndex(dates)
+        if grid.hasnans or grid.tz is not None:
+            raise ValueError("expected known unzoned dates")
+        scores = influence.set_axis(grid).resample(frequency).sum()
+    values = compute_hac_covariance(scores.to_numpy() * np.sqrt(multiplier), hac_lags=hac_lags)
+    model = "cluster" if groups is not None else "bartlett"
+    return _release(
+        values, influence.columns, model_id=model, coverage=n, parameters=int(parameters),
+        multiplier=multiplier, groups=len(scores) if groups is not None else None,
+        hac_lags=int(hac_lags), frequency=frequency if dates is not None else None,
+        periods=len(scores), units="coefficient", input_id=_digest(influence, groups, dates),
+        **_observations(grid if dates is not None else influence.index),
+    )

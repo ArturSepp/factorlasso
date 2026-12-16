@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-16
+
+- Added dated factor covariance requests, causal EWMA paths, labelled sample
+  moments and annual risk scenarios for strategies and pooled holdings. Each
+  released matrix records its units, inputs, coverage and validation result.
+- Added labelled joint influence covariance for calendar HAC and one-way
+  clustering with an optional finite-sample correction. These additive 1.3.0
+  interfaces leave the existing estimation defaults unchanged.
+- Added `ResidualType.SHRINKAGE` (`"shrinkage"`) to the current and rolling
+  residual and total covariance getters. The keyword `residual_shrinkage`
+  moves empirical residual covariance toward its diagonal. The default
+  for this mode is 0.5. A value of 0 retains all correlations and 1 removes
+  residual cross-covariances. Existing modes and defaults are unchanged.
+
 ## 1.1.0 — 2026-11-14
 
 - The sign-guided Lasso uses `auto_sign_method='multi_factor_sign_guided'`.

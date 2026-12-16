@@ -56,7 +56,7 @@ well-conditioned matrix; it is not part of this package and is not compared here
 | $\Sigma_x$, `x_covar` | Factor covariance | DataFrame $M \times M$ in the variance units the caller chooses, for example annualised |
 | `y_variances` | Per-response diagnostics | DataFrame indexed by response; the column `residual_var` is required and holds the diagonal of $D$ in the units of `x_covar`; `r2` and `insample_alpha` are needed by `get_snapshot`; `ewma_var` and `cluster` are optional |
 | $w$, `residual_var_weight` | Multiplier on the whole residual block | Default 1; 0 returns the systematic part |
-| `residual_type` | Structure of $D$ | `ResidualType.ORTHOGONAL` (default), `EMPIRICAL`, `EXPOSURE_CLUSTER`, or `RESIDUAL_CLUSTER` |
+| `residual_type` | Structure of $D$ | `ResidualType.ORTHOGONAL` (default), `EMPIRICAL`, `SHRINKAGE`, `EXPOSURE_CLUSTER`, or `RESIDUAL_CLUSTER` |
 | `residuals` | Residual panel, optional | $T \times N$ in units the caller declares; used by `estimate_alpha` |
 | `estimation_date` | Date of the snapshot, optional | Used by the rolling container and the empirical residual mode |
 | `clusters`, `linkages`, `cutoffs` | Cluster metadata, optional | Labels prefixed by frequency, such as `ME:3`; a stacked linkage table; one cut distance per frequency |
@@ -95,6 +95,11 @@ where $S$ is the diagonal matrix of residual standard deviations, $R$ a residual
 matrix prepared by `estimate_residual_correlation`, and $\rho$ the retention
 `residual_corr_weight` in $[0, 1]$. At $\rho = 0$ it is the orthogonal matrix. The diagonal of
 $\hat D$ is the same in both modes.
+
+The [shrinkage mode](empirical_residual_correlation.md#five-residual-covariance-choices)
+uses the same formula with $\rho = 1 - \eta$. The keyword `residual_shrinkage` specifies
+the fraction $\eta$ moved toward the diagonal. It defaults to 0.5 when requesting
+`ResidualType.SHRINKAGE`. Each rolling date uses the current marginal variances.
 
 ### Volatility decomposition
 
@@ -252,7 +257,7 @@ All names below are exported from the top-level package and documented in the
 | `CurrentFactorCovarData` | Frozen dataclass for one snapshot. `get_y_covar`, `get_residual_covar` and the property `y_covar` assemble; `get_model_vols`, `estimate_alpha` and `get_snapshot` report; `filter_on_tickers` subsets or renames responses; `save` and `load` write and read one Excel workbook. |
 | `RollingFactorCovarData` | Dated snapshots. `add`, `get_latest`, indexing by date and iteration over dates; `get_y_covars`, `get_residual_covars`, `get_x_covars`, `get_y_betas` return dictionaries by date; `get_residual_vars`, `get_ewma_vars`, `get_r2`, `get_systematic_vars`, `get_total_vols`, `get_residual_vols`, `get_alphas`, `get_factor_var` and `get_beta` return panels. |
 | `VarianceColumns` | String enum of the `y_variances` column names: `ewma_var`, `residual_var`, `insample_alpha`, `r2`, `stat_alpha`, `total_vol`, `sys_vol`, `resid_vol`, `cluster`. |
-| `ResidualType` | `ORTHOGONAL` keeps a diagonal block; `EMPIRICAL` retains the prepared correlation; `EXPOSURE_CLUSTER` and `RESIDUAL_CLUSTER` use signed within-cluster means and zero between clusters. All scale by current residual volatilities. |
+| `ResidualType` | `ORTHOGONAL` keeps a diagonal block. `EMPIRICAL` retains the prepared correlation. `SHRINKAGE` moves it toward the identity. `EXPOSURE_CLUSTER` and `RESIDUAL_CLUSTER` use signed within-cluster means and zero between clusters. All scale by current residual volatilities. |
 | `get_clusters_by_freq`, `get_linkages_by_freq`, `get_linkage_array`, `get_cutoffs_by_freq` | Recover per-frequency cluster labels, SciPy linkage arrays and cut distances from a snapshot. |
 
 <!-- fragment -->
@@ -279,8 +284,10 @@ python examples/docs/factor_covariance_assembly.py
 ```
 
 `get_residual_covar` raises `ValueError` when the indices of `y_betas` and `y_variances`
-disagree, when the empirical mode is requested without a prepared residual correlation, and when
-`residual_corr_weight` is outside $[0, 1]$ or differs from 1 in the orthogonal mode.
+disagree or when positive correlation retention requires a missing estimate.
+Both weights `residual_corr_weight` and `residual_shrinkage` must be in $[0, 1]$ when
+specified. The orthogonal and shrinkage modes require the default correlation weight
+of 1. Only the shrinkage mode accepts a shrinkage fraction.
 `get_snapshot` raises `ValueError` naming the missing column when `y_variances` lacks `r2` or
 `insample_alpha`, and `estimate_alpha` raises `ValueError` when no residuals are stored.
 
@@ -289,6 +296,37 @@ Python 3.12. Figure 1 is regenerated from the same script by the documentation a
 described in the [documentation standard](documentation_standard.md); its
 [provenance record](images/analytics_manifest.json) holds the configuration, the source identity
 and the hash of the image.
+
+### Dated estimates and exports
+
+Pass ordered factor levels and a `CovarianceRequest` to
+`estimate_rolling_factor_covariance`. The returned `CovariancePath` separates
+released matrices from diagnostics for dates still in burn-in. The default
+takes monthly excess log changes, subtracts the causal EWMA mean with a
+60-observation span and samples quarterly. The covariance scale is three
+monthly periods per quarter. A missing monthly level affects both adjacent
+changes. A missing pair holds its previous second moment. A date with too
+little overlap has no matrix. Provide a receipt series when observations
+arrive late. The input window includes its first eligible price anchor.
+
+Each matrix records the actual last observation, effective date, settings,
+pair counts, minimum eigenvalue, input fingerprint and result identifier in
+`attrs`. Keep these fields alongside the matrix when exporting to a text
+format. Use `estimate_sample_covariance` only for descriptive moments. It
+uses the sample denominator and retains two labelled axes for one series.
+
+`estimate_covariance_scenarios` accepts an ordered factor matrix and loadings.
+Supply annual residual variances for a fixed marginal risk comparison or
+provide native log residuals and their metadata to estimate marginal risk.
+With residual history the function produces diagonal, empirical, shrunk and
+adverse cases plus the systematic matrix. The adverse case replaces the
+last observed innovations by a common signed shock. The default shrunk
+case retains half the empirical correlations. Optional automatic retention
+minimises squared off-diagonal errors against correlations in the last
+quarter of a complete history. Evaluate that choice on later observations.
+Supplying holdings returns the requested sleeves alone. The provider rejects
+indefinite matrices and reports missing overlap. Zero innovations require
+an explicit request and remain labelled as a sensitivity.
 
 ## Interpretation and limitations
 
