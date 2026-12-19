@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.2 — 2026-12-19
+
+- The PyPI README links to the release history and latest release notes.
+- Read the Docs now generates the version shortcut, model and prior guides,
+  package map, example sources and release notes from the build version.
+  These links work with JavaScript disabled on stable and numbered builds
+  starting with 1.4.2.
+- Estimators, public APIs and dependencies are unchanged from 1.4.1.
+
 ## 1.4.1 — 2026-12-19
 
 - The PyPI description and package metadata now point to stable Read the Docs.

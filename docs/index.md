@@ -33,16 +33,22 @@ explains the units, data shapes and sign conventions.
 
 ## What's new
 
-The [PyPI README](https://pypi.org/project/factorlasso/) now links directly to
-the model and prior guides. Its documentation link opens the stable site.
-The [40 offline examples](task-guides.md#scripts-by-article) are organised by
-question, and their tables fit narrow screens. In the
-[analytics gallery](analytics_gallery.md), each of the 22 figures links to the
-code that produced it.
+The version shortcut, [model guide](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/README.md),
+[prior guide](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md)
+and [example sources](https://github.com/ArturSepp/factorlasso/tree/main/examples)
+now follow the version shown at the top of the page. These links work with
+JavaScript disabled.
 
-This release keeps the estimators and dependencies unchanged. See the
-[release notes](https://github.com/ArturSepp/factorlasso/releases/latest) and
-[versions and compatibility](#versions-and-compatibility).
+The [PyPI README](https://pypi.org/project/factorlasso/) points to the release
+history and latest notes. See the [release notes](https://github.com/ArturSepp/factorlasso/releases/latest)
+for this build or check [versions and compatibility](#versions-and-compatibility).
+Estimators and dependencies are unchanged.
+
+<a id="what-s-new-in-1-4-1"></a>
+<a id="whats-new-in-141"></a>
+
+Browse the [40 offline examples](task-guides.md#scripts-by-article) by question
+or explore the [22 gallery figures](analytics_gallery.md) with the code behind each result.
 
 <a id="what-s-new-in-1-4-0"></a>
 <a id="whats-new-in-140"></a>
