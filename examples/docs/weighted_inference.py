@@ -5,7 +5,7 @@ from scipy.stats import chi2, norm, t as student_t
 
 from factorlasso import (
     aggregate_influence_calendar, compute_hac_covariance, delta_method_hac_intervals,
-    calibrate_covariance_moments,
+    calibrate_covariance_moments, estimate_influence_covariance,
     joint_wls_gaussian_region,
     compute_ar1_interval, compute_wls_hac_geometry, compute_wls_hac_statistics,
     gaussian_critical_value, weighted_mean_hac_expectation,
@@ -235,7 +235,29 @@ def check_joint_hac_targets():
     return result
 
 
+def compare_dependence():
+    """How does the uncertainty change if the same issuer reappears months later?"""
+    # Contributions to two fitted loadings in hundredths of a loading unit.
+    scores = pd.DataFrame([[2, 1], [-1, 1], [1, 1], [-2, -3]], columns=["Equity", "Credit"]) / 100
+    dates = pd.Series(pd.to_datetime(["2024-01-31", "2024-01-31", "2024-03-31", "2024-04-30"]))
+    issuers = pd.Series(["A", "B", "A", "B"])
+    calendar = estimate_influence_covariance(scores, dates=dates, frequency="ME", hac_lags=1)
+    clustered = estimate_influence_covariance(scores, groups=issuers)
+
+    # January sums both issuers. February breaks the lag-one link to March.
+    monthly = np.array([[1, 2], [0, 0], [1, 1], [-2, -3]]) / 100
+    kernel = np.eye(4) + .5 * (np.eye(4, k=1) + np.eye(4, k=-1))
+    np.testing.assert_allclose(calendar, monthly.T @ kernel @ monthly)
+    by_issuer = np.array([[3, 2], [-3, -2]]) / 100
+    np.testing.assert_allclose(clustered, by_issuer.T @ by_issuer)
+    print("Standard errors from the same four contributions")
+    print(pd.DataFrame({"Calendar": np.sqrt(np.diag(calendar)),
+                        "Issuer": np.sqrt(np.diag(clustered))}, index=scores.columns).round(4))
+    print("Issuer A's January and March Equity contributions reinforce each other within A.")
+
+
 if __name__ == '__main__':
+    compare_dependence()
     check_joint_hac_targets()
     check_scalar_intervals()
     check_joint_region()

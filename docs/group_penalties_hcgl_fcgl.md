@@ -158,7 +158,7 @@ def fit(
     y: pd.DataFrame,
     name: str,
     reg_lambda: float,
-    group_penalty: str = "normalized",
+    group_penalty: fl.GroupPenalty = fl.GroupPenalty.NORMALIZED,
 ) -> fl.LassoModel:
     """Fit one of the four penalties; the cluster modes discover the partition from ``y``."""
     model_type, l1_weight = MODEL_TYPES[name]
@@ -254,6 +254,10 @@ A kept HCGL row can show five kept cells instead of six when one loading falls b
 counting tolerance by chance; the penalty did not select it out.
 
 ## Implementation in factorlasso
+
+From 1.4.0, `GroupPenalty` provides `NORMALIZED` and `YUAN_LIN` for the
+`group_penalty` setting on the model and group solvers. The strings
+`"normalized"` and `"yuan_lin"` remain valid.
 
 Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-03.
 

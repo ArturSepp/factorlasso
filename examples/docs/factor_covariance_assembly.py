@@ -17,6 +17,8 @@ snapshots, and the stored cluster metadata against the SciPy linkage it came fro
 Synthetic data, fixed seed, no network, no files written. Solver: CVXPY with CLARABEL.
 """
 
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import fcluster
@@ -134,8 +136,51 @@ def history_study() -> pd.DataFrame:
     return pd.DataFrame(rows).groupby(["estimator", "n_obs"]).mean()
 
 
+def compare_covariance_horizons() -> None:
+    """What could the desk release in March and June, and in which units?"""
+    dates = pd.date_range("2023-12-31", periods=7, freq="ME")
+    changes = np.array([.01, -.01] * 3)
+    levels = pd.DataFrame({"Market": 100 * np.exp(np.r_[0., changes.cumsum()])}, index=dates)
+    request = fl.CovarianceRequest(
+        cutoff=dates[-1], available_through=dates[-1], currency="USD",
+        factor_order=("Market",), asset_order=("Fund",), span=3, min_periods=4, demean=False,
+    )
+    path = fl.estimate_rolling_factor_covariance(levels, request)
+    march, june = dates[3], dates[6]
+    assert march not in path.matrices and path.diagnostics[march]["status"] == "burn_in"
+    quarterly = path.matrices[june]
+    # Zero initial moment, decay 1/2. Each squared monthly change is the same.
+    expected = 3 * .01**2 * (1 - .5**6)
+    np.testing.assert_allclose(quarterly, [[expected]])
+    assert quarterly.attrs["units"] == "quarterly"
+    for date in (march, june):
+        count = path.diagnostics[date]["coverage"][0]
+        status = "released" if date in path.matrices else "withheld"
+        print(f"{date.date()}  {count} monthly changes  {status} (minimum four)")
+
+    returns = np.log(levels).diff().dropna()
+    monthly = fl.estimate_sample_covariance(returns)
+    annual = fl.estimate_sample_covariance(returns, periods_per_year=12, units="annual")
+    scenarios = fl.estimate_covariance_scenarios(
+        quarterly, pd.DataFrame({"Market": [1.]}, index=["Fund"]),
+        replace(request, units="annual"), factor_units="quarterly",
+        residual_variance=pd.Series({"Fund": .01}),
+    )
+    # The sample denominator is five. Only the quarterly factor term needs scaling.
+    np.testing.assert_allclose(monthly, [[6 * .01**2 / 5]])
+    np.testing.assert_allclose(annual, 12 * monthly)
+    np.testing.assert_allclose(scenarios["systematic"], [[4 * expected]])
+    total = scenarios["diagonal"]
+    np.testing.assert_allclose(total, [[4 * expected + .01]])
+    print("The sample uses equal weights. The scenario uses the released EWMA and a unit loading.")
+    print(f"Sample variance  monthly {monthly.iat[0, 0]:.6f}  annual {annual.iat[0, 0]:.6f}")
+    print(f"Fund variance    4 x quarterly EWMA {quarterly.iat[0, 0]:.8f}"
+          f" + annual residual 0.01 = {total.iat[0, 0]:.8f} annual")
+
+
 def main() -> None:
     """Run the example, verify each quoted number independently, and print the summary."""
+    compare_covariance_horizons()
     x, y = make_panel(n_obs=120)
     model, covar_data = estimate_covar_data(x, y)
     beta = model.coef_.to_numpy()

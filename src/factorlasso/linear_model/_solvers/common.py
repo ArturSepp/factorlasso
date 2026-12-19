@@ -6,13 +6,13 @@ in-sample diagnostics and the solver fallback chain used by every CVXPY solver.
 
 from __future__ import annotations
 
-from typing import Optional, Sequence, Tuple
+from typing import Optional, Sequence, Tuple, Union
 
 import cvxpy as cvx
 import numpy as np
 
 from factorlasso.utils._ewm import compute_expanding_power
-from factorlasso.linear_model._types import LassoEstimationResult
+from factorlasso.linear_model._types import GroupPenalty, LassoEstimationResult, LossNormalization
 
 
 def _compute_solver_diagnostics(
@@ -88,14 +88,26 @@ def _compute_solver_weights(
     return w * valid_mask
 
 
-def _validate_loss_normalization(loss_normalization: str) -> None:
+def _validate_group_penalty(group_penalty: Union[GroupPenalty, str]) -> None:
+    """Use the same group-size convention in the estimator and both solvers."""
+    try:
+        GroupPenalty(group_penalty)
+    except (TypeError, ValueError):
+        raise ValueError(
+            f"group_penalty must be 'normalized' or 'yuan_lin', got {group_penalty!r}"
+        ) from None
+
+
+def _validate_loss_normalization(loss_normalization: Union[LossNormalization, str]) -> None:
     """Validate the explicit objective convention without changing defaults."""
-    if loss_normalization not in ('sample', 'weight_sum'):
-        raise ValueError("loss_normalization must be 'sample' or 'weight_sum'")
+    try:
+        LossNormalization(loss_normalization)
+    except (TypeError, ValueError):
+        raise ValueError("loss_normalization must be 'sample' or 'weight_sum'") from None
 
 
 def _weighted_squared_loss(residual, weights: np.ndarray, t: int,
-                           loss_normalization: str):
+                           loss_normalization: Union[LossNormalization, str]):
     """Build a loss with legacy row scaling or per-response valid weight mass.
 
     ``weights`` are square-root observation weights. Diagnostics continue to
@@ -103,7 +115,7 @@ def _weighted_squared_loss(residual, weights: np.ndarray, t: int,
     response with zero mass contributes zero loss, with no division by zero.
     """
     _validate_loss_normalization(loss_normalization)
-    if loss_normalization == 'sample':
+    if loss_normalization == LossNormalization.SAMPLE:
         return (1.0 / t) * cvx.sum_squares(cvx.multiply(weights, residual))
     mass = np.sum(np.square(weights), axis=0)
     normalized = np.divide(weights, np.sqrt(mass), out=np.zeros_like(weights),

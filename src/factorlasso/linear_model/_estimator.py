@@ -29,8 +29,9 @@ The code computes the equivalent row-major form ``Y = X β' + α``
 internally, but stores β as ``coef_`` in the paper shape ``(N × M)``.
 
 When ``demean=True`` (default), the intercept α is absorbed by subtracting
-the (EWMA) rolling mean from both Y and X before estimation.  The fitted
-intercept ``intercept_`` is recovered as the EWMA-weighted mean of residuals.
+the corresponding means from Y and X before estimation. Prediction adds the
+original-unit intercept ``alpha_const_``. The solver diagnostic ``intercept_``
+reports the weighted residual mean on the transformed panel.
 
 The API follows scikit-learn conventions: ``fit(X, y)`` estimates parameters,
 ``predict(X)`` returns fitted values, ``score(X, y)`` returns R².  Fitted
@@ -73,8 +74,13 @@ from factorlasso.linear_model._state import (
     fitted_state, fitted_state_transaction, install_fitted_state, owned, preparation_state,
 )
 from factorlasso.linear_model._types import (
-    LassoEstimationResult, LassoModelType, LassoNowcastResult, _mode_spec,
+    GroupPenalty, LassoEstimationResult, LassoModelType, LassoNowcastResult,
+    LossNormalization, _mode_spec,
 )
+from factorlasso.priors._bounds import PriorBoundCentre, PriorBoundScope
+from factorlasso.priors._budget_modes import BudgetRule
+from factorlasso.priors._signs import AutoSignMethod, SignVariance
+from factorlasso.utils._pooled_inputs import UnidentifiedPolicy
 from factorlasso.utils._panel import get_x_y_np
 
 
@@ -93,15 +99,13 @@ class LassoModel:
     - ``score(x, y)`` returns mean R² across response variables
     - Fitted attributes use trailing underscore: ``coef_``, ``intercept_``
 
-    Convention
-    ----------
     β is ``(N × M)`` following the paper.  After ``fit()``:
 
     - ``coef_`` (also ``estimated_betas``): DataFrame (N × M)
-    - ``intercept_``: Series (N,) — the α vector
+    - ``alpha_const_``: Series (N,) — the intercept used for demeaned fits by ``predict``
+    - ``intercept_``: Series (N,) — the solver’s weighted residual mean
 
-    Sign constraints
-    ~~~~~~~~~~~~~~~~
+    **Sign constraints**
     ``factors_beta_loading_signs`` is ``(N × M)``::
 
         0  → constrained to zero
@@ -113,8 +117,7 @@ class LassoModel:
     and ``FACTOR_CLUSTER_GROUP_LASSO``; rejected with ``ValueError`` by
     ``UNILASSO``, ``RIDGE`` and the cooperative modes, whose solvers take none.
 
-    Prior-centered regularisation
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    **Prior-centred regularisation**
     ``factors_beta_prior`` is ``(N × M)``.  The penalty becomes
     ``‖β − β₀‖`` instead of ``‖β‖``. ``RIDGE`` is a zero-centred
     baseline and rejects prior targets, automatic signs, adaptive weights,
@@ -140,7 +143,7 @@ class LassoModel:
         not enforced and ``derived_signs_`` stays ``None``; the cooperative
         penalty encourages sign coherence softly. Ridge also rejects automatic
         sign derivation rather than calculating unused signs.
-    loss_normalization : {"sample", "weight_sum"}, default "sample"
+    loss_normalization : LossNormalization or str, default "sample"
         ``sample`` preserves the historical loss divided by panel row count.
         ``weight_sum`` divides each response's weighted squared error by its
         own valid squared-weight mass, then sums over responses. Empty responses
@@ -258,7 +261,7 @@ class LassoModel:
         partition update only on anchor dates and the partition is held
         between anchors.  ``None`` updates on every estimation date.  It must
         remain ``None`` for ``NONE``.
-    group_penalty : {"normalized", "yuan_lin"}, default "normalized"
+    group_penalty : GroupPenalty or str, default "normalized"
         Per-group weighting for the group-LASSO penalty.  ``"normalized"``
         uses ``√(|g|/G)``, a heuristic cluster-size scaling that adjusts
         for the data-driven group count (not invariant to arbitrary
@@ -347,7 +350,7 @@ class LassoModel:
         Excluded factor columns remain exempt. Non-NaN entries of
         ``factors_beta_loading_signs`` take precedence over both prior and
         detected signs. Adaptive weights retain the original detected values.
-    auto_sign_method : {"single_factor_sign_guided", "multi_factor_sign_guided"}
+    auto_sign_method : AutoSignMethod or str
         Default "single_factor_sign_guided". This rule pools single-factor OLS signs within each
         response group. The sign-guided Lasso takes its signs from a pooled
         multi-factor WLS regression with a shared group intercept and date-clustered
@@ -357,7 +360,7 @@ class LassoModel:
         for either rule. The single-factor aliases "ols_sign_guided" and "marginal"
         and the multi-factor aliases "sign_guided" and "conditional" remain accepted
         without warnings.
-    auto_sign_on_unidentified : {"raise", "release"}, default "raise"
+    auto_sign_on_unidentified : UnidentifiedPolicy or str, default "raise"
         Multi-factor screening raises for insufficient dates or deficient design
         rank. Explicit release warns and records missing automatic restrictions
         and evidence for that group. This policy is inert for single-factor screening.
@@ -383,7 +386,7 @@ class LassoModel:
     auto_sign_use_fit_span : bool, default False
         If True, derive signs with the effective squared-loss span of the fit,
         including a span passed to ``fit``.
-    auto_sign_variance : {"independent", "date"}, default "independent"
+    auto_sign_variance : SignVariance or str, default "independent"
         Variance estimator of the gate's t-statistic. ``"independent"`` treats
         the responses of a pool as independent observations (the historical
         gate). ``"date"`` sums scores by date and retains within-date response
@@ -451,7 +454,7 @@ class LassoModel:
         Automatic OLS priors select among remaining factors. Conflicting named
         or nonzero numerical priors raise. Extra response rows support subset fits;
         unknown factors raise. Supported by LASSO, group LASSO, HCGL and FCGL.
-    expert_prior_budget_rule : {'n_std', 'cluster_mean'}, default 'n_std'
+    expert_prior_budget_rule : BudgetRule or str, default 'n_std'
         Standard-error slack or leave-one-response-out mean absolute loadings
         from a zero-centred, unfloored first pass. Cluster mode requires a group
         model and OLS priors. Finite declarations override either data rule,
@@ -484,7 +487,7 @@ class LassoModel:
         without a declared row fall back to ``expert_prior_bound_n_std``, or carry
         no floor when it is None. Unknown factor columns raise; extra response rows
         are ignored. Requires ``apply_ols_prior=True``.
-    expert_prior_bound_centre : {'prior', 'floor'}, default 'prior'
+    expert_prior_bound_centre : PriorBoundCentre or str, default 'prior'
         Penalty centre of a floored loading. ``'prior'`` keeps the resolved prior
         target. ``'floor'`` moves the centre of every floored cell to its bound.
         With the elementwise LASSO penalty the penalty is then linear on the
@@ -492,14 +495,14 @@ class LassoModel:
         the floored loading and a zero-centred competitor. In the group modes the
         cell stays in its block, whose geometry shares the room above the floor
         among the block's loadings. No effect without floors.
-    expert_prior_bound_scope : {'all', 'named'}, default 'all'
+    expert_prior_bound_scope : PriorBoundScope or str, default 'all'
         Which selections receive floors. ``'all'`` floors explicit
         ``factor_for_prior`` selections and automatic highest-R-squared winners.
         ``'named'`` floors only responses with an explicit selection and records
         automatic winners with status ``'automatic_selection_not_floored'``.
 
-    Attributes (fitted, set by ``fit()``)
-    --------------------------------------
+    Attributes
+    ----------
     coef_ : pd.DataFrame, shape (N, M)
         Estimated factor loadings β.
     alpha_const_ : pd.Series, shape (N,)
@@ -538,17 +541,23 @@ class LassoModel:
     estimation_result_ : LassoEstimationResult
         Full diagnostics (alpha, ss_total, ss_res, r2).
     clusters_ : pd.Series or None
-        Cluster labels (HCGL only).
+        Response groups supplied by the caller or derived from the response panel.
     linkage_ : np.ndarray or None
-        Scipy linkage matrix (HCGL only).
+        Linkage matrix for a discovered or externally supplied partition, if available.
     cutoff_ : float or None
-        Dendrogram cut distance (HCGL only).
+        Dendrogram cut distance, if available.
     ols_betas_, ols_r2_ : pd.DataFrame or None
         Per-response univariate slopes and centred weighted R-squared before
         selection, populated only when ``apply_ols_prior=True``.
     ols_beta_prior_, effective_beta_prior_ : pd.DataFrame or None
-        Selected OLS centres before overrides/constraints, and the actual
-        solver centres after overrides and sign-conflict zeroing, respectively.
+        Selected OLS centres before overrides and after overrides and hard-sign
+        reconciliation, respectively. Both precede any recentring on a bound.
+        Both are absent when the OLS route is disabled.
+    penalty_centre_ : pd.DataFrame or None
+        Response-by-factor centre used by the Lasso, group and cooperative
+        penalties after overrides, sign reconciliation and any recentring on
+        bounds. Missing targets give zero. None before fitting and for ridge
+        and UniLasso. Each fitted path member owns a separate frame.
     ols_prior_span_ : float or None
         Effective squared-loss span used for OLS. None means uniform weighting
         when the flag is on; diagnostics are cleared when the flag is off.
@@ -559,9 +568,8 @@ class LassoModel:
         ``NaN`` unconstrained). Populated whenever sign constraints were
         actually applied during the fit:
 
-        * ``auto_sign_constraints=True`` only — pooled univariate signs
-          from the EWMA-demeaned, NaN-masked arrays the solver consumes,
-          identical across response rows.
+        * ``auto_sign_constraints=True`` only — single-factor or joint evidence
+          derived per response or pooled within its group.
         * ``factors_beta_loading_signs`` only — the user's matrix reindexed
           to the fit universe.
         * Both — auto-derived signs as the base layer, overlaid with the
@@ -637,7 +645,7 @@ class LassoModel:
     smoother_delta: float = 0.05
     smoother_lambda: float = 0.7
     recluster_freq: Optional[str] = None
-    group_penalty: str = "normalized"
+    group_penalty: Union[GroupPenalty, str] = "normalized"
     l1_weight: float = 0.0
     demean: bool = True
     solver: str = 'CLARABEL'
@@ -720,13 +728,14 @@ class LassoModel:
     ols_r2_: Optional[pd.DataFrame] = field(default=None, init=False)
     ols_beta_prior_: Optional[pd.DataFrame] = field(default=None, init=False)
     effective_beta_prior_: Optional[pd.DataFrame] = field(default=None, init=False)
+    penalty_centre_: Optional[pd.DataFrame] = field(default=None, init=False)
     ols_prior_span_: Optional[float] = field(default=None, init=False)
     # Appended to preserve every historical positional constructor argument.
     factor_for_prior: Optional[Union[Mapping, pd.Series]] = None
     # Appended: preserve positional compatibility. None retains equal weights.
     auto_sign_ewma_span: Optional[float] = None
     auto_sign_use_fit_span: bool = False
-    auto_sign_variance: str = 'independent'
+    auto_sign_variance: Union[SignVariance, str] = 'independent'
     effective_sign_span_: Optional[float] = field(default=None, init=False)
     detected_signs_: Optional[pd.DataFrame] = field(default=None, init=False)
     sign_slopes_: Optional[pd.DataFrame] = field(default=None, init=False)
@@ -736,7 +745,7 @@ class LassoModel:
     sign_penalty_weights_: Optional[pd.DataFrame] = field(default=None, init=False)
     sign_block_weights_: Optional[np.ndarray] = field(default=None, init=False)
     # Appended: retain historical constructor positions and objective default.
-    loss_normalization: str = "sample"
+    loss_normalization: Union[LossNormalization, str] = "sample"
     loss_weight_mass_: Optional[pd.Series] = field(default=None, init=False)
     loss_denominator_: Optional[pd.Series] = field(default=None, init=False)
     n_loss_rows_: Optional[int] = field(default=None, init=False)
@@ -747,15 +756,15 @@ class LassoModel:
     expert_prior_hac_lags_freq_dict: Optional[Dict[str, int]] = None
     # Appended: exposure-budget slack, floor-centred penalty and selector scope.
     expert_prior_exposure_budget: Optional[pd.DataFrame] = None
-    expert_prior_bound_centre: str = 'prior'
-    expert_prior_bound_scope: str = 'all'
+    expert_prior_bound_centre: Union[PriorBoundCentre, str] = 'prior'
+    expert_prior_bound_scope: Union[PriorBoundScope, str] = 'all'
     prior_lower_bounds_: Optional[pd.DataFrame] = field(default=None, init=False)
     prior_upper_bounds_: Optional[pd.DataFrame] = field(default=None, init=False)
     prior_bound_diagnostics_: Optional[pd.DataFrame] = field(default=None, init=False)
     effective_prior_hac_lags_: Optional[int] = field(default=None, init=False)
     max_named_factors: int = 2
     named_set_max_vif: Optional[float] = 2.5
-    expert_prior_budget_rule: str = 'n_std'
+    expert_prior_budget_rule: Union[BudgetRule, str] = 'n_std'
     effective_factor_for_prior_: Optional[Dict] = field(default=None, init=False)
     named_set_diagnostics_: Optional[pd.DataFrame] = field(default=None, init=False)
     prior_bound_contributions_: Optional[pd.DataFrame] = field(default=None, init=False)
@@ -768,8 +777,8 @@ class LassoModel:
     excluded_factor_mask_: Optional[pd.DataFrame] = field(default=None, init=False)
 
     # Preserve the historical single-factor default and constructor field order.
-    auto_sign_method: str = 'single_factor_sign_guided'
-    auto_sign_on_unidentified: str = 'raise'
+    auto_sign_method: Union[AutoSignMethod, str] = 'single_factor_sign_guided'
+    auto_sign_on_unidentified: Union[UnidentifiedPolicy, str] = 'raise'
     auto_sign_method_: Optional[str] = field(default=None, init=False)
     sign_group_diagnostics_: Optional[pd.DataFrame] = field(default=None, init=False)
     adaptive_sign_method_: Optional[str] = field(default=None, init=False)
@@ -1291,7 +1300,7 @@ class LassoModel:
         """Return a human-readable summary of the fitted model.
 
         Reports the problem dimensions, the active model type, the number of
-        discovered clusters (for the HCGL modes), the active-coefficient
+        response groups (when present), the active-coefficient
         count and density, and the mean per-asset R-squared. Raises if the
         model has not been fitted.
         """

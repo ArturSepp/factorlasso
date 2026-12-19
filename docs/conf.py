@@ -16,6 +16,7 @@ import enum
 import inspect
 import json
 import os
+import re
 import sys
 
 try:
@@ -227,8 +228,18 @@ def _write_api_reference(target: Path = DOCS_DIR / "_generated") -> Path:
     return output
 
 
+def _link_source_guides(app, docname: str, source: list[str]) -> None:
+    """Bundle package guides without putting MyST-only syntax in the Markdown."""
+    if docname == "software_design":
+        # Outside docs/, MyST still treats .md links as site pages unless marked path:.
+        source[0] = re.sub(
+            r"\]\((\.\./src/factorlasso/(?:\w+/)*README\.md)\)", r"](path:\1)", source[0]
+        )
+
+
 def setup(app) -> None:
-    """Generate the API reference before Sphinx reads the sources."""
+    """Register source downloads and generate the API reference before reading pages."""
+    app.connect("source-read", _link_source_guides)
     if os.environ.get("READTHEDOCS") == "True":
         from sphinx.builders.html import StandaloneHTMLBuilder
 

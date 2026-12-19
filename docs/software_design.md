@@ -26,16 +26,26 @@ inspects this object before any downstream application.
 
 ## Module layers
 
-| Subpackage | Internal modules | Responsibility |
-|---|---|---|
-| `factorlasso.utils` | `_ewm`, `_panel`, `_hac` | EWMA means and covariances, group loadings, and the preparation of the panels for the solvers: alignment, validity masks and de-meaning. |
-| `factorlasso.inference` | `_wls`, `_geometry`, `_sandwich`, `_validation`, `_gaussian`, `_ar1` | Weighted regression statistics, coefficient and mean uncertainty, fixed linear geometry and Gaussian calibration. |
-| `factorlasso.cluster` | `_dependence`, `_hierarchical`, `_smoothing`, `_stability`, `_standardization`, `_response` | Pearson, Spearman and Gerber dependence; shared response-panel preparation; distance, linkage and cut; causal rolling partitions; stability statistics and pooled scoring. |
-| `factorlasso.priors` | `_signs`, `_ols`, `_bounds`, `_expert_map`, `_inference`, `_risk` | Derived sign constraints and adaptive penalty weights, OLS prior centres and expert bounds, the mapping of expert priors to factors, and prior inference and risk. |
-| `factorlasso.linear_model` | `_estimator`, `_settings`, `_preparation`, `_restrictions`, `_dispatch`, `_state`, `_nowcast`, `_inspection`, `_types`, `_solvers` | `LassoModel`: validation, the penalty-independent preparation, the CVXPY programme of every mode, the fitted state and the nowcast. |
-| `factorlasso.covariance` | `_factor_covar`, `_residual_correlation` | Dated factor-model snapshots, covariance assembly, and the prepared residual correlation. |
-| `factorlasso.diagnostics` | `_residuals`, `_lineage` | Residual tests and effective sparsity, and the offline lineage of the risk clusters in a rolling covariance history. |
-| `factorlasso.model_selection` | `_cv`, `_diagonality` | Expanding-window selection by held-out $R^2$ or residual diagonality. |
+Start with [model and estimation choices](index.md#model-and-estimation) or
+[signs and priors](index.md#signs-and-priors). The [example catalogue](task-guides.md#scripts-by-article)
+pairs each method with a runnable script.
+
+For a guide to the source files, see the [package map](../src/factorlasso/README.md),
+[linear model guide](../src/factorlasso/linear_model/README.md) and
+[prior guide](../src/factorlasso/priors/README.md). The site offers these three
+Markdown files as downloads. Open them in the checkout to follow their relative
+links to the implementation.
+
+| Subpackage | Responsibility |
+|---|---|
+| `utils` | Panel alignment, masks, observation weights and group indicators |
+| `inference` | Weighted regressions and means, joint covariance, sign evidence and interval calibration |
+| `cluster` | Dependence, hierarchical partitions, causal smoothing and stability |
+| `priors` | Sign restrictions, penalty weights, OLS targets, expert bounds and prior inference |
+| `linear_model` | Fit, prediction, nowcasting, paths, bootstrap and test inversion |
+| `covariance` | Dated moments, factor and residual covariance, scenarios and alpha uncertainty |
+| `diagnostics` | Residual tests, effective sparsity and retrospective cluster lineage |
+| `model_selection` | Expanding-window selection by predictive fit or residual diagonality |
 
 Every public name is exported from the package root and from the one subpackage that owns it;
 the [API reference](api.rst) groups them by the article that documents them. Modules with a
@@ -68,6 +78,7 @@ flowchart TB
     utils --> priors
     cluster --> linear
     priors --> linear
+    inference --> covariance
     cluster --> covariance
     covariance --> diagnostics
     linear --> selection
@@ -90,13 +101,14 @@ or the settings do not need it.
 2. **Discover or accept clusters.** Build the dependence matrix of the responses, optionally
    remove the dominant mode, and cut the Ward tree; or take `group_data` or `external_clusters`
    ([cluster discovery](cluster_discovery.md)).
-3. **Derive signs, centres and weights.** Pool univariate slopes over the clusters and gate them;
-   compute OLS prior centres; resolve their precedence with explicit signs and priors; compute
+3. **Derive signs, centres and weights.** Use single-factor or joint evidence to gate signs,
+   compute OLS prior centres, resolve explicit signs and priors, and compute
    adaptive weights ([conventions](conventions.md)).
 4. **Solve.** Build the CVXPY programme of the mode and solve it with the configured solver and
    fallbacks ([sparse factor model](sparse_factor_model.md)).
 5. **Record.** Store the loadings, the intercepts, the fit diagnostics, the clusters and the
-   solver-facing signs and centres, and the residual panel for nowcasts.
+   residual panel for nowcasts. Inspect `derived_signs_` for hard restrictions and
+   `penalty_centre_` for the final target after any recentring on a bound.
 
 The fit restores every fitted attribute to its previous value if an exception escapes. This
 includes diagnostics written during preparation. A non-raising solve with no solution still
@@ -110,13 +122,14 @@ the template's fitted state on both success and error.
 
 ## A rolling estimation
 
-The package estimates one date at a time; the rolling loop belongs to the caller. A rolling
+Each loading fit uses one estimation window. The caller schedules those fits, while
+`estimate_rolling_factor_covariance` computes [dated factor moments](factor_covariance_assembly.md)
+from levels using the request’s availability cutoff and review dates. A rolling
 consumer computes causal partitions with `compute_rolling_smoothed_clusters`, fits a `LassoModel`
 per date with `external_clusters`, and stores each date's loadings, factor covariance and residual
 variances in a `CurrentFactorCovarData`, collected in a `RollingFactorCovarData`.
-[factormodels](https://github.com/ArturSepp/tradablefactors) owns this financial
-orchestration, including the factor covariance estimator. OptimalPortfolios consumes
-supplied alphas and covariance for optimisation.
+[factormodels](https://github.com/ArturSepp/tradablefactors) orchestrates the financial application.
+OptimalPortfolios consumes supplied alphas and covariance for optimisation.
 Stability statistics and pooled scoring read the partitions; the offline lineage reads the
 rolling container and is the only component that looks at the whole panel at once
 ([offline cluster lineage](cluster_lineage.md)).

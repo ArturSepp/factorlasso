@@ -245,9 +245,58 @@ was attainable. The assembled matrix keeps its condition number near 150 and los
 percentage point. At 240 months the two are close. The minimum-variance portfolio here is a
 closed-form diagnostic of the inverse, not an allocation method of this package.
 
+### Which covariance was available at quarter end?
+
+A separate one-factor example starts with a USD index at 100 on 31 December
+2023. Its six monthly excess log returns alternate between 1% and −1%, starting
+positive. The desk reviews risk quarterly and requires four monthly changes.
+March has three, so the provider records `burn_in` and withholds the matrix.
+June has six and a released matrix. A missing release must never be filled
+with the next quarter's estimate.
+
+```python
+request = fl.CovarianceRequest(
+    cutoff=dates[-1], available_through=dates[-1], currency="USD",
+    factor_order=("Market",), asset_order=("Fund",), span=3, min_periods=4, demean=False,
+)
+path = fl.estimate_rolling_factor_covariance(levels, request)
+```
+
+### Which variance should be annualised?
+
+The sample calculation takes **returns**. The dated calculation above takes
+**levels**. The scenario combines the June matrix with a fund loading of one
+and an annual residual variance of 0.01. The two estimators use the same six
+changes but weight them differently.
+
+```python
+returns = np.log(levels).diff().dropna()
+monthly = fl.estimate_sample_covariance(returns)
+annual = fl.estimate_sample_covariance(returns, periods_per_year=12, units="annual")
+scenarios = fl.estimate_covariance_scenarios(
+    quarterly, pd.DataFrame({"Market": [1.]}, index=["Fund"]),
+    replace(request, units="annual"), factor_units="quarterly",
+    residual_variance=pd.Series({"Fund": .01}),
+)
+```
+
+| Quantity | Variance in squared decimal returns | Calculation |
+|---|---:|---|
+| Monthly market sample | 0.000120 | Six squared changes divided by five |
+| Annual market sample | 0.00144 | Monthly sample times 12 |
+| Released quarterly market estimate | 0.000295 | Monthly EWMA times three |
+| Annual systematic fund risk | 0.00118 | Quarterly estimate times four |
+| Annual fund risk with diagonal residuals | 0.0112 | Annual systematic variance plus 0.01 |
+
+With span three, the uncentred monthly second moment starts at zero and
+retains half the previous value. After six steps it is $0.01^2(1-2^{-6})$.
+That explains the difference from the equal-weight sample even after both
+are expressed in annual units. Multiplying the entire fund variance by four
+would scale the residual term twice. The script checks the unrounded values.
+
 ## Implementation in factorlasso
 
-Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-03.
+Implementation and canonical example verified with factorlasso 1.4.0 on 2026-12-18.
 
 All names below are exported from the top-level package and documented in the
 [API reference](api.rst).

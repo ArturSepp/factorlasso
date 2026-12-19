@@ -28,6 +28,7 @@ the floor-centred penalty. The sign-aware many-factor slack is stated there
 without a many-factor optimality proof; this module implements the slack, not
 an optimality guarantee. Data-derived budgets are experimental limits, not coverage claims.
 """
+from enum import Enum
 from numbers import Integral, Real
 from typing import Optional
 
@@ -45,8 +46,22 @@ def _validate_hac_lags(hac_lags):
 
 
 #: Penalty centres of a floored loading and the selectors that receive floors.
-BOUND_CENTRES = ('prior', 'floor')
-BOUND_SCOPES = ('all', 'named')
+class PriorBoundCentre(str, Enum):
+    """Keep the reconciled target or move it to the active loading floor."""
+
+    PRIOR = 'prior'
+    FLOOR = 'floor'
+
+
+class PriorBoundScope(str, Enum):
+    """Apply bounds to all eligible selections or only explicitly named factors."""
+
+    ALL = 'all'
+    NAMED = 'named'
+
+
+BOUND_CENTRES = tuple(item.value for item in PriorBoundCentre)
+BOUND_SCOPES = tuple(item.value for item in PriorBoundScope)
 
 
 def _validate_exposure_budget(budget):
@@ -284,7 +299,7 @@ def _compute_expert_prior_bounds(x, y, selections, raw_prior, effective_prior,
                        hac_lags=hac_lags, imposed=False, slack=np.nan, slack_source=None,
                        competitor=None, competitor_slope=np.nan,
                        competitor_correlation=np.nan, implied_budget=np.nan)
-            if scope == 'named' and asset not in named:
+            if scope == PriorBoundScope.NAMED and asset not in named:
                 row['status'] = 'automatic_selection_not_floored'
             elif manual_prior is not None and pd.notna(manual_prior.at[asset, factor]):
                 row['status'] = 'manual_prior_remains_soft'

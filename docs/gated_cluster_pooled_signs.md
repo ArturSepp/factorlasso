@@ -23,7 +23,7 @@ an exposure direction, but correlated residuals limit the gain. A failed gate fi
 at zero; it does not leave the loading unrestricted. The separate
 `compute_pooled_sign_gate` function (also exported as `compute_sign_guided_gate`) estimates
 multi-factor loadings and provides explicit exclusion, release and zero-only actions. The
-opt-in native `auto_sign_method='multi_factor_sign_guided'` option uses joint observed-cell evidence for
+opt-in native `auto_sign_method=fl.AutoSignMethod.MULTI_FACTOR_SIGN_GUIDED` option uses joint observed-cell evidence for
 automatic screening while preserving the pooled single-factor evidence used for adaptive
 penalties. In version 1.1.0, the two automatic rules carry the names of the sign-pooling manuscript: the
 sign-guided Lasso (`'multi_factor_sign_guided'`, pooled multi-factor signs) and the single-factor sign-guided
@@ -318,7 +318,7 @@ model = fl.LassoModel(
     model_type=fl.LassoModelType.GROUP_LASSO,
     group_data=clusters,
     reg_lambda=1e-3,
-    auto_sign_method="single_factor_sign_guided",
+    auto_sign_method=fl.AutoSignMethod.SINGLE_FACTOR_SIGN_GUIDED,
     auto_sign_constraints=True,
     auto_sign_threshold_t=0.75,
 ).fit(x=x, y=y)
@@ -355,6 +355,13 @@ predictors, 60 dates and a population $R^2$ of 0.10. The light vertical line mar
 default $\tau = 0.75$. Produced by `tools/docs_analytics/estimation.py` from the example script.*
 
 ## Implementation in factorlasso
+
+From 1.4.0, `AutoSignMethod` selects marginal evidence (`SINGLE_FACTOR_SIGN_GUIDED`)
+or joint regression (`MULTI_FACTOR_SIGN_GUIDED`). For the marginal rule and
+`derive_sign_constraints`, choose `INDEPENDENT` or `DATE` from `SignVariance`.
+For unidentified joint slopes, `UnidentifiedPolicy` stops the fit (`RAISE`) or
+releases the affected automatic restrictions with a warning (`RELEASE`).
+The same policy applies to the ragged gate.
 
 Implementation and canonical example verified with factorlasso 1.1.0 on 2026-11-14.
 The standalone multi-factor functions and result types are opt-in additions. Native

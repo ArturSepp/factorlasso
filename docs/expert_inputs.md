@@ -102,13 +102,21 @@ the example recovers a budget of 0.4 and slack of 0.14 to solver tolerance.
         group_data=pd.Series('cluster', index=y.columns),
         apply_ols_prior=True,
         factor_for_prior={name: 'a' for name in y.columns},
-        expert_prior_budget_rule='cluster_mean',
-        expert_prior_bound_centre='floor',
-        reg_lambda=0., loss_normalization='weight_sum',
+        expert_prior_budget_rule=BudgetRule.CLUSTER_MEAN,
+        expert_prior_bound_centre=PriorBoundCentre.FLOOR,
+        expert_prior_bound_scope=PriorBoundScope.ALL,
+        reg_lambda=0., loss_normalization=LossNormalization.WEIGHT_SUM,
     ).fit(x=x, y=y)
 ```
 
 ## Implementation in factorlasso
+
+From 1.4.0, use `BudgetRule` to select standard-error slack (`N_STD`)
+or peer budgets (`CLUSTER_MEAN`). In the example, the selected
+slope for fund0 on a is 1.14. Subtracting the slack of 0.14 gives a floor of
+1.00, recorded in `penalty_centre_`. At zero penalty the centre has no pull.
+The lower bound still constrains the fit. Both choices of centre recover the
+least-squares loading to the three decimals shown by the script.
 
 `excluded_factors` supplies hard zeros independently of named priors. Pass a
 mapping or Series from response labels to a factor label or list/tuple, for

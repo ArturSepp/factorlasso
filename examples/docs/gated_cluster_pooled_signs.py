@@ -157,11 +157,14 @@ def check_native_conditional_gate(x, y, clusters):
     """Sign-guided screening leaves the calibrated single-factor penalty evidence intact."""
     options = dict(model_type=fl.LassoModelType.GROUP_LASSO, group_data=clusters,
                    reg_lambda=1e-3, auto_sign_constraints=True,
-                   auto_sign_adaptive_weights=True, auto_sign_variance='date')
+                   auto_sign_adaptive_weights=True, auto_sign_variance=fl.SignVariance.DATE)
     ols_sign_guided = fl.LassoModel(
-        **options, auto_sign_method="single_factor_sign_guided",
+        **options, auto_sign_method=fl.AutoSignMethod.SINGLE_FACTOR_SIGN_GUIDED,
     ).fit(x, y)
-    sign_guided = fl.LassoModel(**options, auto_sign_method='multi_factor_sign_guided').fit(x, y)
+    sign_guided = fl.LassoModel(
+        **options, auto_sign_method=fl.AutoSignMethod.MULTI_FACTOR_SIGN_GUIDED,
+        auto_sign_on_unidentified=fl.UnidentifiedPolicy.RAISE,
+    ).fit(x, y)
     assert ols_sign_guided.auto_sign_method_ == 'single_factor_sign_guided'
     assert sign_guided.auto_sign_method_ == 'multi_factor_sign_guided'
     assert sign_guided.adaptive_sign_method_ == 'single_factor_sign_guided'
@@ -202,7 +205,7 @@ def main() -> None:
         model_type=fl.LassoModelType.GROUP_LASSO,
         group_data=clusters,
         reg_lambda=1e-3,
-        auto_sign_method="single_factor_sign_guided",
+        auto_sign_method=fl.AutoSignMethod.SINGLE_FACTOR_SIGN_GUIDED,
         auto_sign_constraints=True,
         auto_sign_threshold_t=0.75,
     ).fit(x=x, y=y)

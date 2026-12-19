@@ -1,12 +1,16 @@
-"""Sparse factor-model estimation.
+"""Fit, inspect and predict with a labelled factor model.
 
-:class:`LassoModel` estimates the loadings of every mode (LASSO, UniLasso, group LASSO, HCGL,
-FCGL and the cooperative estimators) with CVXPY; the solver functions are also callable
-directly on prepared arrays. The names are also exported from :mod:`factorlasso`.
+Choose a :class:`LassoModelType`, fit :class:`LassoModel` and inspect its summary and loadings.
+The eight modes cover LASSO, ridge, UniLasso, supplied groups, hierarchical clustering group
+LASSO (HCGL), factor-cluster group LASSO (FCGL) and two cooperative variants. Compare a
+regularisation path or nowcast responses from future factor observations.
+
+Pooled loading shrinkage, bootstrap refits, test inversion and array solvers are separate
+operations. All public names are also exported from :mod:`factorlasso`.
 """
 
 from factorlasso.linear_model._types import (
-    LassoEstimationResult, LassoModelType, LassoNowcastResult,
+    GroupPenalty, LossNormalization, LassoEstimationResult, LassoModelType, LassoNowcastResult,
 )
 from factorlasso.linear_model._estimator import LassoModel
 from factorlasso.linear_model._pooled_shrinkage import (
@@ -43,4 +47,6 @@ __all__ = [
     "solve_group_lasso_path",
     "solve_lasso_cvx_problem",
     "solve_unilasso_cvx_problem",
+    "GroupPenalty",
+    "LossNormalization",
 ]

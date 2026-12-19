@@ -35,15 +35,19 @@ versioned source is the released-documentation fallback. Compare the site's buil
 with your installation: latest can describe unreleased work. The navigation links the release
 entry page rather than guessing that every development page exists in the release.
 
-The public examples in this documentation use **`factorlasso>=1.0.4`** as their minimum
-supported released version unless explicitly labelled development-only. This is a verified
-support floor for these examples, not a claim about when each API first appeared. Obtain
-repository-only scripts from the matching release or the source revision cited by a guide.
+Run scripts from the checkout matching your installation. The [task guide](task-guides.md)
+links the current scripts. Earlier tags contain earlier versions of those examples.
+Check the [changelog](https://github.com/ArturSepp/factorlasso/blob/main/CHANGELOG.md)
+when moving a script across versions.
 
-| Capability | Minimum supported release for these examples |
+| Capability or spelling used | Version to use |
 |---|---|
-| Sparse fits, sign/prior constraints, selection and factor covariance | `factorlasso>=1.0.4` |
-| Generic inference and retained prior-path examples | `factorlasso>=1.0.4` |
+| Original sparse fits, selection, priors and generic inference examples | [1.0.4 sources](https://github.com/ArturSepp/FactorLasso/tree/v1.0.4/examples) with 1.0.4 |
+| Production bootstrap and conditional test inversion | 1.0.5 or later for the core APIs. The current bootstrap script uses 1.4.0 enums. |
+| Ridge, conditional sign risk and pooled loading shrinkage | 1.0.7 or later |
+| `single_factor_sign_guided` and `multi_factor_sign_guided` in the current examples | 1.1.0 or later |
+| Dated covariance requests, residual shrinkage and joint influence covariance | 1.3.0 or later |
+| `penalty_centre_` and enum choices for penalties, loss, signs and bounds | 1.4.0 or later |
 
 The [1.x compatibility policy](https://github.com/ArturSepp/FactorLasso/blob/main/COMPATIBILITY.md)
 covers existing root `__all__` names, signatures, defaults, return contracts and fitted
@@ -163,11 +167,12 @@ structure; and the covariance is assembled from the fitted loadings.
 
 ## Selection and diagnostics
 
-- [Production test inversion](production_test_inversion.md): unchanged FCGL points,
-  conditional null refits and independently calibrated coverage.
-- [Production factor-model bootstrap](production_bootstrap.md): full FCGL refits,
-  joint portfolio ranges and explicit coverage validation.
-
+- [Production factor-model bootstrap](production_bootstrap.md) compares stability
+  ranges from joint portfolio refits.
+- [Production test inversion](production_test_inversion.md) tests a candidate loading
+  and explains when the covariance model needs independent calibration.
+- [Hierarchical pooling](hierarchical_pooling.md) shows how correlated measurement
+  errors change estimates of related means.
 - [Weighted regression and mean inference](weighted_inference.md): reusable WLS statistics,
   classical versus HC/HAC standard errors, EWMA effective sample size, coefficient contrasts
   and normal, Gaussian/AR1 or experimental bootstrap interval calibration.

@@ -22,7 +22,8 @@ import pandas as pd
 
 from factorlasso.priors._ols import _zero_incompatible_priors
 from factorlasso.priors._conditional_signs import conditional_automatic_signs
-from factorlasso.priors._budget_modes import leave_one_out_budgets, resolve_budgets
+from factorlasso.priors._bounds import PriorBoundCentre
+from factorlasso.priors._budget_modes import BudgetRule, leave_one_out_budgets, resolve_budgets
 from factorlasso.cluster._hierarchical import (
     apply_cluster_correlation_transform, compute_clusters_from_corr_matrix,
 )
@@ -35,6 +36,7 @@ from factorlasso.linear_model._settings import (
     expert_bounds_enabled, resolve_sign_method, validate_excluded_factors, validate_fit_modes,
     validate_sign_settings,
 )
+from factorlasso.linear_model._solvers.common import _clean_beta_prior
 from factorlasso.linear_model._types import _mode_spec
 from factorlasso.utils._panel import get_x_y_np
 from factorlasso.linear_model._exclusions import exclusion_mask, overlay_exclusions
@@ -42,6 +44,7 @@ from factorlasso.linear_model._exclusions import exclusion_mask, overlay_exclusi
 #: Prior and bound diagnostics, reset at the start of every preparation.
 PRIOR_DIAGNOSTICS = (
     'ols_betas_', 'ols_r2_', 'ols_beta_prior_', 'effective_beta_prior_', 'ols_prior_span_',
+    'penalty_centre_',
     'prior_lower_bounds_', 'prior_upper_bounds_', 'prior_bound_diagnostics_',
     'effective_prior_hac_lags_',
     'effective_factor_for_prior_', 'named_set_diagnostics_', 'prior_bound_contributions_',
@@ -216,7 +219,7 @@ def prepare_fit(
         external_clusters, external_linkage, external_cutoff,
     )
 
-    if model.expert_prior_budget_rule == 'cluster_mean':
+    if model.expert_prior_budget_rule == BudgetRule.CLUSTER_MEAN:
         if asset_clusters is None:
             raise ValueError(f'cluster_mean requires a response partition, got {asset_clusters!r}')
         first = model.copy(kwargs=dict(
@@ -326,7 +329,7 @@ def prepare_fit(
         model.prior_bound_diagnostics_ = diagnostics
         model.effective_prior_hac_lags_ = model.expert_prior_hac_lags
         lower_bounds_np, upper_bounds_np = lower.to_numpy(), upper.to_numpy()
-        if model.expert_prior_bound_centre == 'floor':
+        if model.expert_prior_bound_centre == PriorBoundCentre.FLOOR:
             prior_np = floor_centred_penalty(prior_np, lower_bounds_np, upper_bounds_np)
 
     # ── Adaptive penalty weights (Zou 2006; opt-in) ──
@@ -342,6 +345,13 @@ def prepare_fit(
         model.sign_penalty_weights_ = pd.DataFrame(
             penalty_weights_np, index=y.columns, columns=x.columns)
     model.sign_block_weights_ = None if col_weights_np is None else col_weights_np.copy()
+
+    # Snapshot the final shifted penalty without changing the solver inputs.
+    if _mode_spec(model.model_type).solver in ("lasso", "group", "cooperative"):
+        model.penalty_centre_ = pd.DataFrame(
+            _clean_beta_prior(prior_np, len(y.columns), len(x.columns)),
+            index=y.columns.copy(), columns=x.columns.copy(),
+        )
 
     return _PreparedFit(
         asset_clusters=asset_clusters, linkage=linkage, cutoff=cutoff,

@@ -15,7 +15,7 @@ or penalize an intercept, standardize factors, or impose signs or prior targets.
 from __future__ import annotations
 
 import warnings
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Union
 
 import cvxpy as cvx
 import numpy as np
@@ -24,7 +24,7 @@ from factorlasso.linear_model._solvers.common import (
     _compute_solver_diagnostics, _compute_solver_weights, _derive_valid_mask_from_y,
     _nan_result, _solve_with_fallback, _validate_loss_normalization, _weighted_squared_loss,
 )
-from factorlasso.linear_model._types import LassoEstimationResult
+from factorlasso.linear_model._types import LassoEstimationResult, LossNormalization
 from factorlasso.utils._ewm import _validate_span
 
 
@@ -37,7 +37,7 @@ def solve_ridge_cvx_problem(
     verbose: bool = False,
     solver: str = 'CLARABEL',
     solver_fallbacks: Optional[Sequence[str]] = None,
-    loss_normalization: str = 'sample',
+    loss_normalization: Union[LossNormalization, str] = 'sample',
 ) -> LassoEstimationResult:
     """Minimise the shared weighted squared loss plus lambda times squared beta.
 
@@ -59,7 +59,7 @@ def solve_ridge_cvx_problem(
         CVXPY solver used at finite positive penalties.
     solver_fallbacks : sequence of str, optional
         Shared opt-in solver retry chain.
-    loss_normalization : {'sample', 'weight_sum'}, default 'sample'
+    loss_normalization : LossNormalization or str, default 'sample'
         Divide SSE by T or each response's valid squared-weight mass. There is
         no factor of one half in the loss or penalty. Empty responses have zero
         loss and zero loadings.

@@ -8,7 +8,10 @@ combined together with the prior centres. The names are also exported from
 :mod:`factorlasso`.
 """
 
-from factorlasso.priors._bounds import compute_expert_prior_statistics
+from factorlasso.priors._bounds import (
+    PriorBoundCentre, PriorBoundScope, compute_expert_prior_statistics,
+)
+from factorlasso.priors._budget_modes import BudgetRule
 from factorlasso.priors._expert_map import ExpertPriorResolution, map_expert_factor_priors
 from factorlasso.priors._inference import (
     Ar1PriorInterval, PriorHacGeometry, compute_ar1_prior_interval, compute_prior_hac_geometry,
@@ -18,7 +21,9 @@ from factorlasso.priors._risk import (
     GaussianDominanceInformation, gaussian_dominance_information, two_factor_limit_risk,
     two_factor_minimax_radius,
 )
-from factorlasso.priors._signs import derive_sign_constraints, validate_cluster_signs
+from factorlasso.priors._signs import (
+    AutoSignMethod, SignVariance, derive_sign_constraints, validate_cluster_signs,
+)
 
 __all__ = [
     "Ar1PriorInterval",
@@ -35,4 +40,9 @@ __all__ = [
     "two_factor_limit_risk",
     "two_factor_minimax_radius",
     "validate_cluster_signs",
+    "AutoSignMethod",
+    "SignVariance",
+    "PriorBoundCentre",
+    "PriorBoundScope",
+    "BudgetRule",
 ]

@@ -15,8 +15,9 @@ import cvxpy as cvx
 import numpy as np
 
 from factorlasso.utils._ewm import _validate_span
-from factorlasso.linear_model._types import LassoEstimationResult
+from factorlasso.linear_model._types import GroupPenalty, LassoEstimationResult, LossNormalization
 from factorlasso.linear_model._solvers.common import (
+    _validate_group_penalty,
     _compute_solver_diagnostics, _compute_solver_weights, _weighted_squared_loss, _clean_beta_prior,
     _derive_valid_mask_from_y, _build_sign_constraints, _nan_result, _solve_with_fallback,
     _build_loading_bound_constraints,
@@ -34,13 +35,13 @@ def _build_group_lasso_problem(
     nonneg: bool,
     factors_beta_loading_signs: Optional[np.ndarray],
     factors_beta_prior: Optional[np.ndarray],
-    group_penalty: str,
+    group_penalty: Union[GroupPenalty, str],
     l1_weight: float,
     penalty_weights: Optional[np.ndarray],
     row_weights: Optional[np.ndarray],
     block_mode: str,
     col_weights: Optional[np.ndarray],
-    loss_normalization: str = "sample",
+    loss_normalization: Union[LossNormalization, str] = "sample",
     beta_lower_bounds: Optional[np.ndarray] = None,
     beta_upper_bounds: Optional[np.ndarray] = None,
 ) -> Optional[Tuple[cvx.Problem, cvx.Variable, np.ndarray, np.ndarray]]:
@@ -62,11 +63,7 @@ def _build_group_lasso_problem(
         NaN result.
     """
     _validate_span(span)
-    if group_penalty not in ("normalized", "yuan_lin"):
-        raise ValueError(
-            f"group_penalty must be 'normalized' or 'yuan_lin', "
-            f"got {group_penalty!r}"
-        )
+    _validate_group_penalty(group_penalty)
     if not (0.0 <= l1_weight <= 1.0):
         raise ValueError(
             f"l1_weight must lie in [0, 1], got {l1_weight!r}"
@@ -104,7 +101,7 @@ def _build_group_lasso_problem(
     # behaviour √(|g|/G); "yuan_lin" uses the classical √|g|.
     def _weight(m: np.ndarray) -> float:
         g = np.sum(m)
-        if group_penalty == "yuan_lin":
+        if group_penalty == GroupPenalty.YUAN_LIN:
             return float(np.sqrt(g))
         return float(np.sqrt(g / n_groups))
 
@@ -195,13 +192,13 @@ def solve_group_lasso_cvx_problem(
     solver_fallbacks: Optional[Sequence[str]] = None,
     factors_beta_loading_signs: Optional[np.ndarray] = None,
     factors_beta_prior: Optional[np.ndarray] = None,
-    group_penalty: str = "normalized",
+    group_penalty: Union[GroupPenalty, str] = "normalized",
     l1_weight: float = 0.0,
     penalty_weights: Optional[np.ndarray] = None,
     row_weights: Optional[np.ndarray] = None,
     block_mode: str = "row",
     col_weights: Optional[np.ndarray] = None,
-    loss_normalization: str = "sample",
+    loss_normalization: Union[LossNormalization, str] = "sample",
     beta_lower_bounds: Optional[np.ndarray] = None,
     beta_upper_bounds: Optional[np.ndarray] = None,
 ) -> LassoEstimationResult:
@@ -248,9 +245,9 @@ def solve_group_lasso_cvx_problem(
     valid_mask, reg_lambda, span, nonneg, verbose, solver,
     factors_beta_loading_signs, factors_beta_prior
         See :func:`solve_lasso_cvx_problem`.
-    loss_normalization : {"sample", "weight_sum"}, default "sample"
+    loss_normalization : LossNormalization or str, default "sample"
         Observation-loss convention; see :func:`solve_lasso_cvx_problem`.
-    group_penalty : {"normalized", "yuan_lin"}, default "normalized"
+    group_penalty : GroupPenalty or str, default "normalized"
         Per-group weighting convention:
 
         - ``"normalized"``: ``w_g = √(|g|/G)``. A heuristic cluster-size
@@ -357,13 +354,13 @@ def solve_group_lasso_path(
     solver_fallbacks: Optional[Sequence[str]] = None,
     factors_beta_loading_signs: Optional[np.ndarray] = None,
     factors_beta_prior: Optional[np.ndarray] = None,
-    group_penalty: str = "normalized",
+    group_penalty: Union[GroupPenalty, str] = "normalized",
     l1_weight: float = 0.0,
     penalty_weights: Optional[np.ndarray] = None,
     row_weights: Optional[np.ndarray] = None,
     block_mode: str = "row",
     col_weights: Optional[np.ndarray] = None,
-    loss_normalization: str = "sample",
+    loss_normalization: Union[LossNormalization, str] = "sample",
     beta_lower_bounds: Optional[np.ndarray] = None,
     beta_upper_bounds: Optional[np.ndarray] = None,
 ) -> List[LassoEstimationResult]:

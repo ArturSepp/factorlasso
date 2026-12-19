@@ -65,12 +65,33 @@ serial dependence is not covered.
 from __future__ import annotations
 
 import warnings
+from enum import Enum
 from typing import Optional, Union
 
 import numpy as np
 import pandas as pd
 
 
+class AutoSignMethod(str, Enum):
+    """Choose joint conditional evidence or one marginal regression per factor."""
+
+    MULTI_FACTOR_SIGN_GUIDED = 'multi_factor_sign_guided'
+    SINGLE_FACTOR_SIGN_GUIDED = 'single_factor_sign_guided'
+
+
+class SignVariance(str, Enum):
+    """Treat pooled observations as independent or cluster their scores by date."""
+
+    INDEPENDENT = 'independent'
+    DATE = 'date'
+
+
+def _sign_variance(value: Union[SignVariance, str]) -> str:
+    """Return the canonical variance convention used in both pooled calculations."""
+    try:
+        return SignVariance(value).value
+    except (ValueError, TypeError):
+        raise ValueError("variance_estimator must be 'date' or 'independent'") from None
 
 
 def _sign_observation_weights(size, ewma_span):
@@ -94,8 +115,7 @@ def _pooled_sign_statistics(x_arr, y_arr, ewma_span=None, variance_estimator="in
     historical pooled homoskedastic formula. Weighted data use independent-cell
     score variance, not an inverse-variance interpretation of recency weights.
     """
-    if variance_estimator not in ("date", "independent"):
-        raise ValueError("variance_estimator must be 'date' or 'independent'")
+    variance_estimator = _sign_variance(variance_estimator)
     x_arr = np.asarray(x_arr, dtype=float)
     y_arr = np.asarray(y_arr, dtype=float)
     if x_arr.ndim != 2 or y_arr.ndim != 2 or len(x_arr) != len(y_arr):
@@ -167,7 +187,7 @@ def _compute_sign_vector(
     col_names: Optional[list] = None,
     auto_sign_threshold_t: Optional[float] = None,
     ewma_span: Optional[float] = None,
-    variance_estimator: str = "independent",
+    variance_estimator: Union[SignVariance, str] = "independent",
     return_diagnostics: bool = False,
 ) -> tuple:
     """Derive pooled marginal signs, retaining masks and optional recency weights.
@@ -233,7 +253,7 @@ def _compute_sign_matrix_per_response(
     auto_sign_threshold_t: Optional[float] = None,
     return_slopes: bool = False,
     ewma_span: Optional[float] = None,
-    variance_estimator: str = "independent",
+    variance_estimator: Union[SignVariance, str] = "independent",
     return_diagnostics: bool = False,
 ) -> Union[np.ndarray, tuple]:
     """Vectorized single-response WLS/score statistics, returning (N, M) arrays.
@@ -242,8 +262,7 @@ def _compute_sign_matrix_per_response(
     expansions avoid materialising a T-by-N-by-M residual tensor. Diagnostic
     mode returns signs, slopes and a dictionary, regardless of return_slopes.
     """
-    if variance_estimator not in ('date', 'independent'):
-        raise ValueError("variance_estimator must be 'date' or 'independent'")
+    variance_estimator = _sign_variance(variance_estimator)
     x_arr, y_arr = np.asarray(x_arr, dtype=float), np.asarray(y_arr, dtype=float)
     if x_arr.ndim != 2 or y_arr.ndim != 2 or len(x_arr) != len(y_arr):
         raise ValueError("x and y must be 2-D arrays with the same number of rows")
@@ -295,7 +314,7 @@ def derive_sign_constraints(
     auto_sign_threshold_t: Optional[float] = 0.75,
     return_slopes: bool = False,
     ewma_span: Optional[float] = None,
-    variance_estimator: str = "independent",
+    variance_estimator: Union[SignVariance, str] = "independent",
 ) -> Union[pd.DataFrame, np.ndarray, tuple]:
     """
     Compute masked, optionally recency-weighted marginal sign constraints.
@@ -350,7 +369,7 @@ def derive_sign_constraints(
     ewma_span : float, optional
         EWMA span for slopes and scores, applied on the original row grid.
         ``None`` weights dates equally; a finite span must be at least one.
-    variance_estimator : {"independent", "date"}, default "independent"
+    variance_estimator : SignVariance or str, default "independent"
         ``"independent"`` keeps the historical response-independence variance.
         ``"date"`` retains within-date response covariance in the score variance.
         It assumes independent dates and does not provide HAC inference or

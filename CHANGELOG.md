@@ -1,6 +1,25 @@
 # Changelog
 
-## Unreleased
+## 1.4.0 — 2026-12-19
+
+### Estimator choices and fitted state
+
+- Inspect `LassoModel.penalty_centre_` to see the final response-by-factor penalty
+  centre, including explicit targets and any recentring on expert bounds.
+  The existing OLS diagnostics retain their intermediate values.
+- Use `GroupPenalty` and `LossNormalization` with the estimator and solvers.
+  Use `AutoSignMethod`, `SignVariance`, `UnidentifiedPolicy`, `PriorBoundCentre`,
+  `PriorBoundScope` and `BudgetRule` for sign and prior settings. Existing string
+  inputs, aliases, defaults and numerical conventions are unchanged.
+
+### Navigation and examples
+
+- Added source guides to model choices and priors, a four-fit comparison and a linked
+  example catalogue. Clarified the prediction intercept and corrected the response
+  group label in `LassoModel.summary()` for every grouped mode.
+- The `docs` extra now requires CVXPY 1.9.3 or later on Python 3.11 and above.
+  This prevents intermittent NumPy overflow warnings when CVXPY determines
+  expression shapes during figure generation.
 
 ## 1.3.0 — 2026-12-16
 

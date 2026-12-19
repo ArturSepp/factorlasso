@@ -134,6 +134,11 @@ def test_path_leaves_template_fitted_state_unchanged(model_type, prefit):
     assert _snapshot(template) == before
     assert len(path) == 2 and path[0].detected_signs_ is not None
     assert single[0].coef_.shape == (1, 3)
+    expected = path[1].penalty_centre_.copy()
+    pd.testing.assert_frame_equal(path[0].penalty_centre_, expected)
+    path[0].penalty_centre_.iat[0, 0] = 99.
+    pd.testing.assert_frame_equal(path[1].penalty_centre_, expected)
+    assert single[0].penalty_centre_.shape == (1, 3)
 
 
 def test_failed_path_leaves_template_unchanged(monkeypatch):
@@ -184,3 +189,66 @@ def test_unlabelled_inputs_take_the_other_inputs_labels():
     both_arrays = LassoModel().fit(x.to_numpy(), y.to_numpy())
     np.testing.assert_allclose(both_arrays.coef_.to_numpy(),
                                LassoModel().fit(x, y).coef_.to_numpy())
+
+@pytest.mark.parametrize("mode", list(LassoModelType))
+def test_penalty_centre_by_solver(mode):
+    """All six shifted penalties default to a zero centre. Other modes have none."""
+    x, y = _panel()
+    options = {}
+    if mode in (LassoModelType.GROUP_LASSO, LassoModelType.COOPERATIVE_GROUP_LASSO):
+        options["group_data"] = pd.Series([0, 0, 0, 1, 1, 1], index=y.columns)
+    model = LassoModel(model_type=mode, **options)
+    assert model.penalty_centre_ is None
+    model.fit(x, y)
+    if mode in (LassoModelType.RIDGE, LassoModelType.UNILASSO):
+        assert model.penalty_centre_ is None
+    else:
+        expected = pd.DataFrame(0., index=y.columns, columns=x.columns)
+        pd.testing.assert_frame_equal(model.penalty_centre_, expected)
+
+
+def test_explicit_centre_alignment_path_copies_and_refit():
+    """The labelled centre belongs to the fit, independently of priors and siblings."""
+    x, y = _panel()
+    prior = pd.DataFrame(np.nan, index=y.columns[::-1], columns=x.columns[::-1])
+    prior.at["y0", "f1"] = .7
+    expected = prior.loc[y.columns, x.columns].fillna(0.)
+    model = LassoModel(factors_beta_prior=prior).fit(x, y)
+    assert model.effective_beta_prior_ is None
+    pd.testing.assert_frame_equal(model.penalty_centre_, expected)
+    first, second = model.fit_reg_lambda_path(x, y, reg_lambdas=[.01, .02])
+    pd.testing.assert_frame_equal(first.penalty_centre_, expected)
+    first.penalty_centre_.at["y0", "f1"] = 9.
+    prior.at["y0", "f1"] = 8.
+    for fitted in (model, second):
+        pd.testing.assert_frame_equal(fitted.penalty_centre_, expected)
+    model.set_params(factors_beta_prior=None, model_type=LassoModelType.RIDGE).fit(x, y)
+    assert model.penalty_centre_ is None
+
+
+def test_penalty_centre_tracks_solver_after_signs_and_floors(monkeypatch):
+    """The solver sees the signed floor, while the intermediate OLS target survives."""
+    x, y = _panel()
+    y["y3"] *= -1
+    signs = pd.DataFrame(np.nan, index=y.columns, columns=x.columns)
+    signs.at["y1", "f0"] = 0.
+    prior = pd.DataFrame(np.nan, index=y.columns, columns=x.columns)
+    prior.at["y2", "f1"] = .4
+    solve = dispatch.solve_group_lasso_cvx_problem
+    seen = []
+
+    def capture(*args, **kwargs):
+        seen.append(kwargs["factors_beta_prior"].copy())
+        return solve(*args, **kwargs)
+
+    monkeypatch.setattr(dispatch, "solve_group_lasso_cvx_problem", capture)
+    model = _signed_hcgl(expert_prior_bound_centre="floor", factors_beta_prior=prior,
+                         factors_beta_loading_signs=signs).fit(x, y)
+    centre = model.penalty_centre_
+    np.testing.assert_array_equal(centre, np.nan_to_num(seen[0]))
+    assert 0 < centre.at["y0", "f0"] < model.effective_beta_prior_.at["y0", "f0"]
+    assert centre.at["y0", "f0"] == model.prior_lower_bounds_.at["y0", "f0"]
+    assert centre.at["y3", "f1"] == model.prior_upper_bounds_.at["y3", "f1"] < 0
+    assert model.ols_beta_prior_.at["y1", "f0"] > 0.
+    assert centre.at["y1", "f0"] == 0.
+    assert centre.at["y2", "f1"] == .4

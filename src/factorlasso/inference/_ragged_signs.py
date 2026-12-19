@@ -14,7 +14,7 @@ import pandas as pd
 
 from factorlasso.inference._pooled_signs import _validate_gate_policy
 from factorlasso.inference._wls import compute_wls_hac_statistics
-from factorlasso.utils._pooled_inputs import _validate_pooled_inputs
+from factorlasso.utils._pooled_inputs import UnidentifiedPolicy, _validate_pooled_inputs
 
 
 @dataclass(frozen=True)
@@ -78,7 +78,7 @@ def compute_ragged_pooled_sign_gate(
     weights: pd.Series | None = None,
     threshold: float = 2.0,
     action: str = 'exclude',
-    on_unidentified: str = 'raise',
+    on_unidentified: UnidentifiedPolicy | str = 'raise',
 ) -> RaggedPooledSignGateResult:
     """Fit joint group slopes to observed cells, with original-date HC1 scores.
 
@@ -100,7 +100,7 @@ def compute_ragged_pooled_sign_gate(
         Finite nonnegative nonboolean absolute t-statistic threshold.
     action : {'exclude', 'release', 'zero_only'}, default 'exclude'
         Same identified-cell restriction mapping as the complete-panel gate.
-    on_unidentified : {'raise', 'release'}, default 'raise'
+    on_unidentified : UnidentifiedPolicy or str, default 'raise'
         Raise if a group lacks T > M+1 usable dates or design rank. Explicit
         release returns NaN evidence/restrictions, records the status and warns.
         It never manufactures weak zeros or falls back to marginal evidence.
@@ -128,8 +128,10 @@ def compute_ragged_pooled_sign_gate(
     """
     panel = _validate_pooled_inputs(x, y, groups, weights, allow_missing=True)
     threshold = _validate_gate_policy(threshold, action)
-    if not isinstance(on_unidentified, str) or on_unidentified not in ('raise', 'release'):
-        raise ValueError('on_unidentified must be raise or release')
+    try:
+        on_unidentified = UnidentifiedPolicy(on_unidentified).value
+    except (ValueError, TypeError):
+        raise ValueError('on_unidentified must be raise or release') from None
     t, m = panel.x.shape
     shape = (panel.y.shape[1], m)
     slopes, errors, stats, signs = [np.full(shape, np.nan) for _ in range(4)]

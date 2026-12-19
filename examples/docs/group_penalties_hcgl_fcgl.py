@@ -77,7 +77,7 @@ def fit(
     y: pd.DataFrame,
     name: str,
     reg_lambda: float,
-    group_penalty: str = "normalized",
+    group_penalty: fl.GroupPenalty = fl.GroupPenalty.NORMALIZED,
 ) -> fl.LassoModel:
     """Fit one of the four penalties; the cluster modes discover the partition from ``y``."""
     model_type, l1_weight = MODEL_TYPES[name]
@@ -157,18 +157,20 @@ def main() -> None:
     assert np.array_equal(group_loadings.sum(axis=1).to_numpy(), np.ones(len(y.columns)))
     direct = fl.solve_group_lasso_cvx_problem(
         x=x_np, y=y_np, group_loadings=group_loadings.to_numpy(), valid_mask=valid_mask,
-        reg_lambda=hcgl.reg_lambda, group_penalty="normalized", block_mode="row",
+        reg_lambda=hcgl.reg_lambda, group_penalty=fl.GroupPenalty.NORMALIZED, block_mode="row",
     )
     assert np.allclose(direct.estimated_beta, hcgl.coef_.to_numpy(), atol=1e-7)
     direct_block = fl.solve_group_lasso_cvx_problem(
         x=x_np, y=y_np, group_loadings=group_loadings.to_numpy(), valid_mask=valid_mask,
-        reg_lambda=fcgl.reg_lambda, group_penalty="normalized", block_mode="cluster_factor",
+        reg_lambda=fcgl.reg_lambda, group_penalty=fl.GroupPenalty.NORMALIZED,
+        block_mode="cluster_factor",
     )
     assert np.allclose(direct_block.estimated_beta, fcgl.coef_.to_numpy(), atol=1e-7)
 
     # --- 3. The two group-weight conventions differ by sqrt(G) in the penalty scale ---
     n_groups = len(GROUP_NAMES)
-    yuan_lin = fit(x, y, "FCGL", fcgl.reg_lambda / np.sqrt(n_groups), group_penalty="yuan_lin")
+    yuan_lin = fit(x, y, "FCGL", fcgl.reg_lambda / np.sqrt(n_groups),
+                   group_penalty=fl.GroupPenalty.YUAN_LIN)
     assert np.allclose(yuan_lin.coef_.to_numpy(), fcgl.coef_.to_numpy(), atol=1e-4)
 
     # --- 4. Selection geometry: rows for HCGL, cluster-by-factor blocks for FCGL ---

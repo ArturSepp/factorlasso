@@ -108,6 +108,7 @@ from factorlasso.diagnostics import (
     suggest_tolerance,
 )
 from factorlasso.linear_model import (
+    GroupPenalty, LossNormalization,
     PooledLoadingShrinkageResult, fit_pooled_loading_shrinkage,
     LassoEstimationResult,
     LassoModel,
@@ -137,6 +138,7 @@ from factorlasso.inference import (
     compute_wls_hac_geometry, compute_wls_hac_statistics, gaussian_critical_value,
 )
 from factorlasso.priors import (
+    AutoSignMethod, SignVariance, PriorBoundCentre, PriorBoundScope, BudgetRule,
     Ar1PriorInterval,
     ExpertPriorResolution,
     GaussianDominanceInformation,
@@ -153,6 +155,7 @@ from factorlasso.priors import (
     validate_cluster_signs,
 )
 from factorlasso.utils import (
+    UnidentifiedPolicy,
     compute_ewm,
     compute_ewm_covar,
     compute_expanding_power,
@@ -282,4 +285,12 @@ __all__ = [
     "residual_correlation",
     "suggest_tolerance",
     "partition_variance_share",
+    "GroupPenalty",
+    "LossNormalization",
+    "AutoSignMethod",
+    "SignVariance",
+    "UnidentifiedPolicy",
+    "PriorBoundCentre",
+    "PriorBoundScope",
+    "BudgetRule",
 ]

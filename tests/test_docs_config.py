@@ -100,6 +100,20 @@ def test_copyright_names_the_package_owner(monkeypatch):
     assert _config(monkeypatch)["copyright"] == "2026, Artur Sepp"
 
 
+def test_software_design_links_to_the_checked_out_package_guides(monkeypatch):
+    """Use ordinary relative links in the checkout and explicit file targets in Sphinx."""
+    config = _config(monkeypatch)
+    original = (DOCS / "software_design.md").read_text(encoding="utf-8")
+    source = [original]
+    config["_link_source_guides"](None, "software_design", source)
+    for folder in ("", "linear_model/", "priors/"):
+        target = f"../src/factorlasso/{folder}README.md"
+        assert (DOCS / target).is_file()
+        assert f"]({target})" in original
+        assert f"](path:{target})" in source[0]
+    assert source[0].replace("](path:", "](") == original
+
+
 def test_generated_api_reference_documents_every_export_once(monkeypatch, tmp_path):
     """Every public name appears once, under its owning article, with the parameter map."""
     pytest.importorskip("cvxpy")

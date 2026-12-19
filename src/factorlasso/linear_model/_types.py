@@ -1,4 +1,4 @@
-"""Public result types and the estimator mode enum, plus private mode metadata."""
+"""Public result types and estimator choices, plus private mode metadata."""
 
 from __future__ import annotations
 
@@ -8,6 +8,20 @@ from typing import Dict, Optional
 
 import numpy as np
 import pandas as pd
+
+
+class GroupPenalty(str, Enum):
+    """Scale each block by relative or absolute group size."""
+
+    NORMALIZED = "normalized"  #: Square root of the ratio of group size to group count.
+    YUAN_LIN = "yuan_lin"  #: Square root of group size.
+
+
+class LossNormalization(str, Enum):
+    """Choose the denominator of the weighted squared loss."""
+
+    SAMPLE = "sample"  #: Number of rows in the panel.
+    WEIGHT_SUM = "weight_sum"  #: Sum of the observation weights for each response.
 
 
 class LassoModelType(Enum):

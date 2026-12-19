@@ -12,6 +12,7 @@ import pandas as pd
 
 from factorlasso.inference._ragged_signs import compute_ragged_pooled_sign_gate
 from factorlasso.priors._signs import _sign_observation_weights
+from factorlasso.utils._pooled_inputs import UnidentifiedPolicy
 
 
 def conditional_automatic_signs(
@@ -23,7 +24,7 @@ def conditional_automatic_signs(
     asset_clusters: Optional[pd.Series],
     sign_span: Optional[float],
     threshold_t: Optional[float],
-    on_unidentified: str,
+    on_unidentified: UnidentifiedPolicy | str,
 ):
     """Return conditional restrictions/evidence and owned group-support diagnostics."""
     offset = len(x) - len(x_np)

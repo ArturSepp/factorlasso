@@ -7,6 +7,7 @@ fail reads as a guarantee it does not give.
 import copy
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -419,6 +420,33 @@ def test_generation_refuses_pending_producers_and_the_checkout(analytics, monkey
     assert not (tmp_path / "bundle").exists()
 
 
+def test_signed_exhibit_fit_does_not_reduce_uninitialised_memory(analytics, monkeypatch):
+    """Reproduce the CVXPY shape-inference overflow without relying on allocator reuse."""
+    import numpy as np
+
+    from tools.docs_analytics.fixtures import load_example
+
+    example = load_example("sign_constraints_and_priors")
+    x, y = example["make_panel"]()
+    fit = example["fit_signed"]
+    expected = fit(x, y).coef_
+    empty = np.empty
+
+    def seeded_empty(*args, **kwargs):
+        # Simulate a legal previous buffer value for the six-by-three loading shape.
+        result = empty(*args, **kwargs)
+        if result.shape == expected.shape and result.dtype == np.float64:
+            result.fill(np.finfo(np.float64).max)
+        return result
+
+    with monkeypatch.context() as patch, np.errstate(over="raise", invalid="raise"):
+        patch.setattr(np, "empty", seeded_empty)
+        actual = fit(x, y).coef_
+    np.testing.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
+
+
+@pytest.mark.filterwarnings("error:overflow encountered in reduce:RuntimeWarning")
+@pytest.mark.filterwarnings("error:invalid value encountered in reduce:RuntimeWarning")
 def test_bundle_generates_validates_and_detects_tampering(analytics, tmp_path):
     pytest.importorskip("matplotlib")
     _, run = analytics
@@ -438,3 +466,30 @@ def test_bundle_generates_validates_and_detects_tampering(analytics, tmp_path):
 
     record = json.loads((bundle / "analytics_manifest.json").read_text(encoding="utf-8"))
     assert record["source"]["files"] and "factorlasso" in record["environment"]["dependencies"]
+
+
+def test_source_guide_coverage():
+    """Every public package has a guide that leads to each implementation file."""
+    root = REPOSITORY_ROOT / "src" / "factorlasso"
+    if not (root / "__init__.py").is_file():
+        pytest.skip("source guides are only available in a checkout")
+    index = (root / "README.md").read_text(encoding="utf-8")
+    guides = [root / "README.md", root / "linear_model" / "_solvers" / "README.md"]
+    packages = sorted(p for p in root.iterdir()
+                      if not p.name.startswith("_") and (p / "__init__.py").is_file())
+    for package in packages:
+        assert f"]({package.name}/README.md)" in index, package.name
+        guide = package / "README.md"
+        guides.append(guide)
+        body = guide.read_text(encoding="utf-8")
+        assert "from factorlasso" in body
+        assert "](../../../docs/" in body and "](../../../examples/" in body
+        for module in package.rglob("*.py"):
+            if module.name != "__init__.py":
+                relative = module.relative_to(package).as_posix()
+                assert f"]({relative})" in body, f"{guide} is missing {relative}"
+    for guide in guides:
+        for link in re.findall(r"\]\(([^)]+)\)", guide.read_text(encoding="utf-8")):
+            target = link.split("#")[0]
+            if target and "://" not in target:
+                assert (guide.parent / target).is_file(), f"{guide} links to {target}"

@@ -23,7 +23,7 @@ def summary(model) -> str:
         f"({100.0 * k_active / (n * m):.1f}%)",
     ]
     if model.clusters_ is not None:
-        lines.append(f"clusters (HCGL)   : {int(model.clusters_.nunique())}")
+        lines.append(f"response groups   : {int(model.clusters_.nunique())}")
     if model.auto_sign_constraints and model.derived_signs_ is not None:
         gated = int((model.derived_signs_ == 0).sum().sum())
         lines.append(f"sign-gated cells  : {gated}")

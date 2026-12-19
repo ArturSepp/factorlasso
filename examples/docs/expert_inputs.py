@@ -4,10 +4,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from factorlasso import LassoModel, LassoModelType
+from factorlasso import (
+    BudgetRule, LassoModel, LassoModelType, LossNormalization, PriorBoundCentre, PriorBoundScope,
+)
 
 
-def run() -> LassoModel:
+def run(*, display: bool = False) -> LassoModel:
     """Check leave-one-out budgets against explicit peer averaging."""
     rng = np.random.default_rng(716)
     raw = rng.normal(size=(180, 3))
@@ -21,15 +23,33 @@ def run() -> LassoModel:
         group_data=pd.Series('cluster', index=y.columns),
         apply_ols_prior=True,
         factor_for_prior={name: 'a' for name in y.columns},
-        expert_prior_budget_rule='cluster_mean',
-        expert_prior_bound_centre='floor',
-        reg_lambda=0., loss_normalization='weight_sum',
+        expert_prior_budget_rule=BudgetRule.CLUSTER_MEAN,
+        expert_prior_bound_centre=PriorBoundCentre.FLOOR,
+        expert_prior_bound_scope=PriorBoundScope.ALL,
+        reg_lambda=0., loss_normalization=LossNormalization.WEIGHT_SUM,
     ).fit(x=x, y=y)
     for fund in y:
         peers = model.budget_first_pass_coef_.drop(index=fund).abs().mean()
         np.testing.assert_allclose(model.resolved_budgets_.loc[fund], peers, atol=1e-12)
     np.testing.assert_allclose(model.resolved_budgets_.b, .4, atol=1e-6)
     np.testing.assert_allclose(model.prior_bound_diagnostics_.slack, .35 * .4, atol=1e-6)
+    # At zero penalty the exact least-squares solution lies on the floor.
+    # Compare both fits to that solution at the precision shown below.
+    original = model.copy({'expert_prior_bound_centre': PriorBoundCentre.PRIOR}).fit(x, y)
+    np.testing.assert_allclose(original.penalty_centre_.at['fund0', 'a'], 1.14, atol=1e-6)
+    np.testing.assert_allclose(model.penalty_centre_.at['fund0', 'a'], 1., atol=1e-6)
+    least_squares = np.linalg.lstsq(x, y, rcond=None)[0].T
+    np.testing.assert_allclose(model.prior_lower_bounds_.a, least_squares[:, 0], atol=1e-6)
+    for fit in (original, model):
+        np.testing.assert_allclose(fit.coef_, least_squares, atol=1e-4, rtol=0)
+    if display:
+        print("How the peer budget moves the target for factor a")
+        print(pd.DataFrame({"PRIOR centre": original.penalty_centre_.a,
+                            "FLOOR centre": model.penalty_centre_.a,
+                            "Fitted under either rule": model.coef_.a}).round(3).to_string())
+        print("The peer budget reduces the target by 0.35 × 0.40 = 0.14.")
+        print("At zero penalty only the lower bound restricts the loading.")
+
     # A zero loading is estimated as a constraint; the remaining loading refits.
     restricted = LassoModel(
         excluded_factors={'fund0': ('b', 'c')},
@@ -42,4 +62,4 @@ def run() -> LassoModel:
 
 
 if __name__ == '__main__':
-    run()
+    run(display=True)

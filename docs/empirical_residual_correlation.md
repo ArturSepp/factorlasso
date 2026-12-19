@@ -208,13 +208,29 @@ from quarterly sums and pandas EWMA means with explicit weights. It also confirm
 missing month leaves only that response's quarter as NaN and preserves correlations among the
 other responses.
 
-The residual block, assembled with annual variances of $12 \times 0.03^2$:
+### What does full shrinkage remove?
 
-| Retention $\rho$ | Off-diagonal entries | Residual volatility of an equal-weight portfolio of block $a$ |
-|---|---|---|
-| 0 | Zero: the orthogonal block exactly | 5.20% |
-| 0.5 | Half the correlation | 6.84% |
-| 1 | The full correlation | 8.15% |
+Hold every annual residual variance at $12 \times 0.03^2$. The two controls
+run in opposite directions. Retention $\rho$ measures the correlation kept.
+Shrinkage $\eta=1-\rho$ measures the fraction removed.
+
+```python
+for eta in (0., .5, 1.):
+    shrunk = snapshot.get_residual_covar(
+        residual_type=fl.ResidualType.SHRINKAGE, residual_shrinkage=eta
+    )
+    pd.testing.assert_frame_equal(shrunk, blocks[1 - eta])
+```
+
+| Shrinkage $\eta$ | Retention $\rho$ | Off-diagonal entries | Annual residual volatility of block $a$ |
+|---:|---:|---|---:|
+| 0 | 1 | Full empirical correlation | 8.15% |
+| 0.5 | 0.5 | Half the correlation | 6.84% |
+| 1 | 0 | Diagonal only | 5.20% |
+
+Each of the first four assets carries a 25% weight. Their positive correlations
+raise the portfolio variance. Removing them lowers annual residual volatility
+from 8.15% to 5.20%. Negative correlations could reverse that direction.
 
 The diagonal is the stored variance, bit for bit, at every $\rho$, and every block is positive
 definite. The script checks each block against $S[(1 - \rho) I + \rho R]S$ computed by NumPy.
@@ -228,7 +244,7 @@ residual volatility of an equal-weight portfolio of block $a$. Produced by
 
 ## Implementation in factorlasso
 
-Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-03.
+Implementation and canonical example verified with factorlasso 1.4.0 on 2026-12-18.
 
 | Name | Role |
 |---|---|
@@ -240,7 +256,7 @@ The current getters `get_residual_covar` and `get_y_covar`, and the rolling gett
 `get_residual_covars` and `get_y_covars`, accept all five choices. The default remains
 `ResidualType.ORTHOGONAL`. The separate `residual_var_weight` scales the whole block.
 
-Requesting `residual_type="shrinkage"` alone applies 50% shrinkage. For a different
+Requesting `ResidualType.SHRINKAGE` alone applies 50% shrinkage. For a different
 fraction, pass `residual_shrinkage`. The following calls produce the same residual
 covariance for a snapshot with a prepared correlation.
 
@@ -250,7 +266,7 @@ shrunk = snapshot.get_residual_covar(
     residual_type=fl.ResidualType.SHRINKAGE, residual_shrinkage=0.25
 )
 equivalent = snapshot.get_residual_covar(
-    residual_type="empirical", residual_corr_weight=0.75
+    residual_type=fl.ResidualType.EMPIRICAL, residual_corr_weight=0.75
 )
 ```
 

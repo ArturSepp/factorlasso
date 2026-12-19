@@ -568,7 +568,42 @@ and `standard_error` arrays in the target's units. To include 80% explicitly:
                                       confidence_levels=(.8, .95))
 ```
 
+### Does dependence follow the calendar or the issuer?
+
+Four observations contribute to two estimated loadings. Compare a shock
+shared by date with persistence within each issuer. Keep the influences
+fixed, use one monthly lag for the calendar and leave small-sample
+corrections off in both calculations.
+
+```python
+scores = pd.DataFrame([[2, 1], [-1, 1], [1, 1], [-2, -3]], columns=["Equity", "Credit"]) / 100
+dates = pd.Series(pd.to_datetime(["2024-01-31", "2024-01-31", "2024-03-31", "2024-04-30"]))
+issuers = pd.Series(["A", "B", "A", "B"])
+calendar = estimate_influence_covariance(scores, dates=dates, frequency="ME", hac_lags=1)
+clustered = estimate_influence_covariance(scores, groups=issuers)
+```
+
+| Standard error in loading units | Monthly calendar | By issuer |
+|---|---:|---:|
+| Equity | 0.0200 | 0.0424 |
+| Credit | 0.0332 | 0.0283 |
+
+For Equity, the two January contributions partly cancel. February contributes
+zero, so a one-lag Bartlett kernel cannot connect January to March. The monthly
+totals in hundredths are $1,0,1,-2$. Only the March–April pair contributes at
+lag one, giving variance $(1+1+4-2)/100^2$. Grouping by issuer instead joins
+A's January and March contributions. The issuer totals are $3,-3$, giving
+variance $(9+9)/100^2$. Credit moves in the opposite direction.
+
+The script checks both joint matrices, including cross-covariance, by direct
+multiplication. With just two issuers the clustered matrix here has rank one.
+This illustrates the dependence assumption. Two clusters would give little
+basis for inference in an application.
+
 ## Implementation in factorlasso
+
+The [offline example](../examples/docs/weighted_inference.py) was checked with
+factorlasso 1.4.0 on 2026-12-18.
 
 ### Choosing the covariance and the interval
 
@@ -596,14 +631,13 @@ monthly lag positions; this is a different parameter convention from a lag count
 
 - `WlsHacStatistics` and `compute_wls_hac_statistics` provide coefficients, standard errors,
   optional full covariance, observation counts, effective sample size, gaps and fit status.
-  The development `return_influence` option exposes corrected original-grid influences
+  The `return_influence` option exposes corrected original-grid influences
   and the condition number of the original weighted design.
 - `aggregate_influence_calendar` sums dated coefficient scores onto a regular period grid.
   `compute_hac_covariance` computes joint estimation-error covariance from aligned scores.
   `delta_method_hac_intervals` transforms those scores by a caller-supplied Jacobian and
   returns target influences, covariance and pointwise normal intervals keyed by level
   (95% only by default).
-  These three interfaces are source-only additions in `1.0.5.dev1`.
 - `LinearHacGeometry` and `compute_wls_hac_geometry` represent a fixed coefficient or contrast
   and its quadratic variance. `statistics` accepts one response or a batch of response rows.
 - `gaussian_critical_value` returns the two-sided multiplier for known covariance shape.
@@ -650,8 +684,13 @@ ownership in `factorlasso.priors`; they delegate to the shared numerical impleme
 The production statistics path uses lagged influence products rather than dense geometry.
 The generic layer depends only on mathematical utilities and the existing core dependencies.
 
-Run the example with the repository's prescribed external interpreter, or after installing
-the package. The implementation uses a scaled singular-value decomposition; the statistics
+Run the script from the matching checkout with the package installed.
+
+```console
+python examples/docs/weighted_inference.py
+```
+
+The implementation uses a scaled singular-value decomposition. The statistics
 helper centers the data when fitting an intercept to protect large offsets.
 
 The [prior application](prior_inference.md) retains `compute_expert_prior_statistics`,

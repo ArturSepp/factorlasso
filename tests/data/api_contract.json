@@ -123,7 +123,15 @@
   "raw_offdiagonal_mass",
   "residual_correlation",
   "suggest_tolerance",
-  "partition_variance_share"
+  "partition_variance_share",
+  "GroupPenalty",
+  "LossNormalization",
+  "AutoSignMethod",
+  "SignVariance",
+  "UnidentifiedPolicy",
+  "PriorBoundCentre",
+  "PriorBoundScope",
+  "BudgetRule"
  ],
  "exports": {
   "PooledLoadingShrinkageResult": {
@@ -3420,6 +3428,12 @@
      },
      {
       "name": "effective_beta_prior_",
+      "init": false,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "penalty_centre_",
       "init": false,
       "default": null,
       "factory": null
@@ -8983,6 +8997,126 @@
      "<no default>"
     ]
    ]
+  },
+  "GroupPenalty": {
+   "kind": "enum",
+   "module": "factorlasso.linear_model._types",
+   "enum_members": [
+    [
+     "NORMALIZED",
+     "normalized"
+    ],
+    [
+     "YUAN_LIN",
+     "yuan_lin"
+    ]
+   ],
+   "members": {}
+  },
+  "LossNormalization": {
+   "kind": "enum",
+   "module": "factorlasso.linear_model._types",
+   "enum_members": [
+    [
+     "SAMPLE",
+     "sample"
+    ],
+    [
+     "WEIGHT_SUM",
+     "weight_sum"
+    ]
+   ],
+   "members": {}
+  },
+  "AutoSignMethod": {
+   "kind": "enum",
+   "module": "factorlasso.priors._signs",
+   "enum_members": [
+    [
+     "MULTI_FACTOR_SIGN_GUIDED",
+     "multi_factor_sign_guided"
+    ],
+    [
+     "SINGLE_FACTOR_SIGN_GUIDED",
+     "single_factor_sign_guided"
+    ]
+   ],
+   "members": {}
+  },
+  "SignVariance": {
+   "kind": "enum",
+   "module": "factorlasso.priors._signs",
+   "enum_members": [
+    [
+     "INDEPENDENT",
+     "independent"
+    ],
+    [
+     "DATE",
+     "date"
+    ]
+   ],
+   "members": {}
+  },
+  "UnidentifiedPolicy": {
+   "kind": "enum",
+   "module": "factorlasso.utils._pooled_inputs",
+   "enum_members": [
+    [
+     "RAISE",
+     "raise"
+    ],
+    [
+     "RELEASE",
+     "release"
+    ]
+   ],
+   "members": {}
+  },
+  "PriorBoundCentre": {
+   "kind": "enum",
+   "module": "factorlasso.priors._bounds",
+   "enum_members": [
+    [
+     "PRIOR",
+     "prior"
+    ],
+    [
+     "FLOOR",
+     "floor"
+    ]
+   ],
+   "members": {}
+  },
+  "PriorBoundScope": {
+   "kind": "enum",
+   "module": "factorlasso.priors._bounds",
+   "enum_members": [
+    [
+     "ALL",
+     "all"
+    ],
+    [
+     "NAMED",
+     "named"
+    ]
+   ],
+   "members": {}
+  },
+  "BudgetRule": {
+   "kind": "enum",
+   "module": "factorlasso.priors._budget_modes",
+   "enum_members": [
+    [
+     "N_STD",
+     "n_std"
+    ],
+    [
+     "CLUSTER_MEAN",
+     "cluster_mean"
+    ]
+   ],
+   "members": {}
   }
  },
  "subpackages": {
@@ -9025,7 +9159,8 @@
    "compute_ewm_covar",
    "compute_expanding_power",
    "get_x_y_np",
-   "set_group_loadings"
+   "set_group_loadings",
+   "UnidentifiedPolicy"
   ],
   "linear_model": [
    "PooledLoadingShrinkageResult",
@@ -9044,7 +9179,9 @@
    "solve_group_lasso_cvx_problem",
    "solve_group_lasso_path",
    "solve_lasso_cvx_problem",
-   "solve_unilasso_cvx_problem"
+   "solve_unilasso_cvx_problem",
+   "GroupPenalty",
+   "LossNormalization"
   ],
   "cluster": [
    "ClusterCorrelationTransform",
@@ -9085,7 +9222,12 @@
    "map_expert_factor_priors",
    "two_factor_limit_risk",
    "two_factor_minimax_radius",
-   "validate_cluster_signs"
+   "validate_cluster_signs",
+   "AutoSignMethod",
+   "SignVariance",
+   "PriorBoundCentre",
+   "PriorBoundScope",
+   "BudgetRule"
   ],
   "covariance": [
    "CovarianceRequest",

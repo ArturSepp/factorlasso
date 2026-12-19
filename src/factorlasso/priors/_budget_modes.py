@@ -23,6 +23,8 @@ from factorlasso.priors._bounds import _competitor_geometry, _observation_weight
 
 
 class BudgetRule(str, Enum):
+    """Choose standard-error slack or a leave-one-out cluster budget for expert bounds."""
+
     N_STD = 'n_std'
     CLUSTER_MEAN = 'cluster_mean'
 

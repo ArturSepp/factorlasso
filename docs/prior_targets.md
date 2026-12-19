@@ -166,8 +166,8 @@ bandwidth $L$ counts periods on the original observation grid. Missing rows have
 zero scores and retain their ages and positions; pre-inception rows do not count
 as observed returns. The correction uses $n$ valid observations and $p$ fitted
 parameters including the intercept. The Bartlett construction follows
-[Newey and West](https://www.nber.org/papers/t0055); the finite-sample correction,
-EWMA adaptation and exposure floor are explicit implementation choices.
+[Newey and West (1987)](https://doi.org/10.2307/1913610). The finite-sample
+correction, EWMA adaptation and exposure floor are implementation choices.
 
 The explicit single/joint selection is used where supplied; otherwise the factor
 with the highest weighted univariate $R^2$ receives the same bound calculation.
@@ -328,6 +328,16 @@ above remains available and does not require licensed market histories.
 
 ## Implementation in factorlasso
 
+From 1.4.0, compare `ols_beta_prior_` (selected slopes), `effective_beta_prior_`
+(after overrides and sign checks on the OLS route), `penalty_centre_` (the
+final target) and `coef_` (the fit). An explicit-only fit has no OLS diagnostics.
+In the six modes supporting shifted penalties, cells without a target have
+centre zero. Ridge and UniLasso have no configurable centre and report `None`.
+
+`PriorBoundCentre` keeps the reconciled target (`PRIOR`) or moves eligible
+cells to their active bounds (`FLOOR`). `PriorBoundScope` includes automatic
+selections (`ALL`) or limits bounds to named selections (`NAMED`).
+
 Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-03.
 
 Implemented with CVXPY; the public solver default is CLARABEL.
@@ -416,8 +426,8 @@ python examples/docs/prior_targets.py
 
 - Newey, W. K., and West, K. D. (1987). A simple, positive semi-definite,
   heteroskedasticity and autocorrelation consistent covariance matrix.
-  *Econometrica* 55(3), 703-708. DOI 10.2307/1913610.
-  [Author working-paper version](https://www.nber.org/papers/t0055).
+  *Econometrica* 55(3), 703–708. [DOI 10.2307/1913610](https://doi.org/10.2307/1913610).
+  Earlier version in [NBER Technical Working Paper 55 (1986)](https://www.nber.org/papers/t0055).
 
 - Bastani, H. (2021). Predicting with proxies: transfer learning in high dimension. *Management
   Science* 67(5), 2964-2984. DOI 10.1287/mnsc.2020.3729.

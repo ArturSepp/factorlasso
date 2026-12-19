@@ -8,7 +8,11 @@ Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/
 **`factorlasso` estimates sparse multi-output factor models with sign constraints, prior-centered
 shrinkage, data-driven grouped penalties, and consistent factor covariance assembly.**
 
-It provides LASSO, Hierarchical Clustering Group LASSO (HCGL), Factor-Clustering Group LASSO
+[Choose a model](src/factorlasso/linear_model/README.md) · [Choose a prior](src/factorlasso/priors/README.md) ·
+[Read the estimator](src/factorlasso/linear_model/_estimator.py) · [Package map](src/factorlasso/README.md) ·
+[Run the four-fit example](examples/prior_decisions.py)
+
+It provides LASSO, ridge, Hierarchical Clustering Group LASSO (HCGL), Factor-Clustering Group LASSO
 (FCGL), sparse-group, UniLasso, and cooperative penalties through auditable CVXPY formulations.
 Its standalone output is a fitted `LassoModel` with labelled loadings, intercepts and
 diagnostics; [inspect a completed estimator](docs/completed_estimator.md), including units,
@@ -81,7 +85,7 @@ numpy/pandas/scipy/cvxpy — no numba, no custom coordinate descent. The solver 
 - you want the **sign coherence within a group to be soft** (cooperative LASSO) or a
   **per-response univariate-guided** estimator with no grouping (UniLasso);
 - you need a **dense ridge baseline** with the same time weighting, missing-data handling and
-  fitted-result interface (added in the 1.1.0 development source; publication is separate).
+  fitted-result interface (available since 1.0.7).
 
 ### Key differentiators
 
@@ -253,6 +257,9 @@ The [software design](docs/software_design.md) page draws the imports and the
 
 ### Methods
 
+[Compare all eight modes](src/factorlasso/linear_model/README.md) and
+[trace a prior into the fit](src/factorlasso/priors/README.md).
+
 | `LassoModelType` | Penalty | Selected by | Article | Example |
 |---|---|---|---|---|
 | `LASSO` | `λ ‖β − β₀‖₁` with per-element sign constraints | default | [sign constraints and priors](docs/sign_constraints_and_priors.md) | [`sign_constraints_and_priors.py`](examples/docs/sign_constraints_and_priors.py) |
@@ -412,7 +419,7 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
   title   = {factorlasso: Sparse Multi-Output Factor-Model Estimation in
              {Python}},
   year    = {2026},
-  version = {1.3.0},
+  version = {1.4.0},
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 

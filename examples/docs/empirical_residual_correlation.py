@@ -60,15 +60,20 @@ def direct_correlation(residuals: pd.DataFrame, metadata: pd.DataFrame, span: fl
     return moment / np.outer(vol, vol)
 
 
-def residual_covariances(prepared: fl.ResidualCorrelationData) -> dict:
-    """Residual covariance blocks at each correlation retention rho."""
+def residual_snapshot(prepared: fl.ResidualCorrelationData) -> fl.CurrentFactorCovarData:
+    """Keep marginal residual variances fixed as we vary dependence."""
     variances = pd.DataFrame({fl.VarianceColumns.RESIDUAL_VARS.value: 12 * RESIDUAL_VOL**2},
                              index=NAMES)
-    snapshot = fl.CurrentFactorCovarData(
+    return fl.CurrentFactorCovarData(
         x_covar=pd.DataFrame([[0.04]], index=["f"], columns=["f"]),
         y_betas=pd.DataFrame({"f": 1.0}, index=NAMES), y_variances=variances,
         estimation_date=ESTIMATION_DATE, residual_correlation=prepared,
     )
+
+
+def residual_covariances(prepared: fl.ResidualCorrelationData) -> dict:
+    """Residual covariance blocks at each correlation retention rho."""
+    snapshot = residual_snapshot(prepared)
     return {rho: snapshot.get_residual_covar(residual_type=fl.ResidualType.EMPIRICAL,
                                              residual_corr_weight=rho)
             for rho in RHOS}
@@ -103,7 +108,8 @@ def main() -> None:
     corr = prepared.correlation.to_numpy()
     within = corr[:4, :4][~np.eye(4, dtype=bool)].mean()
     across = corr[:4, 4:].mean()
-    print(round(prepared.span, 2), round(within, 2), round(across, 2))
+    print(f"Quarterly span {prepared.span:.2f}, within-block correlation {within:.2f}, "
+          f"across blocks {across:.2f}")
 
     # --- an incomplete native aggregate stays NaN for just that response ---------------------
     gapped = residuals.copy()
@@ -145,7 +151,19 @@ def main() -> None:
     assert np.array_equal(blocks[0.0].to_numpy(), orthogonal.to_numpy())
 
     portfolio = block_portfolio_vol(blocks)
-    print({rho: round(100 * v, 2) for rho, v in portfolio.items()})
+    snapshot = residual_snapshot(prepared)
+    print("Shrinkage   Retention   Annual residual volatility of block A")
+    for eta in (0., .5, 1.):
+        shrunk = snapshot.get_residual_covar(
+            residual_type=fl.ResidualType.SHRINKAGE, residual_shrinkage=eta
+        )
+        pd.testing.assert_frame_equal(shrunk, blocks[1 - eta])
+        risk = block_portfolio_vol({eta: shrunk})[eta]
+        print(f"{eta:9.0%}   {1 - eta:9.0%}   {risk:.2%}")
+    print(
+        "Removing positive within-block correlations lowers portfolio risk "
+        "at fixed asset variances."
+    )
 
     # quoted values
     assert round(prepared.span, 1) == 12.0

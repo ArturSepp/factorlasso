@@ -65,10 +65,17 @@ def test_cross_val_score(panel):
     assert np.isfinite(scores).all()
 
 
-def test_summary(panel):
+@pytest.mark.parametrize("mode", [
+    LassoModelType.HIERARCHICAL_CLUSTER_GROUP_LASSO,
+    LassoModelType.FACTOR_CLUSTER_GROUP_LASSO,
+    LassoModelType.GROUP_LASSO,
+])
+def test_summary(panel, mode):
     X, Y = panel
     model = LassoModel(
-        model_type=LassoModelType.HIERARCHICAL_CLUSTER_GROUP_LASSO,
+        model_type=mode,
+        group_data=(pd.Series(np.arange(Y.shape[1]) % 2, index=Y.columns)
+                    if mode == LassoModelType.GROUP_LASSO else None),
         reg_lambda=1e-3,
         auto_sign_method="single_factor_sign_guided",
         auto_sign_constraints=True,
@@ -76,8 +83,9 @@ def test_summary(panel):
     ).fit(x=X, y=Y)
     s = model.summary()
     assert "LassoModel summary" in s
-    assert "HIERARCHICAL_CLUSTER_GROUP_LASSO" in s
-    assert "clusters (HCGL)" in s
+    assert mode.name in s
+    assert f"response groups   : {model.clusters_.nunique()}" in s
+    assert "clusters (HCGL)" not in s
 
 
 def test_summary_before_fit_raises():

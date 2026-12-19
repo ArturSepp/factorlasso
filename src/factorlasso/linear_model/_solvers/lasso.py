@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import warnings
-from typing import Optional, Sequence
+from typing import Optional, Sequence, Union
 
 import cvxpy as cvx
 import numpy as np
 
 from factorlasso.utils._ewm import _validate_span
-from factorlasso.linear_model._types import LassoEstimationResult
+from factorlasso.linear_model._types import LassoEstimationResult, LossNormalization
 from factorlasso.linear_model._solvers.common import (
     _compute_solver_diagnostics, _compute_solver_weights, _weighted_squared_loss, _clean_beta_prior,
     _derive_valid_mask_from_y, _build_sign_constraints, _nan_result, _solve_with_fallback,
@@ -30,7 +30,7 @@ def solve_lasso_cvx_problem(
     factors_beta_loading_signs: Optional[np.ndarray] = None,
     factors_beta_prior: Optional[np.ndarray] = None,
     penalty_weights: Optional[np.ndarray] = None,
-    loss_normalization: str = "sample",
+    loss_normalization: Union[LossNormalization, str] = "sample",
     beta_lower_bounds: Optional[np.ndarray] = None,
     beta_upper_bounds: Optional[np.ndarray] = None,
 ) -> LassoEstimationResult:
@@ -54,7 +54,7 @@ def solve_lasso_cvx_problem(
         Response matrix.
     valid_mask : np.ndarray, shape (T, N), optional
         Binary validity mask.  Derived from ``y`` if ``None``.
-    loss_normalization : {"sample", "weight_sum"}, default "sample"
+    loss_normalization : LossNormalization or str, default "sample"
         The displayed loss uses ``sample``. ``weight_sum`` instead divides each
         response's weighted squared error by its valid squared-weight mass.
         Recalibrate lambda when switching; zero-mass responses contribute no loss.

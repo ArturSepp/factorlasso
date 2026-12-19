@@ -19,8 +19,8 @@ scalar estimator that clips a raw estimate to a learned sign or excludes it. The
 reference calculations under known covariance parameters. They do not give the risk of the
 complete learned-group, correlated-factor HCGL or FCGL estimator.
 
-The four analytics names on this page are opt-in capabilities. They do not change
-`LassoModel` or production defaults.
+Use this calculation to separate two questions. Does the group estimate target the
+right direction? What happens to an individual's error when that direction is imposed?
 
 ## Overview
 
@@ -36,7 +36,7 @@ $$
 The joint regression targets $\overline\beta_c$ when the factor model is correctly specified,
 the design is identified and the errors are exogenous. A precise cluster average can still
 have the wrong sign for a heterogeneous member. Sign restrictions are established forms of
-regularization; their usefulness depends on assumptions about directions and design
+regularization. Their usefulness depends on assumptions about directions and design
 geometry, as in [Meinshausen (2013)](https://doi.org/10.1214/13-EJS818). The analytics here do
 not transfer that paper's high-dimensional guarantees to a data-dependent gate.
 
@@ -57,12 +57,12 @@ not transfer that paper's high-dimensional guarantees to a data-dependent gate.
 
 The geometry assumes $Y=\boldsymbol 1\alpha^\top+X\beta^\top+E$ and separable Gaussian
 errors with $\operatorname{Cov}(E_{t,i},E_{u,k})=\Gamma_{tu}\Omega_{ik}$. The full weighted
-design must have column rank. If `fit_intercept=False`, the model has no intercept. Supplying
+design must have full column rank. If `fit_intercept=False`, the model has no intercept. Supplying
 date dependence is not the same as estimating or calibrating it. Preprocessing, weights and
 groups are fixed independently of this Gaussian error draw.
 
 No frequency conversion or annualization is performed. Coefficients and their standard
-deviations use the supplied response/factor units; scalar mean squared error uses squared
+deviations use the supplied response/factor units. Scalar mean squared error uses squared
 coefficient units. A factor-premium contribution risk uses a premium in matching units and
 return horizon. The example is synthetic and dimensionless, with no rolling history, warmup,
 missing-data rule or production preprocessing hidden in the calculation.
@@ -80,7 +80,7 @@ V=L\Gamma L^\top,\qquad
 \widehat b=A\widehat\beta.
 $$
 
-The expectations and covariance follow by linearity:
+Linearity gives the following expectations and covariance.
 
 $$
 E[\widehat\beta]=\beta,\qquad E[\widehat b]=A\beta,\qquad
@@ -125,6 +125,7 @@ Z\mid U=u\sim N(m(u),v^2),\qquad
 m(u)=\theta+r s_Zu,\qquad v=s_Z\sqrt{1-r^2}.
 $$
 
+Let $\phi$ and $\Phi$ denote the standard normal density and distribution function.
 For $v>0$, the positive clipped first and second moments are
 
 $$
@@ -138,9 +139,8 @@ Integrating positive moments over $u\ge b$ and negative moments over $u\le a$ ag
 $\phi(u)$ gives the exclusion estimate's first and second moments. Release adds the
 unclipped moments over $a<u<b$. Bias, variance and mean squared error then follow from
 $E[\widehat\theta]$, $E[\widehat\theta^2]$ and $\theta$. The implementation evaluates
-deterministic integrals of these analytic moments; it does not use Monte Carlo to obtain
-the reported risk. Truncated-normal moments have a classical literature, including
-[Tallis (1961)](https://doi.org/10.1111/j.2517-6161.1961.tb00408.x); the gate-specific
+deterministic integrals of these analytic moments. Truncated-normal moments have a classical literature, including
+[Tallis (1961)](https://doi.org/10.1111/j.2517-6161.1961.tb00408.x). The gate-specific
 partition and identities here are directly derived special cases.
 
 Let $p=\Phi(b)-\Phi(a)$ be the weak-gate probability. Exclusion adds false-exclusion cost
@@ -153,11 +153,10 @@ R_{\mathrm{exclude}}-R_{\mathrm{release}}
 $$
 
 The active-gate clipping terms cancel in this difference because both policies use them.
-They remain part of each policy's total risk. There is no universal sign of the difference:
-the individual effect, pooled signal and gate/fit dependence all matter.
+They remain part of each policy's total risk. The individual effect, pooled signal and gate/fit dependence can all change the sign of the difference.
 
 For a nonzero individual coefficient, the wrong-gate probability is the probability of the
-opposite active direction: $\Phi(a)$ for $\theta>0$, and $1-\Phi(b)$ for $\theta<0$,
+opposite active direction. It is $\Phi(a)$ for $\theta>0$, and $1-\Phi(b)$ for $\theta<0$,
 even when its pooled mean has another sign. False exclusion is the weak probability $p$
 under exclusion. For a true zero, false admission means an active gate, with probability
 $1-p$; it is not the probability that the final clipped estimate is nonzero. For $v>0$,
@@ -202,7 +201,7 @@ Insert $P_C(\beta)$, apply the triangle inequality, and use the nonexpansiveness
 projection to obtain this bound. It holds pointwise for a data-dependent set when the same
 realized $C$ is held fixed in both projections. If the truth is feasible, the distance is
 zero and projection cannot increase this Gram-metric error. This statement does not imply
-factor-premium attribution or expected-return loss dominance; those losses generally use
+factor-premium attribution or expected-return loss dominance. Those losses generally use
 different metrics. It also does not provide the exact risk of a penalized HCGL/FCGL fit.
 
 ## Worked example
@@ -210,15 +209,20 @@ different metrics. It also does not provide the exact risk of a penalized HCGL/F
 The [canonical offline script](../examples/docs/conditional_pooled_signs_theory.py) checks
 the geometry against an independent least-squares operator, checks scalar identities in
 closed form, and integrates general risks in the reverse conditioning order. It uses NumPy
-least squares and SciPy deterministic quadrature; no convex solver is required.
+least squares and SciPy deterministic quadrature.
 
 The design has 60 synthetic dates, four equally pooled responses and two factors with
 correlation $0.9$. All four true loading rows are $(1,-0.5)$. The conditional pooled mean is
 $(1,-0.5)$, while the marginal slopes are $(0.55,0.4)$. The second factor's marginal sign
-therefore differs from its conditional sign. Residual correlation is $0.25$; pooling reduces
-each coefficient's variance to $0.438$ of the individual variance, not one quarter.
+therefore differs from its conditional sign. The first factor contributes $0.9$
+to the second factor's marginal slope, enough to reverse the sign of $-0.5$.
+Residual correlation of $0.25$ leaves a common component when the four responses
+are averaged. Each pooled slope retains $0.25+0.75/4=7/16$ of its individual variance.
 
 ```python
+    beta = np.tile([1., -.5], (4, 1))
+    omega = .75*np.eye(4)+.25*np.ones((4, 4))
+    pooling = np.full((1, 4), .25)
     geometry = compute_conditional_gaussian_geometry(x, beta, omega, pooling)
 ```
 
@@ -236,7 +240,27 @@ instead raises risk to $2.50$, even at threshold zero where there is no weak-gat
     clipping = gaussian_sign_gate_risk(2., 0., 1., 1., 0., threshold=0., action='exclude')
 ```
 
+The same threshold can have different costs. The second row uses $\theta=0.4$,
+$\gamma=0.8$, $s_Z=0.7$, $s_G=0.3$ and $r=0.6$. Both rows use $\tau=1$.
+
+| Mean squared error | Raw fit | Exclude on weak evidence | Release on weak evidence |
+|---|---:|---:|---:|
+| Null, identical gate and fit | 1 | 0.801 | 1 |
+| Nonzero effect, correlated gate and fit | 0.490 | 0.303 | 0.347 |
+
+For the null, exclusion simply zeros small estimates. With a nonzero effect,
+exclusion also discards signal. Try changing `threshold` in `params` and compare
+the two columns. The script checks both risks by integrating over the raw fit
+first, reversing the order used by the library.
+
 ## Implementation in factorlasso
+
+From the matching FactorLasso 1.4.0 checkout, run the following command.
+The example uses the standard runtime dependencies.
+
+```console
+python examples/docs/conditional_pooled_signs_theory.py
+```
 
 - `compute_conditional_gaussian_geometry` constructs the fixed-design WLS map and its exact
   Gaussian covariance, without fitting observed responses or deriving a production gate.
@@ -260,7 +284,7 @@ to zero; it excludes zeros caused solely by a weak gate.
 ## Interpretation and limitations
 
 - Fixed pooling does not establish sign coherence. Heterogeneous groups may supply precise
-  evidence against a member's true direction; the separate `beta` and `gate_mean` expose this.
+  evidence against a member's true direction. The separate `beta` and `gate_mean` expose this.
 - The normal calculation uses known distribution standard deviations, not estimated HC1 or
   HAC standard errors. At a centered null gate, threshold one activates a direction with
   probability $2\Phi(-1)$, approximately 31.7%. It is a regularizer, not a 5% test.
@@ -277,8 +301,8 @@ to zero; it excludes zeros caused solely by a weak gate.
 
 ## See also
 
-- [Gated cluster-pooled sign derivation](gated_cluster_pooled_signs.md): the existing marginal
-  gate and its operational conventions.
+- [Gated cluster-pooled sign derivation](gated_cluster_pooled_signs.md): the marginal
+  and joint rules for observed panels.
 - [Weighted regression and mean inference](weighted_inference.md): estimated HC/HAC statistics
   and their distinct inferential scope.
 - [Group penalties](group_penalties_hcgl_fcgl.md): the coupled HCGL and FCGL objectives.

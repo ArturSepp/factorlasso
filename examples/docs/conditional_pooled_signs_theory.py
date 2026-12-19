@@ -108,10 +108,18 @@ def main():
     difference = params['beta']**2*probability_weak-params['fit_sd']**2*(
         probability_weak+params['correlation']**2*(a*norm.pdf(a)-b*norm.pdf(b)))
     np.testing.assert_allclose(risks['exclude']-risks['release'], difference, atol=2e-11)
-    print({'conditional_mean': geometry.pooled_means.tolist(),
-           'marginal_mean': marginal.tolist(), 'variance_ratio': variance_ratio.tolist(),
-           'null_exclusion_mse': exclusion.mse, 'uninformative_sign_mse': clipping.mse,
-           'independent_risk_checks': risks})
+    print("Can the second factor change sign? Slopes in factor order")
+    print("Separate regressions ", marginal.round(3))
+    print("Joint regression     ", geometry.pooled_means[0].round(3))
+    print(f"Pooled variance / individual variance = {variance_ratio[1]:.4f}")
+    print("A common residual component survives averaging across four responses.")
+    print("\nMean squared error for the same raw estimate under two weak-gate rules")
+    print(f"{'Case':<25} {'Raw':>8} {'Exclude':>9} {'Release':>9}")
+    print(f"{'Null, gate equals fit':<25} {1.:8.3f} {exclusion.mse:9.3f} {release.mse:9.3f}")
+    print(f"{'Correlated gate and fit':<25} {params['fit_sd']**2:8.3f}"
+          f" {risks['exclude']:9.3f} {risks['release']:9.3f}")
+    print(f"An independent sign with no signal clips half the estimates. "
+          f"At a true slope of two, MSE rises from 1 to {clipping.mse:.2f}.")
 
 
 if __name__ == '__main__':

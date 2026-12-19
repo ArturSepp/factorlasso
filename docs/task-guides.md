@@ -15,12 +15,15 @@ myst:
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
-Every script listed here runs offline from a checkout, on synthetic data or on data committed to
-the repository. The minimum supported released version for this catalogue is
-**`factorlasso>=1.0.4`**; the test suite executes the canonical scripts. See
-[versions and compatibility](index.md#versions-and-compatibility) for the support-floor meaning.
-Start with the constrained fit below. The [script inventory](#scripts-by-article) links each
-remaining task to its article and runnable example.
+Use a checkout matching your installed version and run a script from the repository root.
+All examples run offline. See [versions and compatibility](index.md#versions-and-compatibility)
+for the settings supported by each release.
+
+Start with [a completed fit](../examples/docs/completed_estimator.py),
+[compare group penalties](../examples/docs/group_penalties_hcgl_fcgl.py) or
+[trace one loading through four fits](../examples/prior_decisions.py).
+For the last comparison run `python examples/prior_decisions.py` and change `REG_LAMBDA`.
+Watch how the Style loading responds to a target and then to a hard zero.
 
 ## Hard signs and a prior centre
 
@@ -65,55 +68,59 @@ imputed (`valid_mask_`), and `derived_signs_` holds the sign matrix the solver r
 
 ## Scripts by article
 
-Each article has one canonical script in `examples/docs/`; its code blocks are excerpts of that
-script. Methodology scripts assert their worked-example results. Case-study scripts check the
-mechanisms on synthetic data; the empirical results quoted from papers retain their own
-historical provenance and replication requirements.
+Use the question to open the article and the filename to read its runnable source.
+Run the supplied script first. Some scripts check their results silently. For a new
+comparison call the example function again or vary a copy of the fit, keeping the
+original checks as a reference. The articles explain how to read the output.
+Run a script with its relative path, for example `python examples/docs/quickstart.py`.
 
-| Task | Article | Script |
+| Question and article | Script in `examples/docs/` | What to inspect |
 |---|---|---|
-| Install and run a first fit | [Installation and first fit](getting-started.md) | `getting_started.py` |
-| Go from return panels to a factor covariance | [Quickstart](quickstart.md) | `quickstart.py` |
-| Fit sparse loadings along a penalty path | [Sparse multi-output factor model](sparse_factor_model.md) | `sparse_factor_model.py` |
-| Weight observations and handle ragged histories | [EWMA weighting](ewma_weighting_and_ragged_histories.md) | `ewma_weighting_and_ragged_histories.py` |
-| Impose signs and centre the penalty on priors | [Sign constraints and priors](sign_constraints_and_priors.md) | `sign_constraints_and_priors.py` |
-| Derive signs from pooled univariate evidence | [Gated sign derivation](gated_cluster_pooled_signs.md) | `gated_cluster_pooled_signs.py` |
-| Set prior centres from OLS fits or an expert map | [Prior targets](prior_targets.md) | `prior_targets.py` |
-| Scale penalties by univariate evidence | [Adaptive penalty weights](adaptive_penalty_weights.md) | `adaptive_penalty_weights.py` |
-| Choose a group penalty | [Group penalties](group_penalties_hcgl_fcgl.md) | `group_penalties_hcgl_fcgl.py` |
-| Favour sign-coherent clusters without imposing signs | [Cooperative LASSO](cooperative_lasso.md) | `cooperative_lasso.py` |
-| Fit univariate-guided loadings | [UniLasso](unilasso.md) | `unilasso.py` |
-| Select the penalty | [Penalty selection](penalty_selection.md) | `penalty_selection.py` |
-| Test residuals for a missing factor | [Residual diagnostics](residual_diagnostics.md) | `residual_diagnostics.py` |
-| Discover clusters of responses | [Cluster discovery](cluster_discovery.md) | `cluster_discovery.py` |
-| Remove a dominant common mode before clustering | [Common-mode removal](common_mode_removal.md) | `common_mode_removal.py` |
-| Stabilise rolling partitions | [Rolling cluster smoothing](rolling_cluster_smoothing.md) | `rolling_cluster_smoothing.py` |
-| Weigh evidence by cluster stability | [Cluster stability and pooled scoring](cluster_stability_and_pooled_scoring.md) | `cluster_stability_and_pooled_scoring.py` |
-| Give rolling clusters persistent names | [Offline cluster lineage](cluster_lineage.md) | `cluster_lineage.py` |
-| Assemble the factor covariance | [Factor covariance assembly](factor_covariance_assembly.md) | `factor_covariance_assembly.py` |
-| Add residual correlation to the covariance | [Empirical residual correlation](empirical_residual_correlation.md) | `empirical_residual_correlation.py` |
-| Nowcast responses from realised factors | [Residual-alpha nowcasting](residual_alpha_nowcasting.md) | `residual_alpha_nowcasting.py` |
-| Keep credit exposure with prior-centred penalties | [Credit attribution case study](app_multi_asset_credit_attribution.md) | `app_multi_asset_credit_attribution.py` |
-| Read the yeast eQTL application | [Sign pooling case study](app_sign_pooling_genomics.md) | `app_sign_pooling_genomics.py` |
-| Build risk and CMAs from one loading matrix | [Portfolio risk and CMAs case study](app_portfolio_risk_models.md) | `app_portfolio_risk_models.py` |
+| [Which loadings did the first fit select?](getting-started.md) | [`getting_started.py`](../examples/docs/getting_started.py) | Change the penalty and compare coefficients. |
+| [What makes a fit usable?](completed_estimator.md) | [`completed_estimator.py`](../examples/docs/completed_estimator.py) | Change the response noise and check `ss_res` against the direct residual variance. |
+| [How do returns become a risk model?](quickstart.md) | [`quickstart.py`](../examples/docs/quickstart.py) | Vary `N_SPLITS` and follow the selected penalty into the covariance error. |
+| [How does shrinkage change loadings?](sparse_factor_model.md) | [`sparse_factor_model.py`](../examples/docs/sparse_factor_model.py) | Compare sparse, ridge and pooled fits as the penalty grows. |
+| [Does a late start matter?](ewma_weighting_and_ragged_histories.md) | [`ewma_weighting_and_ragged_histories.py`](../examples/docs/ewma_weighting_and_ragged_histories.py) | Switch `loss_normalization` and compare loadings for late starts. |
+| [How does a sign differ from a target?](sign_constraints_and_priors.md) | [`sign_constraints_and_priors.py`](../examples/docs/sign_constraints_and_priors.py) | Follow a constrained cell along the penalty path. |
+| [Which sign survives the gate?](gated_cluster_pooled_signs.md) | [`gated_cluster_pooled_signs.py`](../examples/docs/gated_cluster_pooled_signs.py) | Vary the threshold and compare single-factor and joint evidence. |
+| [What can a sign error cost?](conditional_pooled_signs_theory.md) | [`conditional_pooled_signs_theory.py`](../examples/docs/conditional_pooled_signs_theory.py) | Compare mean squared error for `exclude` and `release` at one threshold. |
+| [Which factor should receive a target?](prior_targets.md) | [`prior_targets.py`](../examples/docs/prior_targets.py) | Compare automatic and named targets as `reg_lambda` increases. |
+| [How much room does a peer budget allow?](expert_inputs.md) | [`expert_inputs.py`](../examples/docs/expert_inputs.py) | Compare `FLOOR` and `PRIOR` for fund0 at zero penalty. |
+| [How uncertain is a prior?](prior_inference.md) | [`prior_inference.py`](../examples/docs/prior_inference.py) | Compare interval widths with and without adaptive calibration. |
+| [Which coefficients shrink more?](adaptive_penalty_weights.md) | [`adaptive_penalty_weights.py`](../examples/docs/adaptive_penalty_weights.py) | Toggle `adaptive` and compare errors for small and large loadings. |
+| [Which cells are selected together?](group_penalties_hcgl_fcgl.md) | [`group_penalties_hcgl_fcgl.py`](../examples/docs/group_penalties_hcgl_fcgl.py) | Switch from HCGL to FCGL and compare selected rows and blocks. |
+| [Do groups favour a common sign?](cooperative_lasso.md) | [`cooperative_lasso.py`](../examples/docs/cooperative_lasso.py) | Follow a conflicting sign as `reg_lambda` increases. |
+| [Does univariate screening help?](unilasso.md) | [`unilasso.py`](../examples/docs/unilasso.py) | Toggle leave-one-out screening and count retained noise cells. |
+| [Which penalty should I use?](penalty_selection.md) | [`penalty_selection.py`](../examples/docs/penalty_selection.py) | Omit a driver and compare the selected penalties and `passed_`. |
+| [Did I miss a factor?](residual_diagnostics.md) | [`residual_diagnostics.py`](../examples/docs/residual_diagnostics.py) | Compare the residual spectrum with and without it. |
+| [Which responses belong together?](cluster_discovery.md) | [`cluster_discovery.py`](../examples/docs/cluster_discovery.py) | Change the dependence measure and compare partitions. |
+| [Is a common shock hiding groups?](common_mode_removal.md) | [`common_mode_removal.py`](../examples/docs/common_mode_removal.py) | Compare partitions before and after component removal. |
+| [How often do groups change?](rolling_cluster_smoothing.md) | [`rolling_cluster_smoothing.py`](../examples/docs/rolling_cluster_smoothing.py) | Compare rolling memberships under different smoothers. |
+| [Which memberships are reliable?](cluster_stability_and_pooled_scoring.md) | [`cluster_stability_and_pooled_scoring.py`](../examples/docs/cluster_stability_and_pooled_scoring.py) | Vary `STABILITY_SPAN` and compare stable and reassigned members. |
+| [Did a group change or just its ID?](cluster_lineage.md) | [`cluster_lineage.py`](../examples/docs/cluster_lineage.py) | Compare `mcf` and `hungarian` matches across dates. |
+| [How much risk is systematic?](factor_covariance_assembly.md) | [`factor_covariance_assembly.py`](../examples/docs/factor_covariance_assembly.py) | Compare March and June releases, then check monthly sample and annual scenario units. |
+| [Do residuals move together?](empirical_residual_correlation.md) | [`empirical_residual_correlation.py`](../examples/docs/empirical_residual_correlation.py) | Move shrinkage from zero to one and compare portfolio and individual risk. |
+| [How precise is a residual mean?](alpha_uncertainty.md) | [`alpha_uncertainty.py`](../examples/docs/alpha_uncertainty.py) | Lengthen the initial gap in series b and inspect its weight mass. |
+| [What does a nowcast add?](residual_alpha_nowcasting.md) | [`residual_alpha_nowcasting.py`](../examples/docs/residual_alpha_nowcasting.py) | Vary `ALPHA_SPAN` and compare errors by group. |
+| [How do dependence assumptions affect intervals?](weighted_inference.md) | [`weighted_inference.py`](../examples/docs/weighted_inference.py) | Compare monthly and issuer-clustered standard errors on the same scores. |
+| [What changes under pooling?](hierarchical_pooling.md) | [`hierarchical_pooling.py`](../examples/docs/hierarchical_pooling.py) | Set the measurement covariance to zero and compare pooled means. |
+| [How stable are fitted exposures?](production_bootstrap.md) | [`production_bootstrap.py`](../examples/docs/production_bootstrap.py) | Compare percentile and basic ranges from the same joint portfolio draws. |
+| [Which exposure values are plausible?](production_test_inversion.md) | [`production_test_inversion.py`](../examples/docs/production_test_inversion.py) | Test the fitted Equity loading and zero, then inspect the refit count and probability. |
+| [Where did the credit loading go?](app_multi_asset_credit_attribution.md) | [`app_multi_asset_credit_attribution.py`](../examples/docs/app_multi_asset_credit_attribution.py) | Compare credit attribution with and without a prior as the penalty grows. |
+| [Can gene responses share signs?](app_sign_pooling_genomics.md) | [`app_sign_pooling_genomics.py`](../examples/docs/app_sign_pooling_genomics.py) | Vary the sign threshold and count retained signs by gene group. |
+| [Can one fit support risk and return estimates?](app_portfolio_risk_models.md) | [`app_portfolio_risk_models.py`](../examples/docs/app_portfolio_risk_models.py) | Vary `REG_LAMBDA` and follow loadings into risk and expected returns. |
+| [How do I combine these choices?](#recipes) | [`task_guides.py`](../examples/docs/task_guides.py) | Compare the constrained fit with the automatic prior enabled. |
 
 ## Standalone examples
 
-The scripts in `examples/` predate the articles and show complete workflows:
-
-| Script | Shows |
-|---|---|
-| `examples/finance_factor_model.py` | A multi-asset model with sign constraints, the covariance assembly and its diagnostics. |
-| `examples/genomics_factor_model.py` | Gene expression on pathway factors with biological sign constraints. |
-| `examples/cv_lambda_selection.py` | Expanding-window selection of `reg_lambda` with `LassoModelCV`. |
-| `examples/ols_prior.py` | Automatic OLS prior centres at the loss span, with forced-zero exposures. |
-| `examples/alpha_const_vs_intercept.py` | The economic intercept `alpha_const_` against the solver's `intercept_`. |
-
-Run any of them from a checkout, for example:
-
-```console
-python examples/finance_factor_model.py
-```
+| Question | Script in `examples/` | What to inspect |
+|---|---|---|
+| Why did a single loading move? | [`prior_decisions.py`](../examples/prior_decisions.py) | Vary `REG_LAMBDA` and compare each target with its fitted loading. |
+| How do I fit a multi-asset model? | [`finance_factor_model.py`](../examples/finance_factor_model.py) | Vary `reg_lambda` and follow constrained loadings into covariance. |
+| Can I constrain gene responses? | [`genomics_factor_model.py`](../examples/genomics_factor_model.py) | Change `reg_lambda` and inspect signs and pathway loading errors. |
+| Which penalty predicts well? | [`cv_lambda_selection.py`](../examples/cv_lambda_selection.py) | Change `n_splits` and compare expanding-window scores. |
+| Which OLS targets remain admissible? | [`ols_prior.py`](../examples/ols_prior.py) | Compare selected and effective targets when a hard zero blocks a factor. |
+| Which intercept enters prediction? | [`alpha_const_vs_intercept.py`](../examples/alpha_const_vs_intercept.py) | Compare `alpha_const_` and `intercept_` across spans. |
 
 ## Recipes
 

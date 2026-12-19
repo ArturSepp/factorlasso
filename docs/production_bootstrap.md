@@ -25,85 +25,109 @@ and solves a constrained, prior-centred convex problem. A confidence interval fr
 an independent weighted-least-squares fit describes a different estimator.
 Full FCGL refits keep the production estimate as the reported point.
 
-Full refitting is necessary to capture selection instability; it is not sufficient
-to establish confidence coverage. In particular, shrinkage and thresholds make
-ordinary bootstrap inference nonregular near zero and prior centres [2, 3].
+Full refitting captures selection instability. Confidence coverage needs a separate
+audit. Shrinkage and thresholds can make ordinary bootstrap inference unreliable
+near zero and prior centres [2, 3].
 
 ## Inputs, notation, and assumptions
 
 | Input | Meaning | Convention |
 |---|---|---|
-| X | Observed factor panel | Fixed design; caller supplies return or point-change units |
+| X | Observed factor panel | Fixed design in return or point-change units |
 | Y | Asset responses | Original dates, frequency and missing mask retained |
-| B | Production coefficients | Assets by factors |
-| w | Current asset exposures | Signed; net-equity weights may sum above one |
+| $\beta$ | Production coefficients | Assets by factors |
+| w | Current asset exposures | Signed weights may sum above one |
 | h | Bartlett bandwidth | Calendar distance at which multiplier correlation is zero |
-| R | Bootstrap replications | Default 2,000; fixed seed |
+| R | Bootstrap replications | 2,000 by default with a fixed seed |
 
 Each call operates at one native cadence. Set the model's scalar `span`, penalty
 and any cadence-specific clustering span or prior-HAC lag before calling. Missing
-opening observations are retained. Partial factor rows, inadequate response
-support and misaligned dates fail explicitly. Observed factors and histories are
-conditioned on, rather than resampled. There is no fetching or fabrication of data.
+opening observations are retained. A factor row may be wholly missing only if all
+responses are missing on that date. Partial factor rows, inadequate response
+support and misaligned dates raise errors. The procedure holds factor values
+and observation dates fixed.
 
 ## Methodology
 
-First fit the original model and form its economic fitted mean and residuals:
+For column vectors of returns, the fitted model gives the following residuals.
 
 $$
-\widehat Y_t = \widehat\alpha + X_t\widehat B^{\top},\qquad
+\widehat Y_t = \widehat\alpha + \widehat\beta X_t,\qquad
 e_{ti}=Y_{ti}-\widehat Y_{ti}.
 $$
 
 Centre residuals using the same squared EWMA observation weights as the production
-quadratic loss. Missing residual cells remain missing. Generate a common Gaussian
-multiplier sequence for each replication with unit variance and covariance
+quadratic loss. If $q_{ti}$ is the squared weight on an observed cell and zero
+elsewhere, subtract $\sum_s q_{si} e_{si}/\sum_s q_{si}$ from each observed
+residual of asset $i$. The sums use only observed cells. Keep the missing cells
+empty. For calendar positions $c_t$ (row numbers by default), generate a Gaussian
+multiplier vector $\xi$ with mean zero and covariance $K$ for each replication.
 
 $$
 K_{ts}=\max(0,1-\lvert c_t-c_s\rvert/h),\qquad
 Y^*_{ti}=\widehat Y_{ti}+\widetilde e_{ti}\xi_t.
 $$
 
+Supply actual period numbers when entire dates are absent from the panel.
 The same multiplier at a date applies to every asset. This retains observed
 cross-asset residual dependence and permits time dependence through the Bartlett
 kernel [1]. Residuals have no degrees-of-freedom rescaling; their finite-sample
 shrinkage is one reason coverage must be checked.
 
-Every draw starts from a deep copy of the original configuration, not the fitted
-partition or selected prior. Clusters, automatic prior selection and centres,
+Every draw starts from a deep copy of the original configuration. Clusters, automatic prior selection and centres,
 automatic signs, adaptive weights and any data-dependent expert bounds are
 recomputed. Explicit expert signs/targets, penalty settings and supplied external
 group labels remain fixed. The current-fit bootstrap does not replay rolling
 cluster smoothing, cross-validation or an upstream factor-selection procedure.
 
-Aggregate joint asset draws before taking portfolio quantiles:
+For each factor $f$, aggregate asset loadings within each draw before taking quantiles.
 
 $$
-b^*_f=\sum_i w_i B^*_{if}.
+b^*_f=\sum_i w_i \beta^*_{if}.
 $$
 
-`percentile` returns the 2.5th and 97.5th percentiles by default. These are central
-95% **bootstrap stability ranges**, not automatically validated confidence intervals.
-`basic` reflects those quantiles about twice the production estimate, giving a
-candidate estimation-error interval. Neither construction repairs nonregular
-selection automatically; basic endpoints may lie outside sign constraints.
-Do not shift the production dot to the midpoint of either interval.
+At the default 95% level, `percentile` uses the 2.5th and 97.5th percentiles
+of these draws. Let those endpoints be $L$ and $U$. For a fitted portfolio
+loading $\widehat b_f$, `basic` returns $[2\widehat b_f-U,2\widehat b_f-L]$.
+These endpoints can lie outside sign constraints. Report the original estimate
+alongside either range. The midpoint can differ from the estimate.
 
 ## Worked example
 
-The offline example uses two synthetic factors and assets. One response has a
-later start. Signed exposure aggregation allows a leveraged portfolio. Thirty
-draws keep this teaching example quick; use the default or more for reporting.
+Suppose a portfolio holds 80% of equity capital in Asset A and 40% in Asset B.
+How far does its Equity loading move when we perturb the same dates for both assets?
+The example generates 72 monthly decimal returns for Equity, Credit and the two
+assets (seed 401). B starts 12 months late. The fit uses 72 and 60 observations,
+an exponentially weighted span of 36, a 12-observation warm-up, weight-sum loss
+normalisation, penalty $10^{-5}$ and CLARABEL. The prior uses ordinary least squares.
+Single-factor signs drive both constraints and adaptive penalty weights.
+
+Use the original weights in every joint draw. The calendar advances one month per
+row. With bandwidth three, adjacent multipliers have correlation $2/3$ and those
+three months apart have correlation zero. The two summaries reuse all 30 refits.
 
 ```python
 bootstrap = bootstrap_factor_betas(model, x, y, draws=30, seed=92, bandwidth=3.)
 weights = pd.Series({'Asset A': .8, 'Asset B': .4})
 table = bootstrap.portfolio_intervals(weights, confidence=.95)
+basic = bootstrap.portfolio_intervals(weights, confidence=.95, method='basic')
 ```
 
-The example independently aggregates the raw draws in pandas and checks their
-quantiles against the returned portfolio table. It also verifies retained response
-counts and that the supplied model remains unfitted and unmodified.
+| Portfolio loading | Original fit | Percentile range | Basic range |
+|---|---:|---:|---:|
+| Equity | 0.854 | 0.744 to 0.932 | 0.775 to 0.963 |
+| Credit | 0.236 | 0.195 to 0.268 | 0.205 to 0.278 |
+
+Equity has the longer lower tail relative to its fitted loading. Reflecting each
+endpoint around the fit moves that extra distance to the upper side. Both summaries
+leave the exposure unchanged. The script multiplies the original weights by a
+separate fit and reconstructs both ranges from the joint draws in pandas. Taking
+weighted sums of individual asset quantiles would lose the pairing by draw.
+
+These are pointwise stability ranges in loading units. There is no annualisation.
+Thirty draws make the tail quantiles sensitive to individual draws. The table
+shows one seeded run. Eigenvector signs can change across numerical libraries,
+so a fixed seed need not give identical simulated paths on another machine.
 
 ## Implementation in factorlasso
 
@@ -111,9 +135,11 @@ counts and that the supplied model remains unfitted and unmodified.
 coefficients, joint draws, response support and per-draw diagnostics. Its
 `intervals` and `portfolio_intervals` methods report estimates, endpoints,
 bootstrap bias and near-zero frequency. Coverage status starts as
-`coverage_not_validated`; the package never silently certifies a confidence claim.
+`coverage_not_validated` in the interval tables. The result metadata records
+`coverage='not_validated'`. Increasing the draw count cannot validate coverage.
 
-Run [the canonical example](../examples/docs/production_bootstrap.py):
+Run [the offline example](../examples/docs/production_bootstrap.py) from the
+factorlasso 1.4.0 checkout with the package and CLARABEL installed.
 
 ```console
 python examples/docs/production_bootstrap.py
@@ -158,6 +184,7 @@ intended target and setting.
 
 ## See also
 
+- [Production factor-model test inversion](production_test_inversion.md)
 - [Group penalties and FCGL](group_penalties_hcgl_fcgl.md)
 - [Weighted regression inference](weighted_inference.md)
 - [EWMA weighting and ragged histories](ewma_weighting_and_ragged_histories.md)
@@ -165,12 +192,13 @@ intended target and setting.
 ## References
 
 1. Shao, X. (2010). The Dependent Wild Bootstrap. *Journal of the American Statistical
-   Association*, 105, 218–235. [DOI](https://doi.org/10.1198/jasa.2009.tm08744).
+   Association*, 105(489), 218–235. [DOI](https://doi.org/10.1198/jasa.2009.tm08744).
    The smooth-statistic theory does not itself validate FCGL selection inference.
 2. Chatterjee, A., and Lahiri, S. N. (2011). Bootstrapping Lasso Estimators.
-   *Journal of the American Statistical Association*, 106, 608–625.
+   *Journal of the American Statistical Association*, 106(494), 608–625.
    [DOI](https://doi.org/10.1198/jasa.2011.tm10159).
 3. Zhou, Q., and Min, S. (2017). Uncertainty Quantification Under Group Sparsity.
-   *Biometrika*, 104, 613–632. [Paper](https://arxiv.org/abs/1507.01296).
+   *Biometrika*, 104(3), 613–632. [DOI](https://doi.org/10.1093/biomet/asx037).
    Its modified parametric bootstrap assumptions do not automatically extend to
    this data-clustered, constrained, prior-centred, dependent and ragged pipeline.
+4. [factorlasso software citation](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).

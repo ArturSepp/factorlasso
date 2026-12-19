@@ -33,7 +33,28 @@ def main():
         dispersion_prior_scale=.05, quadrature_order=24, draws=100, seed=37)
     np.testing.assert_allclose(exact.draws, np.tile(means, (100, 1)), atol=1e-12)
     assert (posterior.estimates.posterior_sd > 0).all()
-    print(posterior.groups)
+    # Given tau, the latent means have covariance K before observing the data.
+    # Integrate the Gaussian update over tau instead of simulating posterior draws.
+    def conditional_moment(tau, i):
+        k = tau**2 * np.eye(4) + .05**2 * np.ones((4, 4))
+        gain_times_y = k @ np.linalg.solve(k + covariance.to_numpy(), means)
+        return gain_times_y[i] * density(tau, 0)
+
+    reference = np.array([quad(conditional_moment, 0, np.inf, args=(i,))[0] / mass
+                          for i in range(len(ids))])
+    pooled = posterior.estimates.posterior_mean
+    mc_error = posterior.estimates.posterior_sd / np.sqrt(len(posterior.draws))
+    assert (np.abs(pooled - reference) < 6 * mc_error).all()
+    np.testing.assert_allclose(exact.estimates.posterior_mean, means, atol=1e-12)
+    assert 0 < pooled.max() - pooled.min() < means.max() - means.min()
+
+    comparison = pd.DataFrame({"Observed": means, "Pooled": pooled,
+                               "Zero error": exact.estimates.posterior_mean})
+    print("Annual means in percent")
+    percent = (100 * comparison).round(2)
+    print(percent.mask(percent == 0, 0.).to_string(float_format="{:.2f}".format))
+    print(f"Mean latent group dispersion = {100 * tau_mean:.2f} percentage points.")
+    print("Measurement error pulls the extremes inward. With zero error the data fix each mean.")
 
 
 if __name__ == '__main__':

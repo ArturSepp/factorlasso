@@ -9,6 +9,7 @@ from factorlasso.utils._ewm import (
     compute_ewm, compute_ewm_covar, compute_expanding_power, set_group_loadings,
 )
 from factorlasso.utils._panel import get_x_y_np
+from factorlasso.utils._pooled_inputs import UnidentifiedPolicy
 
 __all__ = [
     "compute_ewm",
@@ -16,4 +17,5 @@ __all__ = [
     "compute_expanding_power",
     "get_x_y_np",
     "set_group_loadings",
+    "UnidentifiedPolicy",
 ]

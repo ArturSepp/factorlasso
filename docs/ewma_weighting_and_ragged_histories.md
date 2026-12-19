@@ -208,6 +208,10 @@ by `tools/docs_analytics/estimation.py` from the example script.*
 
 ## Implementation in factorlasso
 
+From 1.4.0, `LossNormalization` specifies the denominator. `SAMPLE` uses
+the full row count and `WEIGHT_SUM` uses the valid weight mass of each
+response. Changing the denominator can change the fit at a fixed penalty.
+
 Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-03.
 
 | Name | Role |

@@ -5,11 +5,19 @@ date weights, standardize columns, discover groups, or impose a rank policy.
 """
 
 from dataclasses import dataclass
+from enum import Enum
 from numbers import Integral, Real
 
 import numpy as np
 import pandas as pd
 from pandas.api.types import is_bool_dtype, is_complex_dtype, is_numeric_dtype
+
+
+class UnidentifiedPolicy(str, Enum):
+    """Raise on unidentified conditional slopes or release their sign restrictions."""
+
+    RAISE = 'raise'
+    RELEASE = 'release'
 
 
 @dataclass(frozen=True)
