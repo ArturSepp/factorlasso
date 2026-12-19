@@ -160,17 +160,21 @@ def test_failed_and_non_html_builds_publish_no_llm_index(tmp_path, builder, base
     assert not (tmp_path / 'llms-api.txt').exists()
 
 
-@pytest.mark.parametrize('channel,label', [('stable', 'Released'), ('latest', 'Development')])
-def test_release_navigation_uses_verified_release_fallback(tmp_path, channel, label):
+@pytest.mark.parametrize('channel,label', [
+    ('stable', 'Released'), ('latest', 'Development'), ('v1.4.0', 'Version-specific'),
+])
+def test_release_navigation_links_verified_channels(tmp_path, channel, label):
     """Link channel roots rather than guessing that the same page exists in both."""
-    base = BASE.replace('/stable/', '/' + channel + '/').replace('/latest/', '/' + channel + '/')
+    base = BASE.replace('/latest/', '/' + channel + '/')
     app = make_app(tmp_path, base=base)
     app.config.release = '<unsafe>'
     context = {'body': '<p>Page</p>'}
     SEO['set_release_navigation'](app, 'index', 'page.html', context, None)
     assert label in context['body'] and '&lt;unsafe&gt;' in context['body']
-    assert SEO['RELEASED_DOCS_URL'] in context['body'] and '/en/latest/' in context['body']
-    assert 'href="https://factorlasso.readthedocs.io/en/stable/"' not in context['body']
+    for slug in ("latest", "stable", "v1.4.0"):
+        assert f'href="https://factorlasso.readthedocs.io/en/{slug}/"' in context['body']
+    assert 'v1.0.4' not in context['body']
+    assert f'href="{base}llms.txt"' in context['body']
     assert context['body'].endswith('<p>Page</p>')
 
 

@@ -1,0 +1,74 @@
+.oss-release-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+  margin-bottom: 1rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--color-background-border);
+  color: var(--color-foreground-secondary);
+  font-size: .875rem;
+}
+
+/* Keep the six entry points together, including when the sidebar is collapsed. */
+#start-here > ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+}
+
+#start-here > ul li,
+#start-here > ul p {
+  margin: 0;
+  height: 100%;
+}
+
+#start-here > ul a {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: .65rem .75rem;
+  height: 100%;
+  min-height: 2.9rem;
+  border: 1px solid var(--color-background-border);
+  border-radius: .4rem;
+  background: var(--color-background-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+#start-here > ul a:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  text-decoration: underline;
+}
+
+@media (max-width: 40rem) {
+  #start-here > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: .95rem;
+  }
+
+  /* Keep each question, download and instruction together on narrow screens. */
+  :is(#scripts-by-article, #standalone-examples) :is(table, tbody, tr, td) {
+    display: block;
+    width: auto;
+  }
+
+  :is(#scripts-by-article, #standalone-examples) thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  :is(#scripts-by-article, #standalone-examples) td {
+    padding: .3rem .65rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is(#scripts-by-article, #standalone-examples) td:first-child {
+    padding-top: .7rem;
+    font-weight: 600;
+  }
+}

@@ -80,6 +80,8 @@ rst_prolog = """
 """
 
 html_theme = "furo"
+html_static_path = ["_static"]
+html_css_files = ["navigation.css"]
 html_title = "factorlasso - sparse factor-model estimation"
 # The verification tag is emitted by _templates/base.html on every page, Markdown included.
 html_context = {"google_site_verification": GOOGLE_SITE_VERIFICATION}

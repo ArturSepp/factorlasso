@@ -15,15 +15,22 @@ myst:
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
-Use a checkout matching your installed version and run a script from the repository root.
-All examples run offline. See [versions and compatibility](index.md#versions-and-compatibility)
-for the settings supported by each release.
+Choose from **40 offline examples**. Jump to [scripts by article](#scripts-by-article)
+or [standalone examples](#standalone-examples). Download a script by selecting its
+filename, or run it from a checkout that matches your installed version.
+See [versions and compatibility](index.md#versions-and-compatibility).
 
 Start with [a completed fit](../examples/docs/completed_estimator.py),
 [compare group penalties](../examples/docs/group_penalties_hcgl_fcgl.py) or
 [trace one loading through four fits](../examples/prior_decisions.py).
-For the last comparison run `python examples/prior_decisions.py` and change `REG_LAMBDA`.
-Watch how the Style loading responds to a target and then to a hard zero.
+For the last comparison run `python examples/prior_decisions.py` from the repository
+root and vary `REG_LAMBDA`. Watch how the Style loading responds to a target and
+then to a hard zero.
+
+For 1.4.0, try [conditional signs](../examples/docs/conditional_pooled_signs_theory.py),
+[hierarchical pooling](../examples/docs/hierarchical_pooling.py),
+[bootstrap ranges](../examples/docs/production_bootstrap.py) or
+[test inversion](../examples/docs/production_test_inversion.py).
 
 ## Hard signs and a prior centre
 

@@ -46,6 +46,20 @@ def test_indexing_extension_and_verification_tag_are_configured(monkeypatch):
     assert "google-site-verification" not in config["rst_prolog"]
 
 
+def test_homepage_routes_to_examples_and_all_adopted_articles():
+    """Expose the catalogue and guides before the release history, even without the sidebar."""
+    home = (DOCS / "index.md").read_text(encoding="utf-8")
+    start = home.split("## Start here", 1)[1].split("\n## ", 1)[0]
+    for target in ("getting-started.md", "#model-and-estimation", "#signs-and-priors",
+                   "task-guides.md", "analytics_gallery.md", "#whats-new-in-140"):
+        assert f"]({target})" in start
+    assert home.index("## Start here") < home.index("## Versions and compatibility")
+    inventory = json.loads((DOCS.parent / "tools/docs_inventory.json").read_text(encoding="utf-8"))
+    for path, page in inventory["pages"].items():
+        if page["status"] == "adopted" and path != "docs/index.md":
+            assert f"]({Path(path).name})" in home, path
+
+
 def test_page_titles_use_the_short_project_name(tmp_path):
     """Pages are titled '<page> - <project>'; the homepage and sidebar keep html_title."""
     pytest.importorskip("sphinx")

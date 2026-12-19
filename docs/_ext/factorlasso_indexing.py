@@ -114,8 +114,8 @@ def write_sitemap(app: Any, exception: Optional[Exception]) -> None:
 
 
 PACKAGE = 'factorlasso'
-# Only latest is active on Read the Docs. This verified tag is the release fallback.
-RELEASED_DOCS_URL = 'https://github.com/ArturSepp/FactorLasso/blob/v1.0.4/docs/index.md'
+# A verified hosted release, independent of the development version in pyproject.toml.
+RELEASE_TAG = "v1.4.0"
 
 
 def public_api_names() -> list[str]:
@@ -149,10 +149,10 @@ def release_channel(baseurl: str) -> str:
     """
     channel = urlsplit(baseurl).path.rstrip('/').rsplit('/', 1)[-1]
     if channel == 'latest':
-        return 'Development documentation; main may be ahead of PyPI'
+        return 'Development documentation'
     if channel == 'stable':
-        return 'Released documentation; compare its build version with your installation'
-    return 'Version-specific documentation; compare its build version with your installation'
+        return 'Released documentation'
+    return 'Version-specific documentation'
 
 
 def set_release_navigation(app, pagename, templatename, context, doctree) -> None:
@@ -176,17 +176,21 @@ def set_release_navigation(app, pagename, templatename, context, doctree) -> Non
     base = app.config.html_baseurl
     if app.builder.name != 'html' or not base or 'body' not in context:
         return
-    root = urljoin(base.rstrip('/') + '/', '../')
-    links = ''
-    if urlsplit(base).netloc.endswith('.readthedocs.io'):
-        links = (f'<a href="{escape(RELEASED_DOCS_URL, quote=True)}">Released docs (v1.0.4)</a> · '
-                 f'<a href="{escape(urljoin(root, "latest/"), quote=True)}">Latest</a> · ')
-    index = escape(urljoin(base.rstrip('/') + '/', 'llms.txt'), quote=True)
-    version = escape(str(getattr(app.config, 'release', 'unspecified')))
-    notice = ('<aside class="admonition note oss-release-navigation" '
-              'aria-label="Documentation version">'
-              f'<p>{escape(release_channel(base))}. Build version: {version}.</p>'
-              f'<p>{links}<a href="{index}">Markdown / LLM index</a></p></aside>')
+    base = canonical_baseurl(base)
+    links = []
+    if urlsplit(base).netloc == "factorlasso.readthedocs.io":
+        for slug, label in (("latest", "Latest"), ("stable", "Stable"), (RELEASE_TAG, RELEASE_TAG)):
+            url = urljoin(base, f"../{slug}/")
+            links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
+    index = escape(urljoin(base, "llms.txt"), quote=True)
+    links.append(f'<a href="{index}">Markdown index</a>')
+    version = escape(str(getattr(app.config, "release", "unspecified")))
+    channel = escape(release_channel(base))
+    notice = (
+        '<aside class="oss-release-navigation" aria-label="Documentation version">'
+        f'<strong>{channel} · {version}</strong>'
+        f'<span>{" · ".join(links)}</span></aside>'
+    )
     context['body'] = notice + context['body']
 
 
