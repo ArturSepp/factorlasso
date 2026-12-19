@@ -468,6 +468,15 @@ def test_bundle_generates_validates_and_detects_tampering(analytics, tmp_path):
     assert record["source"]["files"] and "factorlasso" in record["environment"]["dependencies"]
 
 
+def test_pypi_readme_links():
+    """Repository-relative destinations resolve under pypi.org in the package description."""
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    destinations = re.findall(r"\]\(([^\s)]+)", readme)
+    assert "https://factorlasso.readthedocs.io/en/stable/" in destinations
+    relative = [url for url in destinations if not url.startswith(("https://", "#", "mailto:"))]
+    assert not relative, relative
+
+
 def test_source_guide_coverage():
     """Every public package has a guide that leads to each implementation file."""
     root = REPOSITORY_ROOT / "src" / "factorlasso"

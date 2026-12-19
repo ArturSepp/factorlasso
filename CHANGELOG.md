@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.1 — 2026-12-19
+
+- The PyPI description and package metadata now point to stable Read the Docs.
+  The README links directly to the model and prior guides, 40 offline examples
+  and 22 figures in the analytics gallery. Source links open on GitHub.
+- The documentation homepage brings the main guides and examples together.
+  Example tables now fit narrow screens. Estimation code and dependencies are
+  unchanged from 1.4.0.
+
 ## 1.4.0 — 2026-12-19
 
 ### Estimator choices and fitted state

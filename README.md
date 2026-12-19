@@ -17,7 +17,7 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 [![Python](https://img.shields.io/pypi/pyversions/factorlasso?style=flat-square)](https://pypi.org/project/factorlasso/)
 [![CI](https://github.com/ArturSepp/factorlasso/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ArturSepp/factorlasso/actions/workflows/ci.yml)
 [![Stable documentation](https://readthedocs.org/projects/factorlasso/badge/?version=stable)](https://factorlasso.readthedocs.io/en/stable/)
-[![License](https://img.shields.io/github/license/ArturSepp/factorlasso.svg?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/github/license/ArturSepp/factorlasso.svg?style=flat-square)](https://github.com/ArturSepp/factorlasso/blob/main/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/factorlasso)](https://pepy.tech/project/factorlasso)
 [![Monthly](https://static.pepy.tech/badge/factorlasso/month)](https://pepy.tech/project/factorlasso)
 
@@ -25,7 +25,7 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 
 [**Stable documentation on Read the Docs**](https://factorlasso.readthedocs.io/en/stable/) ·
 [API reference](https://factorlasso.readthedocs.io/en/stable/api.html) ·
-[Version 1.4.0](https://factorlasso.readthedocs.io/en/v1.4.0/) ·
+[1.4.0 archive](https://factorlasso.readthedocs.io/en/v1.4.0/) ·
 [Development docs (main)](https://factorlasso.readthedocs.io/en/latest/)
 
 | Guide | What you can do |
@@ -37,15 +37,15 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 | [Analytics gallery](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html) | Explore 22 figures with the synthetic data, assumptions and code behind each result. |
 | [What's new in 1.4.0](https://github.com/ArturSepp/factorlasso/releases/tag/v1.4.0) | Inspect the final penalty centre and use eight new enums for estimator and prior settings. |
 
-**Reading the code?** Open the [package map](src/factorlasso/README.md) or go directly to
-[`LassoModel`](src/factorlasso/linear_model/_estimator.py).
+**Reading the code?** Open the [package map](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/README.md) or go directly to
+[`LassoModel`](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/_estimator.py).
 
 **Paper:** Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with
 Cluster-Grouped Sign Constraints in Python*, submitted to the *Journal of Statistical Software*.
 **Methodology:** Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for
 Multi-Output Sparse Regression*, a revised working manuscript prepared for *Computational Statistics*. See
 [Statement of need](#statement-of-need) for what each paper contributes, [Citation](#citation)
-for the BibTeX entries and the [paper index](papers/README.md) for public availability.
+for the BibTeX entries and the [paper index](https://github.com/ArturSepp/factorlasso/blob/main/papers/README.md) for public availability.
 
 ---
 
@@ -97,7 +97,7 @@ numpy/pandas/scipy/cvxpy — no numba, no custom coordinate descent. The solver 
 entries in `{0, 1, -1, NaN}` encodes equality-to-zero, non-negative, non-positive or free, so one
 fit carries structural knowledge across responses. Scikit-learn's `Lasso` supports one
 `positive` flag for the whole matrix; this is the custom CVXPY problem, packaged. See
-[sign constraints and priors](docs/sign_constraints_and_priors.md).
+[sign constraints and priors](https://factorlasso.readthedocs.io/en/stable/sign_constraints_and_priors.html).
 
 **2. Data-driven sign constraints with a noise-floor gate.** `auto_sign_constraints=True`
 derives signs inside `fit()` from pooled univariate slopes on the same EWMA-demeaned arrays the
@@ -109,59 +109,59 @@ slopes. The default single-factor sign-guided Lasso uses `auto_sign_method='sing
 The sign-guided Lasso uses `auto_sign_method='multi_factor_sign_guided'` and takes its signs
 from pooled multi-factor regressions (WLS, date-score HC1). Both rules use single-factor slopes for
 the adaptive weights. The standalone gate is `compute_sign_guided_gate`. See
-[gated cluster-pooled signs](docs/gated_cluster_pooled_signs.md) and
-[adaptive penalty weights](docs/adaptive_penalty_weights.md).
+[gated cluster-pooled signs](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html) and
+[adaptive penalty weights](https://factorlasso.readthedocs.io/en/stable/adaptive_penalty_weights.html).
 
 **3. Prior-centered regularisation.** `factors_beta_prior` penalises `‖β − β₀‖` instead of
 `‖β‖`; the prior is a soft target controlled by `reg_lambda`. `apply_ols_prior=True` builds an
 empirical prior from weighted one-factor OLS slopes (`prior_selection_type="highest_r2"`, with
 `factor_for_prior` overrides), re-estimated inside every training window. See
-[prior targets](docs/prior_targets.md), [prior inference](docs/prior_inference.md) and the
-[offline example](examples/ols_prior.py).
+[prior targets](https://factorlasso.readthedocs.io/en/stable/prior_targets.html), [prior inference](https://factorlasso.readthedocs.io/en/stable/prior_inference.html) and the
+[offline example](https://github.com/ArturSepp/factorlasso/blob/main/examples/ols_prior.py).
 
 **4. Hierarchical Clustering Group LASSO (HCGL).** EWMA correlation of the responses → Ward's
 linkage → a cut by `cutoff_fraction` or `n_clusters` → a row-grouped penalty weighted by cluster
 size. `DistanceTransform` (`ONE_MINUS_RHO`, `CHORD`, `ARCCOS`), `DependenceMeasure` (`PEARSON`,
 `SPEARMAN`, `GERBER`) and the opt-in `ClusterCorrelationTransform.REMOVE_PC1` diagnostic
 control the partition; all measures are signed because the partition feeds sign pooling. See
-[group penalties](docs/group_penalties_hcgl_fcgl.md), [cluster discovery](docs/cluster_discovery.md)
-and [common-mode removal](docs/common_mode_removal.md).
+[group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html), [cluster discovery](https://factorlasso.readthedocs.io/en/stable/cluster_discovery.html)
+and [common-mode removal](https://factorlasso.readthedocs.io/en/stable/common_mode_removal.html).
 
 **5. Sparse Group LASSO.** `l1_weight` = α ∈ [0, 1] adds an elementwise L1 term to the group L2
 penalty (Simon, Friedman, Hastie and Tibshirani 2013): group-then-prune. `α = 0` reduces exactly
 to pure group LASSO and drops the term from the problem. See
-[group penalties](docs/group_penalties_hcgl_fcgl.md).
+[group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html).
 
 **6. Factor-Clustering Group LASSO (FCGL).** The complementary geometry: the L2 norm runs over a
 cluster's assets on each factor, so a cluster-by-factor block enters or leaves together. Sign
 derivation and adaptive weights are shared with HCGL; FCGL is one coupled cone programme and
 matches HCGL in wall-clock to within a couple of percent at N = 500. Neither mode dominates in
-general. See [group penalties](docs/group_penalties_hcgl_fcgl.md).
+general. See [group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html).
 
 **7. UniLasso.** Per-response two-stage estimation with no grouping: univariate fits, then a
 non-negative combination that keeps each univariate sign (`unilasso_loo`,
 `unilasso_non_negative`), following Chatterjee, Hastie and Tibshirani (2025). See
-[UniLasso](docs/unilasso.md).
+[UniLasso](https://factorlasso.readthedocs.io/en/stable/unilasso.html).
 
 **8. Cooperative LASSO.** Soft within-group sign coherence (Chiquet, Grandvalet and Charbonnier
 2012): positive and negative parts are penalised as separate groups, on supplied groups
 (`COOPERATIVE_GROUP_LASSO`) or discovered clusters (`COOPERATIVE_CLUSTER_GROUP_LASSO`). No hard
-sign is derived or imposed. See [cooperative LASSO](docs/cooperative_lasso.md).
+sign is derived or imposed. See [cooperative LASSO](https://factorlasso.readthedocs.io/en/stable/cooperative_lasso.html).
 
 **9. Residual validation.** `diagnose_residuals` tests the strict-factor-structure assertion
 `Σ = B Σ_F B' + D` directly, with the sphericity statistic against its chi-square null and the
 largest residual eigenvalue against the Marchenko–Pastur edge; `missing_factor_components` names
 the series that would define an omitted factor. `LassoModelDiagonalityCV` selects `reg_lambda`
 on that criterion; `effective_sparsity` and `suggest_tolerance` count loadings at a
-scale-aware tolerance. See [residual diagnostics](docs/residual_diagnostics.md) and
-[penalty selection](docs/penalty_selection.md).
+scale-aware tolerance. See [residual diagnostics](https://factorlasso.readthedocs.io/en/stable/residual_diagnostics.html) and
+[penalty selection](https://factorlasso.readthedocs.io/en/stable/penalty_selection.html).
 
 **10. Empirical residual correlation.** `CurrentFactorCovarData.get_y_covar` and
 `RollingFactorCovarData.get_y_covars` assemble `B F B' + w D`; with
 `residual_type="empirical"`, `D = S[(1 − ρ)I + ρR]S` adds a prepared common-period EWMA residual
 correlation `R` while keeping the stored residual variances on the diagonal. See
-[empirical residual correlation](docs/empirical_residual_correlation.md) and
-[factor covariance assembly](docs/factor_covariance_assembly.md).
+[empirical residual correlation](https://factorlasso.readthedocs.io/en/stable/empirical_residual_correlation.html) and
+[factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html).
 
 ### When to use it — and when not
 
@@ -186,7 +186,7 @@ The [workflow comparison](https://factorlasso.readthedocs.io/en/stable/compariso
 compares FactorLasso with scikit-learn, skglm, and groupyr by workflow fit, constraint and
 grouping geometry, multi-output behaviour, missing-data handling, covariance assembly, solver
 trade-offs, interoperability, dependencies, and license; it is dated, cites primary sources, and
-includes cases favoring every project. The repository pointer is [`COMPARISON.md`](COMPARISON.md).
+includes cases favoring every project. The repository pointer is [`COMPARISON.md`](https://github.com/ArturSepp/factorlasso/blob/main/COMPARISON.md).
 
 ## Installation
 
@@ -207,7 +207,7 @@ when called.
 **Upgrading to 1.0:** the old flat module paths (such as `factorlasso.lasso_estimator` and
 `factorlasso.beta_priors`) have been removed. Use the package root or the capability
 subpackages. All 74 root exports retain their signatures and defaults. See the
-[migration guide and 1.x compatibility policy](COMPATIBILITY.md), including the limit on loading
+[migration guide and 1.x compatibility policy](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md), including the limit on loading
 pre-0.24 pickles.
 
 ## Table of contents
@@ -222,7 +222,7 @@ pre-0.24 pickles.
 6. [Examples](#examples)
 7. [Testing](#testing)
 8. [Changelog](#changelog)
-9. [Feedback & contributing](#feedback-contributing)
+9. [Feedback and contributing](#feedback-and-contributing)
 10. [Citation](#citation)
 11. [Ecosystem](#ecosystem)
 12. [License](#license)
@@ -234,8 +234,8 @@ Standard sparse-regression tools quietly misattribute risk in the regime financi
 live in: short samples, strongly correlated factors, and a group or cluster structure in the
 loadings. `factorlasso` targets that regime. On a multi-asset benchmark it matches scikit-learn,
 skglm, and asgl on generic accuracy while recovering a collinear credit factor that every one of
-them shrinks to zero; the [credit-attribution case study](docs/app_multi_asset_credit_attribution.md)
-and its [offline synthetic example](examples/docs/app_multi_asset_credit_attribution.py)
+them shrinks to zero; the [credit-attribution case study](https://factorlasso.readthedocs.io/en/stable/app_multi_asset_credit_attribution.html)
+and its [offline synthetic example](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/app_multi_asset_credit_attribution.py)
 show how sign constraints, prior centres and grouped penalties affect factor attribution.
 `factorlasso` is the estimation engine behind a multi-asset capital market assumptions and
 allocation framework: the loadings it produces feed the ROSAA framework for robust strategic and
@@ -243,10 +243,10 @@ tactical asset allocation and the MATF-CMA framework for capital market assumpti
 
 | Paper | Implemented analytics | Where |
 |---|---|---|
-| Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with Cluster-Grouped Sign Constraints in Python*, submitted to the Journal of Statistical Software | The estimator: `LassoModel` with its model types, sign constraints, priors, cross-validation, residual diagnostics and factor covariance assembly; sklearn interoperability | [sparse factor model](docs/sparse_factor_model.md), [software design](docs/software_design.md), [research availability](docs/scientific-replication.md) (manuscript and replication workspace retained locally) |
-| Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression*, revised working manuscript prepared for Computational Statistics | Cluster-pooled sign screening (`auto_sign_constraints`, `auto_sign_threshold_t`), matched fitted-estimator comparisons and limitations; the revised experiments do not validate adaptive weights or prior targets | [gated cluster-pooled signs](docs/gated_cluster_pooled_signs.md), [research availability](docs/scientific-replication.md) (current manuscript and replication maintained privately) |
-| Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios*, The Journal of Portfolio Management 52(4), 86–120 | The loadings that feed the ROSAA risk model, consumed through `factormodels` and `optimalportfolios` | [portfolio risk models](docs/app_portfolio_risk_models.md) |
-| Sepp, A., Hansen, E. and Kastenholz, M. (2026), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [SSRN 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](docs/factor_covariance_assembly.md) |
+| Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with Cluster-Grouped Sign Constraints in Python*, submitted to the Journal of Statistical Software | The estimator: `LassoModel` with its model types, sign constraints, priors, cross-validation, residual diagnostics and factor covariance assembly; sklearn interoperability | [sparse factor model](https://factorlasso.readthedocs.io/en/stable/sparse_factor_model.html), [software design](https://factorlasso.readthedocs.io/en/stable/software_design.html), [research availability](https://factorlasso.readthedocs.io/en/stable/scientific-replication.html) (manuscript and replication workspace retained locally) |
+| Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression*, revised working manuscript prepared for Computational Statistics | Cluster-pooled sign screening (`auto_sign_constraints`, `auto_sign_threshold_t`), matched fitted-estimator comparisons and limitations; the revised experiments do not validate adaptive weights or prior targets | [gated cluster-pooled signs](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html), [research availability](https://factorlasso.readthedocs.io/en/stable/scientific-replication.html) (current manuscript and replication maintained privately) |
+| Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios*, The Journal of Portfolio Management 52(4), 86–120 | The loadings that feed the ROSAA risk model, consumed through `factormodels` and `optimalportfolios` | [portfolio risk models](https://factorlasso.readthedocs.io/en/stable/app_portfolio_risk_models.html) |
+| Sepp, A., Hansen, E. and Kastenholz, M. (2026), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [SSRN 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html) |
 
 ## Overview
 
@@ -264,23 +264,23 @@ groups public objects and estimator settings by topic.
 
 ### Methods
 
-[Compare all eight modes](src/factorlasso/linear_model/README.md) and
-[trace a prior into the fit](src/factorlasso/priors/README.md).
+[Compare all eight modes](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/README.md) and
+[trace a prior into the fit](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md).
 
 | `LassoModelType` | Penalty | Selected by | Article | Example |
 |---|---|---|---|---|
-| `LASSO` | `λ ‖β − β₀‖₁` with per-element sign constraints | default | [sign constraints and priors](docs/sign_constraints_and_priors.md) | [`sign_constraints_and_priors.py`](examples/docs/sign_constraints_and_priors.py) |
-| `RIDGE` | `λ ‖β‖²_F`, zero-centred and unconstrained | `model_type=RIDGE`; tune `reg_lambda` separately | [ridge baseline](docs/sparse_factor_model.md#ridge-baseline) | [`sparse_factor_model.py`](examples/docs/sparse_factor_model.py) |
-| `GROUP_LASSO` | group L2 over supplied `group_data` | `group_data` | [group penalties](docs/group_penalties_hcgl_fcgl.md) | [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
-| `HIERARCHICAL_CLUSTER_GROUP_LASSO` | `(1−α) λ Σ_g w_g ‖β_g − β₀‖_{2,1} + α λ ‖β − β₀‖₁` over each asset's loading row, clusters discovered from the response correlation | `cutoff_fraction` or `n_clusters`, `span`, `l1_weight` | [group penalties](docs/group_penalties_hcgl_fcgl.md), [cluster discovery](docs/cluster_discovery.md) | [`cluster_discovery.py`](examples/docs/cluster_discovery.py) |
-| `FACTOR_CLUSTER_GROUP_LASSO` | `(1−α) λ Σ_g w_g Σ_j ‖β_{g,j} − β⁰_{g,j}‖₂ + α λ ‖β − β⁰‖₁` over a cluster's assets on each factor | as HCGL | [group penalties](docs/group_penalties_hcgl_fcgl.md) | [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
-| `UNILASSO` | stage-1 univariate fits, stage-2 non-negative combination | `unilasso_loo`, `unilasso_non_negative` | [UniLasso](docs/unilasso.md) | [`unilasso.py`](examples/docs/unilasso.py) |
-| `COOPERATIVE_GROUP_LASSO`, `COOPERATIVE_CLUSTER_GROUP_LASSO` | positive and negative parts penalised as separate groups | `group_data` or `cutoff_fraction` | [cooperative LASSO](docs/cooperative_lasso.md) | [`cooperative_lasso.py`](examples/docs/cooperative_lasso.py) |
+| `LASSO` | `λ ‖β − β₀‖₁` with per-element sign constraints | default | [sign constraints and priors](https://factorlasso.readthedocs.io/en/stable/sign_constraints_and_priors.html) | [`sign_constraints_and_priors.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/sign_constraints_and_priors.py) |
+| `RIDGE` | `λ ‖β‖²_F`, zero-centred and unconstrained | `model_type=RIDGE`; tune `reg_lambda` separately | [ridge baseline](https://factorlasso.readthedocs.io/en/stable/sparse_factor_model.html#ridge-baseline) | [`sparse_factor_model.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/sparse_factor_model.py) |
+| `GROUP_LASSO` | group L2 over supplied `group_data` | `group_data` | [group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html) | [`group_penalties_hcgl_fcgl.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/group_penalties_hcgl_fcgl.py) |
+| `HIERARCHICAL_CLUSTER_GROUP_LASSO` | `(1−α) λ Σ_g w_g ‖β_g − β₀‖_{2,1} + α λ ‖β − β₀‖₁` over each asset's loading row, clusters discovered from the response correlation | `cutoff_fraction` or `n_clusters`, `span`, `l1_weight` | [group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html), [cluster discovery](https://factorlasso.readthedocs.io/en/stable/cluster_discovery.html) | [`cluster_discovery.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/cluster_discovery.py) |
+| `FACTOR_CLUSTER_GROUP_LASSO` | `(1−α) λ Σ_g w_g Σ_j ‖β_{g,j} − β⁰_{g,j}‖₂ + α λ ‖β − β⁰‖₁` over a cluster's assets on each factor | as HCGL | [group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html) | [`group_penalties_hcgl_fcgl.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/group_penalties_hcgl_fcgl.py) |
+| `UNILASSO` | stage-1 univariate fits, stage-2 non-negative combination | `unilasso_loo`, `unilasso_non_negative` | [UniLasso](https://factorlasso.readthedocs.io/en/stable/unilasso.html) | [`unilasso.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/unilasso.py) |
+| `COOPERATIVE_GROUP_LASSO`, `COOPERATIVE_CLUSTER_GROUP_LASSO` | positive and negative parts penalised as separate groups | `group_data` or `cutoff_fraction` | [cooperative LASSO](https://factorlasso.readthedocs.io/en/stable/cooperative_lasso.html) | [`cooperative_lasso.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/cooperative_lasso.py) |
 
 Data-driven signs (`auto_sign_constraints`) and the empirical prior (`apply_ols_prior`) compose
 with every prior-aware type; UniLasso rejects the prior flag and the cooperative types never
 gate. Observation weighting is EWMA with the effective `span` (uniform when `None`); see
-[EWMA weighting and ragged histories](docs/ewma_weighting_and_ragged_histories.md).
+[EWMA weighting and ragged histories](https://factorlasso.readthedocs.io/en/stable/ewma_weighting_and_ragged_histories.html).
 
 ### Analytics at a glance
 
@@ -290,12 +290,12 @@ gate. Observation weighting is EWMA with the effective `span` (uniform when `Non
 | Sign derivation | `derived_signs_` from gated, cluster-pooled univariate slopes; explicit overrides per cell; adaptive L1 and adaptive group weights |
 | Priors | Compare the final penalty target `penalty_centre_` with the fitted loadings `coef_`. Inspect supplied targets (`factors_beta_prior`), empirical OLS diagnostics (`ols_betas_`, `ols_r2_`, `ols_beta_prior_`, `effective_beta_prior_`) and [expert inputs](https://factorlasso.readthedocs.io/en/stable/expert_inputs.html). |
 | Cluster discovery | `clusters_`, `linkage_`, `compute_clusters_from_corr_matrix`, `compute_rolling_smoothed_clusters` with an eligibility panel, `remove_first_principal_component` diagnostics |
-| Cluster lineage and stability | `analyze_cluster_lineage` → persistent derived tracks and `RiskClusterReport` (offline diagnostic, not a signal); `compute_cluster_stability_statistics`, `score_with_stability_pooled_clusters`, `compute_co_association_panel` — point-in-time co-association weights; see [cluster lineage](docs/cluster_lineage.md) and [stability and pooled scoring](docs/cluster_stability_and_pooled_scoring.md) |
+| Cluster lineage and stability | `analyze_cluster_lineage` → persistent derived tracks and `RiskClusterReport` (offline diagnostic, not a signal); `compute_cluster_stability_statistics`, `score_with_stability_pooled_clusters`, `compute_co_association_panel` — point-in-time co-association weights; see [cluster lineage](https://factorlasso.readthedocs.io/en/stable/cluster_lineage.html) and [stability and pooled scoring](https://factorlasso.readthedocs.io/en/stable/cluster_stability_and_pooled_scoring.html) |
 | Penalty selection | `LassoModelCV` (time-series expanding-window splits) and `LassoModelDiagonalityCV` (residual diagonality criterion) on shared splits and grid |
 | Residual diagnostics | `diagnose_residuals`, `missing_factor_components`, `effective_sparsity`, `suggest_tolerance` |
 | Factor covariance | `CurrentFactorCovarData`, `RollingFactorCovarData` → `B F B' + w D` with diagonal, empirical, shrinkage or clustered residuals. `estimate_residual_correlation` → `ResidualCorrelationData`; ticker filtering and Excel save/load |
-| Nowcasting | `LassoModel.nowcast(target_factors, alpha_span)` → `LassoNowcastResult` with factor component, statistical alpha, residuals and diagnostics; fails closed on look-ahead; see [residual-alpha nowcasting](docs/residual_alpha_nowcasting.md) |
-| Production inference | [production-estimator bootstrap](docs/production_bootstrap.md): full FCGL refits and joint coefficient draws with signed portfolio weights (95% percentile ranges labelled as stability ranges); [production test inversion](docs/production_test_inversion.md): candidate exposures tested through complete null refits |
+| Nowcasting | `LassoModel.nowcast(target_factors, alpha_span)` → `LassoNowcastResult` with factor component, statistical alpha, residuals and diagnostics; fails closed on look-ahead; see [residual-alpha nowcasting](https://factorlasso.readthedocs.io/en/stable/residual_alpha_nowcasting.html) |
+| Production inference | [production-estimator bootstrap](https://factorlasso.readthedocs.io/en/stable/production_bootstrap.html): full FCGL refits and joint coefficient draws with signed portfolio weights (95% percentile ranges labelled as stability ranges); [production test inversion](https://factorlasso.readthedocs.io/en/stable/production_test_inversion.html): candidate exposures tested through complete null refits |
 
 ## Five-minute quickstart
 
@@ -336,7 +336,7 @@ The API mirrors scikit-learn: `fit(x, y)`, `predict(x)`, `score(x, y)`, `get_par
 NumPy arrays as well as pandas objects, and the estimator declares `__sklearn_tags__`, so it
 composes directly with `sklearn.pipeline.Pipeline`, `GridSearchCV`, and `cross_val_score`. The
 [quickstart article](https://factorlasso.readthedocs.io/en/stable/quickstart.html) continues from return panels to a factor covariance
-with [its script](examples/docs/quickstart.py).
+with [its script](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/quickstart.py).
 
 ## Examples
 
@@ -346,7 +346,7 @@ script from a checkout that matches your installed version.
 
 ### Highlighted examples
 
-**Why did a loading move?** In the [four-fit example](examples/prior_decisions.py),
+**Why did a loading move?** In the [four-fit example](https://github.com/ArturSepp/factorlasso/blob/main/examples/prior_decisions.py),
 the data stay fixed. The Style loading starts at 0.10, rises to 0.20 when the prior
 targets its ordinary least squares estimate, and falls to zero under a hard constraint. Compare
 `model.penalty_centre_` with `model.coef_` in each fit.
@@ -359,50 +359,50 @@ python examples/prior_decisions.py
 see [which loadings a group penalty selects](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html#what-a-group-penalty-selects)
 or [how a prior changes the fitted loadings](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html#where-a-prior-centre-sends-the-loadings).
 
-- [Completed estimator](docs/completed_estimator.md) — what a finished `LassoModel` carries, its
+- [Completed estimator](https://factorlasso.readthedocs.io/en/stable/completed_estimator.html) — what a finished `LassoModel` carries, its
   units, dates, failure states and table export:
-  [`examples/docs/completed_estimator.py`](examples/docs/completed_estimator.py).
-- [Credit-attribution case study](docs/app_multi_asset_credit_attribution.md) — sign constraints,
+  [`examples/docs/completed_estimator.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/completed_estimator.py).
+- [Credit-attribution case study](https://factorlasso.readthedocs.io/en/stable/app_multi_asset_credit_attribution.html) — sign constraints,
   prior centres and grouped penalties on a collinear credit factor:
-  [`examples/docs/app_multi_asset_credit_attribution.py`](examples/docs/app_multi_asset_credit_attribution.py).
-- [Residual-alpha nowcasting](docs/residual_alpha_nowcasting.md) — a fitted, de-meaned model
+  [`examples/docs/app_multi_asset_credit_attribution.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/app_multi_asset_credit_attribution.py).
+- [Residual-alpha nowcasting](https://factorlasso.readthedocs.io/en/stable/residual_alpha_nowcasting.html) — a fitted, de-meaned model
   extrapolates a missing response return once the realised factor return is known:
-  [`examples/docs/residual_alpha_nowcasting.py`](examples/docs/residual_alpha_nowcasting.py).
-- [Cluster lineage](docs/cluster_lineage.md) and
-  [stability-pooled scoring](docs/cluster_stability_and_pooled_scoring.md) — persistent cluster
+  [`examples/docs/residual_alpha_nowcasting.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/residual_alpha_nowcasting.py).
+- [Cluster lineage](https://factorlasso.readthedocs.io/en/stable/cluster_lineage.html) and
+  [stability-pooled scoring](https://factorlasso.readthedocs.io/en/stable/cluster_stability_and_pooled_scoring.html) — persistent cluster
   tracks and point-in-time co-association weights from a rolling partition sequence:
-  [`examples/docs/cluster_lineage.py`](examples/docs/cluster_lineage.py),
-  [`examples/docs/cluster_stability_and_pooled_scoring.py`](examples/docs/cluster_stability_and_pooled_scoring.py).
+  [`examples/docs/cluster_lineage.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/cluster_lineage.py),
+  [`examples/docs/cluster_stability_and_pooled_scoring.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/cluster_stability_and_pooled_scoring.py).
 
 ### Runnable examples
 
-Find more standalone scripts in [`examples/`](examples/).
+Find more standalone scripts in [`examples/`](https://github.com/ArturSepp/factorlasso/tree/main/examples).
 
-- [`alpha_const_vs_intercept.py`](examples/alpha_const_vs_intercept.py) — the economic intercept
+- [`alpha_const_vs_intercept.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/alpha_const_vs_intercept.py) — the economic intercept
   and the CVXPY solver intercept conventions, explicitly.
-- [`genomics_factor_model.py`](examples/genomics_factor_model.py) — QTL-style multi-response
+- [`genomics_factor_model.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/genomics_factor_model.py) — QTL-style multi-response
   LASSO: genotype matrix → expression panel, with sign constraints derived from biological priors.
-- [`finance_factor_model.py`](examples/finance_factor_model.py) — multi-asset factor decomposition
+- [`finance_factor_model.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/finance_factor_model.py) — multi-asset factor decomposition
   with sign constraints and HCGL clustering.
-- [`cv_lambda_selection.py`](examples/cv_lambda_selection.py) — time-series cross-validated
+- [`cv_lambda_selection.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/cv_lambda_selection.py) — time-series cross-validated
   `reg_lambda` selection via `LassoModelCV` with expanding-window splits.
-- [`ols_prior.py`](examples/ols_prior.py) — weighted OLS prior checked against an independent
+- [`ols_prior.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/ols_prior.py) — weighted OLS prior checked against an independent
   least-squares calculation, with a prohibited-exposure (PE) exclusion.
 
 The [article catalogue](https://factorlasso.readthedocs.io/en/stable/task-guides.html#scripts-by-article)
-links each worked example to its script in [`examples/docs/`](examples/docs/).
+links each worked example to its script in [`examples/docs/`](https://github.com/ArturSepp/factorlasso/tree/main/examples/docs).
 
 ### From method to implementation
 
 | Method | Implementation | Article · script |
 |---|---|---|
-| Gated cluster-pooled sign derivation and screening threshold (sign-guided and single-factor sign-guided Lasso) | `auto_sign_constraints`, `auto_sign_method`, `auto_sign_threshold_t`, `derived_signs_`, `compute_sign_guided_gate` | [article](docs/gated_cluster_pooled_signs.md) · [`gated_cluster_pooled_signs.py`](examples/docs/gated_cluster_pooled_signs.py) |
-| Adaptive L1 and adaptive group weights (Zou 2006; Wang and Leng 2008) | `auto_sign_adaptive_weights`, `auto_sign_adaptive_gamma`, `auto_sign_adaptive_floor` | [article](docs/adaptive_penalty_weights.md) · [`adaptive_penalty_weights.py`](examples/docs/adaptive_penalty_weights.py) |
-| HCGL and FCGL group penalties, sparse-group mixing | `HIERARCHICAL_CLUSTER_GROUP_LASSO`, `FACTOR_CLUSTER_GROUP_LASSO`, `l1_weight` | [article](docs/group_penalties_hcgl_fcgl.md) · [`group_penalties_hcgl_fcgl.py`](examples/docs/group_penalties_hcgl_fcgl.py) |
-| Distance transforms, dependence measures, dominant common-mode removal | `DistanceTransform`, `DependenceMeasure`, `ClusterCorrelationTransform` | [cluster discovery](docs/cluster_discovery.md), [common-mode removal](docs/common_mode_removal.md) · [`common_mode_removal.py`](examples/docs/common_mode_removal.py) |
-| Strict-factor-structure test and diagonality-based penalty selection | `diagnose_residuals`, `LassoModelDiagonalityCV`, `effective_sparsity` | [residual diagnostics](docs/residual_diagnostics.md), [penalty selection](docs/penalty_selection.md) · [`residual_diagnostics.py`](examples/docs/residual_diagnostics.py) |
-| Factor covariance with diagonal, empirical, shrinkage or clustered residuals | `CurrentFactorCovarData`, `RollingFactorCovarData`, `estimate_residual_correlation` | [factor covariance assembly](docs/factor_covariance_assembly.md), [empirical residual correlation](docs/empirical_residual_correlation.md) · [`factor_covariance_assembly.py`](examples/docs/factor_covariance_assembly.py) |
-| Production bootstrap and test inversion | FCGL refits with joint coefficient draws; null refits of candidate exposures | [production bootstrap](docs/production_bootstrap.md), [production test inversion](docs/production_test_inversion.md) · [`production_bootstrap.py`](examples/docs/production_bootstrap.py), [`production_test_inversion.py`](examples/docs/production_test_inversion.py) |
+| Gated cluster-pooled sign derivation and screening threshold (sign-guided and single-factor sign-guided Lasso) | `auto_sign_constraints`, `auto_sign_method`, `auto_sign_threshold_t`, `derived_signs_`, `compute_sign_guided_gate` | [article](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html) · [`gated_cluster_pooled_signs.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/gated_cluster_pooled_signs.py) |
+| Adaptive L1 and adaptive group weights (Zou 2006; Wang and Leng 2008) | `auto_sign_adaptive_weights`, `auto_sign_adaptive_gamma`, `auto_sign_adaptive_floor` | [article](https://factorlasso.readthedocs.io/en/stable/adaptive_penalty_weights.html) · [`adaptive_penalty_weights.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/adaptive_penalty_weights.py) |
+| HCGL and FCGL group penalties, sparse-group mixing | `HIERARCHICAL_CLUSTER_GROUP_LASSO`, `FACTOR_CLUSTER_GROUP_LASSO`, `l1_weight` | [article](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html) · [`group_penalties_hcgl_fcgl.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/group_penalties_hcgl_fcgl.py) |
+| Distance transforms, dependence measures, dominant common-mode removal | `DistanceTransform`, `DependenceMeasure`, `ClusterCorrelationTransform` | [cluster discovery](https://factorlasso.readthedocs.io/en/stable/cluster_discovery.html), [common-mode removal](https://factorlasso.readthedocs.io/en/stable/common_mode_removal.html) · [`common_mode_removal.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/common_mode_removal.py) |
+| Strict-factor-structure test and diagonality-based penalty selection | `diagnose_residuals`, `LassoModelDiagonalityCV`, `effective_sparsity` | [residual diagnostics](https://factorlasso.readthedocs.io/en/stable/residual_diagnostics.html), [penalty selection](https://factorlasso.readthedocs.io/en/stable/penalty_selection.html) · [`residual_diagnostics.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/residual_diagnostics.py) |
+| Factor covariance with diagonal, empirical, shrinkage or clustered residuals | `CurrentFactorCovarData`, `RollingFactorCovarData`, `estimate_residual_correlation` | [factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html), [empirical residual correlation](https://factorlasso.readthedocs.io/en/stable/empirical_residual_correlation.html) · [`factor_covariance_assembly.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/factor_covariance_assembly.py) |
+| Production bootstrap and test inversion | FCGL refits with joint coefficient draws; null refits of candidate exposures | [production bootstrap](https://factorlasso.readthedocs.io/en/stable/production_bootstrap.html), [production test inversion](https://factorlasso.readthedocs.io/en/stable/production_test_inversion.html) · [`production_bootstrap.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/production_bootstrap.py), [`production_test_inversion.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/docs/production_test_inversion.py) |
 
 ## Testing
 
@@ -418,18 +418,20 @@ Matplotlib-dependent tests skip when it is not installed, so a core install stay
 
 ## Changelog
 
-Release history is maintained in [CHANGELOG.md](CHANGELOG.md).
+Release history is maintained in [CHANGELOG.md](https://github.com/ArturSepp/factorlasso/blob/main/CHANGELOG.md).
 
-## Feedback & contributing <a name="feedback-contributing"></a>
+## Feedback and contributing
+
+<a name="feedback-contributing"></a>
 
 - **Bug:** use the [bug-report form](https://github.com/ArturSepp/factorlasso/issues/new?template=bug_report.yml) with the version, Python/platform, a minimal reproducer, and expected versus actual output.
 - **Feature:** use the [feature-request form](https://github.com/ArturSepp/factorlasso/issues/new?template=feature_request.yml) and describe the estimation goal, current workaround, and smallest useful API. In particular: which grouping, constraint, or covariance diagnostic is missing?
 - **Question or methodology:** search or open an [issue](https://github.com/ArturSepp/factorlasso/issues) and identify the estimator, paper section, or convention involved.
-- **Contribution:** follow [CONTRIBUTING.md](CONTRIBUTING.md) and look for [`good first issue`](https://github.com/ArturSepp/factorlasso/labels/good%20first%20issue) or [`help wanted`](https://github.com/ArturSepp/factorlasso/labels/help%20wanted) work.
+- **Contribution:** follow [CONTRIBUTING.md](https://github.com/ArturSepp/factorlasso/blob/main/CONTRIBUTING.md) and look for [`good first issue`](https://github.com/ArturSepp/factorlasso/labels/good%20first%20issue) or [`help wanted`](https://github.com/ArturSepp/factorlasso/labels/help%20wanted) work.
 
 ## Citation
 
-A machine-readable citation is available in [`CITATION.cff`](CITATION.cff).
+A machine-readable citation is available in [`CITATION.cff`](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
 If you use `factorlasso` in academic work, please cite the software, the software paper
 (submitted to the *Journal of Statistical Software*), the methodology paper for the
@@ -442,7 +444,7 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
   title   = {factorlasso: Sparse Multi-Output Factor-Model Estimation in
              {Python}},
   year    = {2026},
-  version = {1.4.0},
+  version = {1.4.1},
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 
@@ -508,7 +510,7 @@ extra, by `privateassets`.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE) and the retained attributions in [`NOTICE`](NOTICE).
+MIT — see [`LICENSE`](https://github.com/ArturSepp/factorlasso/blob/main/LICENSE) and the retained attributions in [`NOTICE`](https://github.com/ArturSepp/factorlasso/blob/main/NOTICE).
 
 `1.0.4.post1` is the first verified MIT release after the GPL release series. It changes
 licensing and release documentation; the 1.0.4 estimator API, numerical implementation and
@@ -520,6 +522,6 @@ terms; the package licence does not relicense them.
 ## Disclaimer
 
 `factorlasso` is distributed FREE & WITHOUT ANY WARRANTY under the MIT License. See
-[LICENSE](LICENSE) in the release for details. Use the routes in
-[Feedback & contributing](#feedback-contributing) for bugs, feature requests and
+[LICENSE](https://github.com/ArturSepp/factorlasso/blob/main/LICENSE) in the release for details. Use the routes in
+[Feedback and contributing](#feedback-and-contributing) for bugs, feature requests and
 methodology questions.

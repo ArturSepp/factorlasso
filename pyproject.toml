@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "factorlasso"
-version = "1.4.0"
+version = "1.4.1"
 description = "Sparse multi-output factor-model estimation with sign constraints, prior-centered shrinkage, data-driven grouped penalties, and consistent factor covariance assembly"
 readme = "README.md"
 license = "MIT"
@@ -106,7 +106,7 @@ audit = [
 
 [project.urls]
 Homepage = "https://github.com/ArturSepp/factorlasso"
-Documentation = "https://factorlasso.readthedocs.io"
+Documentation = "https://factorlasso.readthedocs.io/en/stable/"
 Repository = "https://github.com/ArturSepp/factorlasso"
 Issues = "https://github.com/ArturSepp/factorlasso/issues"
 Changelog = "https://github.com/ArturSepp/factorlasso/blob/main/CHANGELOG.md"
