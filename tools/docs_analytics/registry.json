@@ -665,7 +665,7 @@
     {"document": "README.md", "url": "https://img.shields.io/pypi/v/factorlasso?style=flat-square", "reason": "PyPI version badge"},
     {"document": "README.md", "url": "https://img.shields.io/pypi/pyversions/factorlasso?style=flat-square", "reason": "Supported Python versions badge"},
     {"document": "README.md", "url": "https://github.com/ArturSepp/factorlasso/actions/workflows/ci.yml/badge.svg?branch=main", "reason": "CI status badge"},
-    {"document": "README.md", "url": "https://readthedocs.org/projects/factorlasso/badge/?version=latest", "reason": "Documentation build badge"},
+    {"document": "README.md", "url": "https://readthedocs.org/projects/factorlasso/badge/?version=stable", "reason": "Stable documentation build badge"},
     {"document": "README.md", "url": "https://img.shields.io/github/license/ArturSepp/factorlasso.svg?style=flat-square", "reason": "Licence badge"},
     {"document": "README.md", "url": "https://static.pepy.tech/badge/factorlasso", "reason": "Total downloads badge"},
     {"document": "README.md", "url": "https://static.pepy.tech/badge/factorlasso/month", "reason": "Monthly downloads badge"}

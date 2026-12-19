@@ -5,32 +5,40 @@
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
-**`factorlasso` estimates sparse multi-output factor models with sign constraints, prior-centered
-shrinkage, data-driven grouped penalties, and consistent factor covariance assembly.**
+**FactorLasso fits sparse multi-output regressions and factor models in Python.**
+Use `LassoModel` to estimate how multiple responses depend on a common set of factors.
+You can constrain individual loadings, shrink them towards prior values or select factors
+jointly for groups of responses. Inspect the fitted loadings, intercepts and diagnostics,
+then assemble a factor covariance matrix.
 
-[Choose a model](src/factorlasso/linear_model/README.md) · [Choose a prior](src/factorlasso/priors/README.md) ·
-[Read the estimator](src/factorlasso/linear_model/_estimator.py) · [Package map](src/factorlasso/README.md) ·
-[Run the four-fit example](examples/prior_decisions.py)
-
-It provides LASSO, ridge, Hierarchical Clustering Group LASSO (HCGL), Factor-Clustering Group LASSO
-(FCGL), sparse-group, UniLasso, and cooperative penalties through auditable CVXPY formulations.
-Its standalone output is a fitted `LassoModel` with labelled loadings, intercepts and
-diagnostics; [inspect a completed estimator](docs/completed_estimator.md), including units,
-dates, failure states and explicit table export, with the
-[canonical offline example](examples/docs/completed_estimator.py). The financial factor-model
-pipeline belongs to the private `factormodels` package; OptimalPortfolios
-optimises supplied alphas and covariance, and QIS supplies general risk analytics and reports.
-None is required to complete a factorlasso fit.
-
-**Install:** `pip install factorlasso` · **Import:** `factorlasso` · **Status:** Stable
+Install with `python -m pip install factorlasso` and try the [five-minute quickstart](#five-minute-quickstart).
 
 [![PyPI](https://img.shields.io/pypi/v/factorlasso?style=flat-square)](https://pypi.org/project/factorlasso/)
 [![Python](https://img.shields.io/pypi/pyversions/factorlasso?style=flat-square)](https://pypi.org/project/factorlasso/)
 [![CI](https://github.com/ArturSepp/factorlasso/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ArturSepp/factorlasso/actions/workflows/ci.yml)
-[![Docs](https://readthedocs.org/projects/factorlasso/badge/?version=latest)](https://factorlasso.readthedocs.io/en/latest/)
+[![Stable documentation](https://readthedocs.org/projects/factorlasso/badge/?version=stable)](https://factorlasso.readthedocs.io/en/stable/)
 [![License](https://img.shields.io/github/license/ArturSepp/factorlasso.svg?style=flat-square)](LICENSE)
 [![Downloads](https://static.pepy.tech/badge/factorlasso)](https://pepy.tech/project/factorlasso)
 [![Monthly](https://static.pepy.tech/badge/factorlasso/month)](https://pepy.tech/project/factorlasso)
+
+## Start here
+
+[**Stable documentation on Read the Docs**](https://factorlasso.readthedocs.io/en/stable/) ·
+[API reference](https://factorlasso.readthedocs.io/en/stable/api.html) ·
+[Version 1.4.0](https://factorlasso.readthedocs.io/en/v1.4.0/) ·
+[Development docs (main)](https://factorlasso.readthedocs.io/en/latest/)
+
+| Guide | What you can do |
+|---|---|
+| [Getting started](https://factorlasso.readthedocs.io/en/stable/getting-started.html) | Fit a model and [inspect the results](https://factorlasso.readthedocs.io/en/stable/completed_estimator.html). |
+| [Choose a model](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/README.md) | Compare all eight models by how they group responses and which constraints and priors they support. |
+| [Choose a prior](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md) | Decide when to set a target, a bound or a penalty weight. [Trace one loading through four fits](https://github.com/ArturSepp/factorlasso/blob/main/examples/prior_decisions.py). |
+| [Illustrative examples](https://factorlasso.readthedocs.io/en/stable/task-guides.html) | Browse 40 offline Python scripts by question, with suggestions for what to vary and inspect. |
+| [Analytics gallery](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html) | Explore 22 figures with the synthetic data, assumptions and code behind each result. |
+| [What's new in 1.4.0](https://github.com/ArturSepp/factorlasso/releases/tag/v1.4.0) | Inspect the final penalty centre and use eight new enums for estimator and prior settings. |
+
+**Reading the code?** Open the [package map](src/factorlasso/README.md) or go directly to
+[`LassoModel`](src/factorlasso/linear_model/_estimator.py).
 
 **Paper:** Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with
 Cluster-Grouped Sign Constraints in Python*, submitted to the *Journal of Statistical Software*.
@@ -38,10 +46,6 @@ Cluster-Grouped Sign Constraints in Python*, submitted to the *Journal of Statis
 Multi-Output Sparse Regression*, a revised working manuscript prepared for *Computational Statistics*. See
 [Statement of need](#statement-of-need) for what each paper contributes, [Citation](#citation)
 for the BibTeX entries and the [paper index](papers/README.md) for public availability.
-
-**Documentation:** [factorlasso.readthedocs.io](https://factorlasso.readthedocs.io/en/latest/) ·
-[getting started](docs/getting-started.md) · [task guides](docs/task-guides.md) ·
-[choice guide](docs/comparison.md)
 
 ---
 
@@ -178,7 +182,7 @@ correlation `R` while keeping the stored residual variances on the diagonal. See
 - You need the financial factor-model pipeline (factor definitions, NAVs, mixed-cadence
   covariance, premia): that is `factormodels`. Portfolio construction is `optimalportfolios`.
 
-The maintained [choice guide](https://factorlasso.readthedocs.io/en/latest/comparison.html)
+The [workflow comparison](https://factorlasso.readthedocs.io/en/stable/comparison.html)
 compares FactorLasso with scikit-learn, skglm, and groupyr by workflow fit, constraint and
 grouping geometry, multi-output behaviour, missing-data handling, covariance assembly, solver
 trade-offs, interoperability, dependencies, and license; it is dated, cites primary sources, and
@@ -207,6 +211,8 @@ subpackages. All 74 root exports retain their signatures and defaults. See the
 pre-0.24 pickles.
 
 ## Table of contents
+
+[Start here](#start-here) for the guides, examples and gallery.
 
 1. [Why factorlasso](#why-factorlasso)
 2. [Installation](#installation)
@@ -252,8 +258,9 @@ stability statistics), `model_selection` (cross-validation and the diagonality s
 `diagnostics` (residual diagnostics and cluster lineage), `covariance` (factor covariance
 containers, residual correlation and alpha uncertainty), `inference` (weighted and HAC
 inference, resampling and intervals) and `utils` (EWM, HAC and panel helpers).
-The [software design](docs/software_design.md) page draws the imports and the
-[API reference](https://factorlasso.readthedocs.io/en/latest/api.html) lists every public object.
+The [software design guide](https://factorlasso.readthedocs.io/en/stable/software_design.html)
+maps the package dependencies. The [API reference](https://factorlasso.readthedocs.io/en/stable/api.html)
+groups public objects and estimator settings by topic.
 
 ### Methods
 
@@ -281,7 +288,7 @@ gate. Observation weighting is EWMA with the effective `span` (uniform when `Non
 |---|---|
 | Estimation | `LassoModel.fit(x, y)` → `coef_` (N × M), `alpha_const_`, `intercept_`, `predict`, `score`, `summary()`, `plot_signs()`; NumPy or pandas inputs; `__sklearn_tags__` for `Pipeline`, `GridSearchCV` and `cross_val_score` |
 | Sign derivation | `derived_signs_` from gated, cluster-pooled univariate slopes; explicit overrides per cell; adaptive L1 and adaptive group weights |
-| Priors | explicit `factors_beta_prior`; empirical OLS prior with `ols_betas_`, `ols_r2_`, `ols_beta_prior_`, `effective_beta_prior_`; expert-input maps described in [expert inputs](docs/expert_inputs.md) |
+| Priors | Compare the final penalty target `penalty_centre_` with the fitted loadings `coef_`. Inspect supplied targets (`factors_beta_prior`), empirical OLS diagnostics (`ols_betas_`, `ols_r2_`, `ols_beta_prior_`, `effective_beta_prior_`) and [expert inputs](https://factorlasso.readthedocs.io/en/stable/expert_inputs.html). |
 | Cluster discovery | `clusters_`, `linkage_`, `compute_clusters_from_corr_matrix`, `compute_rolling_smoothed_clusters` with an eligibility panel, `remove_first_principal_component` diagnostics |
 | Cluster lineage and stability | `analyze_cluster_lineage` → persistent derived tracks and `RiskClusterReport` (offline diagnostic, not a signal); `compute_cluster_stability_statistics`, `score_with_stability_pooled_clusters`, `compute_co_association_panel` — point-in-time co-association weights; see [cluster lineage](docs/cluster_lineage.md) and [stability and pooled scoring](docs/cluster_stability_and_pooled_scoring.md) |
 | Penalty selection | `LassoModelCV` (time-series expanding-window splits) and `LassoModelDiagonalityCV` (residual diagonality criterion) on shared splits and grid |
@@ -328,12 +335,29 @@ The API mirrors scikit-learn: `fit(x, y)`, `predict(x)`, `score(x, y)`, `get_par
 `set_params()`. Fitted attributes carry a trailing underscore. `fit`/`predict`/`score` accept
 NumPy arrays as well as pandas objects, and the estimator declares `__sklearn_tags__`, so it
 composes directly with `sklearn.pipeline.Pipeline`, `GridSearchCV`, and `cross_val_score`. The
-[quickstart article](docs/quickstart.md) continues from return panels to a factor covariance
+[quickstart article](https://factorlasso.readthedocs.io/en/stable/quickstart.html) continues from return panels to a factor covariance
 with [its script](examples/docs/quickstart.py).
 
 ## Examples
 
+The [illustrative examples](https://factorlasso.readthedocs.io/en/stable/task-guides.html)
+pair each question with an offline script. Select a filename to download it, or run the
+script from a checkout that matches your installed version.
+
 ### Highlighted examples
+
+**Why did a loading move?** In the [four-fit example](examples/prior_decisions.py),
+the data stay fixed. The Style loading starts at 0.10, rises to 0.20 when the prior
+targets its ordinary least squares estimate, and falls to zero under a hard constraint. Compare
+`model.penalty_centre_` with `model.coef_` in each fit.
+
+```bash
+python examples/prior_decisions.py
+```
+
+**Prefer a visual comparison?** In the [analytics gallery](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html),
+see [which loadings a group penalty selects](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html#what-a-group-penalty-selects)
+or [how a prior changes the fitted loadings](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html#where-a-prior-centre-sends-the-loadings).
 
 - [Completed estimator](docs/completed_estimator.md) — what a finished `LassoModel` carries, its
   units, dates, failure states and table export:
@@ -352,7 +376,7 @@ with [its script](examples/docs/quickstart.py).
 
 ### Runnable examples
 
-Self-contained scripts at the top of [`examples/`](examples/):
+Find more standalone scripts in [`examples/`](examples/).
 
 - [`alpha_const_vs_intercept.py`](examples/alpha_const_vs_intercept.py) — the economic intercept
   and the CVXPY solver intercept conventions, explicitly.
@@ -365,9 +389,8 @@ Self-contained scripts at the top of [`examples/`](examples/):
 - [`ols_prior.py`](examples/ols_prior.py) — weighted OLS prior checked against an independent
   least-squares calculation, with a prohibited-exposure (PE) exclusion.
 
-Every documentation article has a canonical script of the same name under
-[`examples/docs/`](examples/docs/); the [analytics gallery](docs/analytics_gallery.md) collects
-their figures.
+The [article catalogue](https://factorlasso.readthedocs.io/en/stable/task-guides.html#scripts-by-article)
+links each worked example to its script in [`examples/docs/`](examples/docs/).
 
 ### From method to implementation
 
