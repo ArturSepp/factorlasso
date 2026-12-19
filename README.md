@@ -25,7 +25,7 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 
 [**Stable documentation on Read the Docs**](https://factorlasso.readthedocs.io/en/stable/) ·
 [API reference](https://factorlasso.readthedocs.io/en/stable/api.html) ·
-[1.4.0 archive](https://factorlasso.readthedocs.io/en/v1.4.0/) ·
+[Release history](https://github.com/ArturSepp/factorlasso/releases) ·
 [Development docs (main)](https://factorlasso.readthedocs.io/en/latest/)
 
 | Guide | What you can do |
@@ -35,7 +35,7 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 | [Choose a prior](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md) | Decide when to set a target, a bound or a penalty weight. [Trace one loading through four fits](https://github.com/ArturSepp/factorlasso/blob/main/examples/prior_decisions.py). |
 | [Illustrative examples](https://factorlasso.readthedocs.io/en/stable/task-guides.html) | Browse 40 offline Python scripts by question, with suggestions for what to vary and inspect. |
 | [Analytics gallery](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html) | Explore 22 figures with the synthetic data, assumptions and code behind each result. |
-| [What's new in 1.4.0](https://github.com/ArturSepp/factorlasso/releases/tag/v1.4.0) | Inspect the final penalty centre and use eight new enums for estimator and prior settings. |
+| [What's new](https://github.com/ArturSepp/factorlasso/releases/latest) | Read the latest release notes and see which guides, examples and package features changed. |
 
 **Reading the code?** Open the [package map](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/README.md) or go directly to
 [`LassoModel`](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/_estimator.py).

@@ -25,35 +25,46 @@ factors jointly for groups of responses.
 - [Choose a prior](#signs-and-priors)
 - [Illustrative examples](task-guides.md)
 - [Analytics gallery](analytics_gallery.md)
-- [What's new in 1.4.0](#whats-new-in-140)
+- [What's new](#whats-new)
 
 Follow the [quickstart](quickstart.md) from penalty selection to a covariance matrix,
 or [inspect a fitted model](completed_estimator.md). The [glossary](conventions.md)
 explains the units, data shapes and sign conventions.
 
-## What's new in 1.4.0
+## What's new
+
+The [PyPI README](https://pypi.org/project/factorlasso/) now links directly to
+the model and prior guides. Its documentation link opens the stable site.
+The [40 offline examples](task-guides.md#scripts-by-article) are organised by
+question, and their tables fit narrow screens. In the
+[analytics gallery](analytics_gallery.md), each of the 22 figures links to the
+code that produced it.
+
+This release keeps the estimators and dependencies unchanged. See the
+[release notes](https://github.com/ArturSepp/factorlasso/releases/latest) and
+[versions and compatibility](#versions-and-compatibility).
+
+<a id="what-s-new-in-1-4-0"></a>
+<a id="whats-new-in-140"></a>
+
+## Explore the estimators
 
 **Why did a loading move?** Compare `model.penalty_centre_` with `model.coef_` after
 fitting. In the [four-fit example](../examples/prior_decisions.py), naming Style as the
 prior factor raises its fitted loading from 0.10 to 0.20. A hard constraint then fixes
 it at zero with the same data.
 
-**Which settings can I choose?** Eight new enums cover penalties, loss normalisation,
+**Which settings can I choose?** Eight enums cover penalties, loss normalisation,
 signs and prior settings. Try [group scaling](group_penalties_hcgl_fcgl.md) with
 `GroupPenalty.YUAN_LIN` or [weight normalisation](ewma_weighting_and_ragged_histories.md)
 with `LossNormalization.WEIGHT_SUM`. Existing strings and defaults still work.
 
-**Four new worked examples**
+**Four worked examples**
 
 - [Conditional pooled signs](conditional_pooled_signs_theory.md) explains when a joint fit reverses a marginal sign.
 - [Hierarchical pooling](hierarchical_pooling.md) shows how correlated errors change estimates of related means.
 - [Production bootstrap](production_bootstrap.md) compares two ranges from the same portfolio refits.
 - [Production test inversion](production_test_inversion.md) tests a fitted loading and zero as competing values.
-
-Browse [all 40 offline scripts](task-guides.md#scripts-by-article), explore the
-[22 illustrated results](analytics_gallery.md), or read the
-[1.4.0 release notes](https://github.com/ArturSepp/factorlasso/releases/tag/v1.4.0).
-Check [versions and compatibility](#versions-and-compatibility) when running older examples.
 
 ## The model in one picture
 
@@ -101,7 +112,7 @@ structure; and the covariance is assembled from the fitted loadings.
 
 Use LASSO to select individual loadings or ridge to keep a dense fit. If responses
 share structure, [compare group penalties](../examples/docs/group_penalties_hcgl_fcgl.py)
-on the same data. The [model guide](https://github.com/ArturSepp/factorlasso/blob/v1.4.0/src/factorlasso/linear_model/README.md)
+on the same data. The [model guide](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/README.md)
 compares all eight modes, including which support hard constraints and prior targets.
 
 - [Sparse multi-output factor model](sparse_factor_model.md): the model, the weighted loss, the
@@ -115,7 +126,7 @@ compares all eight modes, including which support hard constraints and prior tar
 
 A target sets where the penalty pulls a loading. A bound restricts the values a
 loading can take. A weight controls how strongly the penalty acts. The
-[prior guide](https://github.com/ArturSepp/factorlasso/blob/v1.4.0/src/factorlasso/priors/README.md)
+[prior guide](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md)
 maps each choice to its inputs and fitted diagnostics.
 
 - [Expert inputs](expert_inputs.md) explains how to set exposure budgets and bounds.
@@ -219,7 +230,7 @@ configuration, the paper's exhibits, and what the study does and does not show.
 
 ## Implementation and reference
 
-The [package map](https://github.com/ArturSepp/factorlasso/blob/v1.4.0/src/factorlasso/README.md)
+The [package map](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/README.md)
 links each subpackage to a runnable example. FactorLasso follows scikit-learn
 conventions and has no core dependency on sibling packages.
 [FactorModels](https://github.com/ArturSepp/tradablefactors) uses it for the
@@ -265,9 +276,9 @@ Four further working papers use factorlasso; they are listed with their status o
 [Stable](https://factorlasso.readthedocs.io/en/stable/) follows the release selected
 by Read the Docs. [Latest](https://factorlasso.readthedocs.io/en/latest/) follows
 `main` and may include changes ahead of PyPI. Check the build version at the top
-of each page against your installation. For release 1.4.0, use the
-[versioned documentation](https://factorlasso.readthedocs.io/en/v1.4.0/)
-and [matching scripts](https://github.com/ArturSepp/factorlasso/tree/v1.4.0/examples).
+of each page against your installation. To reproduce a result, use the
+[versioned documentation](https://factorlasso.readthedocs.io/en/stable/)
+and [matching scripts](https://github.com/ArturSepp/factorlasso/tree/main/examples).
 The [changelog](https://github.com/ArturSepp/factorlasso/blob/main/CHANGELOG.md)
 records changes across versions.
 

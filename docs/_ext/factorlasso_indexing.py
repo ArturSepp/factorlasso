@@ -11,6 +11,7 @@ exist in the released build. The visible channel notice links roots rather than 
 an individual page is available in both versions.
 """
 
+import re
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import quote, urljoin, urlsplit, urlunsplit
@@ -114,8 +115,38 @@ def write_sitemap(app: Any, exception: Optional[Exception]) -> None:
 
 
 PACKAGE = 'factorlasso'
-# A verified hosted release, independent of the development version in pyproject.toml.
-RELEASE_TAG = "v1.4.0"
+
+
+def release_tag(release: str) -> Optional[str]:
+    """Use the package version for numbered builds, without inventing development tags."""
+    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release):
+        return f"v{release}"
+    return None
+
+
+def link_homepage_release(app: Any, docname: str, source: list[str]) -> None:
+    """Pin the homepage's portable Markdown links to the version being documented."""
+    if docname != "index":
+        return
+    version = app.config.release
+    tag = release_tag(version)
+    if not tag:
+        return
+
+    # Keep main, stable and releases/latest usable when reading index.md on GitHub.
+    repo = "https://github.com/ArturSepp/factorlasso"
+    docs = "https://factorlasso.readthedocs.io/en"
+    fragment = "whats-new-in-" + version.replace(".", "")
+    replacements = {
+        "[What's new](#whats-new)": f"[What's new in {version}](#{fragment})",
+        "## What's new\n": f"## What's new in {version}\n",
+        f"{repo}/blob/main/src/factorlasso/": f"{repo}/blob/{tag}/src/factorlasso/",
+        f"{repo}/tree/main/examples": f"{repo}/tree/{tag}/examples",
+        f"{repo}/releases/latest": f"{repo}/releases/tag/{tag}",
+        f"[versioned documentation]({docs}/stable/)": f"[versioned documentation]({docs}/{tag}/)",
+    }
+    for original, replacement in replacements.items():
+        source[0] = source[0].replace(original, replacement)
 
 
 def public_api_names() -> list[str]:
@@ -177,14 +208,19 @@ def set_release_navigation(app, pagename, templatename, context, doctree) -> Non
     if app.builder.name != 'html' or not base or 'body' not in context:
         return
     base = canonical_baseurl(base)
+    release = str(getattr(app.config, "release", "unspecified"))
     links = []
     if urlsplit(base).netloc == "factorlasso.readthedocs.io":
-        for slug, label in (("latest", "Latest"), ("stable", "Stable"), (RELEASE_TAG, RELEASE_TAG)):
+        channels = [("latest", "Latest"), ("stable", "Stable")]
+        tag = release_tag(release)
+        if tag:
+            channels.append((tag, tag))
+        for slug, label in channels:
             url = urljoin(base, f"../{slug}/")
             links.append(f'<a href="{escape(url, quote=True)}">{label}</a>')
     index = escape(urljoin(base, "llms.txt"), quote=True)
     links.append(f'<a href="{index}">Markdown index</a>')
-    version = escape(str(getattr(app.config, "release", "unspecified")))
+    version = escape(release)
     channel = escape(release_channel(base))
     notice = (
         '<aside class="oss-release-navigation" aria-label="Documentation version">'
@@ -257,6 +293,7 @@ def setup(app: Any) -> dict:
     dict
         Extension metadata; sitemap generation uses the complete merged inventory.
     """
+    app.connect("source-read", link_homepage_release)
     app.connect("html-page-context", set_canonical_url)
     app.connect("build-finished", write_sitemap)
     app.connect('html-page-context', set_release_navigation)

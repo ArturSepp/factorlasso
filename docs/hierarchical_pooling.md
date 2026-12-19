@@ -148,7 +148,7 @@ marginal quadrature CDF midpoints; other endpoints use conditional simulation. R
 higher quadrature order and with independent draws to check integration and Monte Carlo precision separately.
 The effective grid-node count measures weight concentration. It does not measure the number of independent posterior draws.
 
-Run the script from the matching FactorLasso 1.4.0 checkout with its runtime dependencies.
+Run the script from the checkout that matches your installed FactorLasso version.
 
 ```console
 python examples/docs/hierarchical_pooling.py

@@ -139,7 +139,7 @@ bootstrap bias and near-zero frequency. Coverage status starts as
 `coverage='not_validated'`. Increasing the draw count cannot validate coverage.
 
 Run [the offline example](../examples/docs/production_bootstrap.py) from the
-factorlasso 1.4.0 checkout with the package and CLARABEL installed.
+checkout that matches your installed FactorLasso version. The example requires CLARABEL.
 
 ```console
 python examples/docs/production_bootstrap.py

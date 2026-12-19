@@ -51,7 +51,7 @@ def test_homepage_routes_to_examples_and_all_adopted_articles():
     home = (DOCS / "index.md").read_text(encoding="utf-8")
     start = home.split("## Start here", 1)[1].split("\n## ", 1)[0]
     for target in ("getting-started.md", "#model-and-estimation", "#signs-and-priors",
-                   "task-guides.md", "analytics_gallery.md", "#whats-new-in-140"):
+                   "task-guides.md", "analytics_gallery.md", "#whats-new"):
         assert f"]({target})" in start
     assert home.index("## Start here") < home.index("## Versions and compatibility")
     inventory = json.loads((DOCS.parent / "tools/docs_inventory.json").read_text(encoding="utf-8"))

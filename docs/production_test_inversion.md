@@ -151,7 +151,8 @@ Keep the training and validation panels separate and retain both trial tables.
 
 ## Implementation in factorlasso
 
-Run the example offline from the factorlasso 1.4.0 checkout with CLARABEL installed.
+Run the example offline from the checkout that matches your installed FactorLasso version.
+The example requires CLARABEL.
 
 ```console
 python examples/docs/production_test_inversion.py

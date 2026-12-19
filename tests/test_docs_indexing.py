@@ -161,21 +161,57 @@ def test_failed_and_non_html_builds_publish_no_llm_index(tmp_path, builder, base
 
 
 @pytest.mark.parametrize('channel,label', [
-    ('stable', 'Released'), ('latest', 'Development'), ('v1.4.0', 'Version-specific'),
+    ('stable', 'Released'), ('latest', 'Development'), ('v2.10.3', 'Version-specific'),
 ])
 def test_release_navigation_links_verified_channels(tmp_path, channel, label):
     """Link channel roots rather than guessing that the same page exists in both."""
     base = BASE.replace('/latest/', '/' + channel + '/')
     app = make_app(tmp_path, base=base)
-    app.config.release = '<unsafe>'
+    app.config.release = '2.10.3'
     context = {'body': '<p>Page</p>'}
     SEO['set_release_navigation'](app, 'index', 'page.html', context, None)
-    assert label in context['body'] and '&lt;unsafe&gt;' in context['body']
-    for slug in ("latest", "stable", "v1.4.0"):
+    assert f"{label} documentation · 2.10.3" in context['body']
+    for slug in ("latest", "stable", "v2.10.3"):
         assert f'href="https://factorlasso.readthedocs.io/en/{slug}/"' in context['body']
     assert 'v1.0.4' not in context['body']
     assert f'href="{base}llms.txt"' in context['body']
     assert context['body'].endswith('<p>Page</p>')
+
+
+@pytest.mark.parametrize("version", ["1.4.1", "2.10.3"])
+def test_homepage_links_match_the_build_version(tmp_path, version):
+    """Pin source guides, scripts and release notes without changing citations or history."""
+    app = make_app(tmp_path)
+    app.config.release = version
+    source = [(EXTENSION.parents[1] / "index.md").read_text(encoding="utf-8")]
+    SEO["link_homepage_release"](app, "index", source)
+    home = source[0]
+    fragment = "whats-new-in-" + version.replace(".", "")
+    assert f"[What's new in {version}](#{fragment})" in home
+    assert f"## What's new in {version}\n" in home
+    for guide in ("linear_model/", "priors/", ""):
+        assert f"/blob/v{version}/src/factorlasso/{guide}README.md)" in home
+    assert f"/tree/v{version}/examples)" in home
+    assert f"/releases/tag/v{version})" in home
+    assert f"readthedocs.io/en/v{version}/)" in home
+    assert "/en/stable/)" in home and "/blob/main/CITATION.cff)" in home
+    assert "/tree/v1.0.4/examples)" in home
+
+
+@pytest.mark.parametrize("version", ["2.0.0.dev1", "<unsafe>"])
+def test_unnumbered_builds_keep_portable_links(tmp_path, version):
+    """An untagged build must not manufacture a numbered documentation URL."""
+    app = make_app(tmp_path)
+    app.config.release = version
+    context = {"body": ""}
+    SEO["set_release_navigation"](app, "index", "page.html", context, None)
+    assert "/en/v" not in context["body"]
+    assert "<unsafe>" not in context["body"]
+    assert "/en/stable/" in context["body"]
+    original = (EXTENSION.parents[1] / "index.md").read_text(encoding="utf-8")
+    source = [original]
+    SEO["link_homepage_release"](app, "index", source)
+    assert source == [original]
 
 
 def test_stale_api_inventory_fails_closed(monkeypatch):

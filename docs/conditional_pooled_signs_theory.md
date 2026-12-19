@@ -255,7 +255,7 @@ first, reversing the order used by the library.
 
 ## Implementation in factorlasso
 
-From the matching FactorLasso 1.4.0 checkout, run the following command.
+Run the command from the checkout that matches your installed FactorLasso version.
 The example uses the standard runtime dependencies.
 
 ```console

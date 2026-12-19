@@ -27,7 +27,7 @@ For the last comparison run `python examples/prior_decisions.py` from the reposi
 root and vary `REG_LAMBDA`. Watch how the Style loading responds to a target and
 then to a hard zero.
 
-For 1.4.0, try [conditional signs](../examples/docs/conditional_pooled_signs_theory.py),
+For inference and uncertainty, try [conditional signs](../examples/docs/conditional_pooled_signs_theory.py),
 [hierarchical pooling](../examples/docs/hierarchical_pooling.py),
 [bootstrap ranges](../examples/docs/production_bootstrap.py) or
 [test inversion](../examples/docs/production_test_inversion.py).
