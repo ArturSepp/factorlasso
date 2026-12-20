@@ -49,21 +49,19 @@ references:
     title: "Exposure-budget floors for factor loadings under correlated factors"
     year: 2026
     notes: "Working paper of 2 October 2026. Citation only; manuscript and replication remain local."
-  - type: report
+  - type: article
     authors:
       - given-names: Artur
         family-names: Sepp
-      - given-names: Emilie
+      - given-names: Emilie H.
         family-names: Hansen
       - given-names: Mika
         family-names: Kastenholz
     title: "Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors"
-    institution:
-      name: "SSRN"
-    number: "6785958"
-    year: 2026
-    url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958"
-    notes: "Working paper. Methodology paper documenting the framework in which factorlasso is deployed."
+    journal: "The Journal of Portfolio Management"
+    year: 2027
+    url: "https://ssrn.com/abstract=6785958"
+    notes: "Forthcoming. Preprint DOI 10.2139/ssrn.6785958. Methodology paper documenting the framework in which factorlasso is deployed."
   - type: article
     authors:
       - given-names: Artur
@@ -79,6 +77,7 @@ references:
     start: 86
     end: 120
     year: 2026
+    doi: "10.3905/jpm.2025.1.806"
     url: "https://eprints.pm-research.com/17511/143431/index.html"
   - type: article
     authors:

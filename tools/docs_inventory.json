@@ -232,10 +232,11 @@
     },
     "matf_cma": {
       "title": "Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors",
-      "authors": "Sepp, A., Hansen, E. and Kastenholz, M.",
-      "status": "Working paper",
-      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958",
-      "source": "OptimalPortfolios/papers/matf_cma_jpm_2026/paper/matf_cma_paper.tex"
+      "authors": "Sepp, A., Hansen, E. H. and Kastenholz, M.",
+      "status": "The Journal of Portfolio Management, 2027, forthcoming",
+      "url": "https://ssrn.com/abstract=6785958",
+      "source": "https://ssrn.com/abstract=6785958",
+      "replication": "https://github.com/ArturSepp/FactorModels/tree/main/papers/matf_cma_jpm_2026/replication"
     },
     "cluster_lineage": {
       "title": "Rolling-Ward clustering: noise-calibrated stability for rolling correlation-based clusters",

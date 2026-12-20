@@ -59,7 +59,7 @@ is 0.36.
 **Market data (Section 6).** The same 102 funds are fitted on month-end excess log returns from
 February 2017 to mid-2026, $T = 112$ months. The fund prices are public; the nine factor return
 series are the excess-return factor portfolios of the MATF framework (Sepp, Hansen and Kastenholz,
-2026), committed in frozen form to the replication tree. Real loadings are unobservable, so this
+2027), committed in frozen form to the replication tree. Real loadings are unobservable, so this
 part demonstrates estimator behaviour and makes no forecasting claim.
 
 ## Configuration
@@ -180,9 +180,9 @@ The [research papers page](scientific-replication.md) records availability.
 - Sepp, A., and Kastenholz, M. A. (2026). factorlasso: Sparse Multi-Output Regression with
   Cluster-Grouped Sign Constraints in Python. Submitted to the *Journal of Statistical
   Software*. Manuscript retained locally; not distributed in this checkout.
-- Sepp, A., Hansen, E., and Kastenholz, M. (2026). Capital Market Assumptions and Strategic Asset
-  Allocation Using Multi-Asset Tradable Factors. Working paper,
-  [SSRN 6785958](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958).
+- Sepp, A., Hansen, E. H., and Kastenholz, M. (2027). Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors. *The Journal of Portfolio Management*, forthcoming.
+  [SSRN preprint 6785958](https://ssrn.com/abstract=6785958).
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
   86-120.

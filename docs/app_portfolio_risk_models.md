@@ -18,7 +18,7 @@ The loadings that factorlasso estimates are an input to portfolio construction. 
 MATF-CMA frameworks, one loading matrix defines the covariance used for strategic and tactical
 allocation and, applied to factor premia, the expected returns of the asset classes. This page
 shows that workflow on a synthetic multi-asset universe and relates it to the two papers (Sepp,
-Ossa and Kastenholz, 2026; Sepp, Hansen and Kastenholz, 2026).
+Ossa and Kastenholz, 2026; Sepp, Hansen and Kastenholz, 2027).
 
 ## Overview
 
@@ -36,7 +36,7 @@ $$
 
 with factor premia $\lambda$. Because both use the same $\beta$, any expected return beyond the
 factor premia is a declared adjustment that can be priced against the risk model (Sepp, Hansen and
-Kastenholz, 2026). The weight $w$ on the residual block selects the use: the ROSAA replication
+Kastenholz, 2027). The weight $w$ on the residual block selects the use: the ROSAA replication
 includes it for strategic risk budgeting and excludes it for tactical tracking error.
 When the fitted residuals move together, the [residual correlation and covariance
 example](empirical_residual_correlation.md#compare-portfolio-risk-with-and-without-residual-correlation)
@@ -109,7 +109,7 @@ of the total. Produced by `tools/docs_analytics/covariance_residuals.py` from th
 **The audit.** The MATF-CMA paper audits a CMA vector against the committee's own risk model: it
 projects the excess CMAs $m$ on the loadings by generalised least squares, weighting each sleeve
 by its inverse residual variance, and calls the remainder the residual alpha $h$ (Sepp, Hansen and
-Kastenholz, 2026, Appendix A):
+Kastenholz, 2027, Appendix A):
 
 ```python
 def audit(m: pd.Series, betas: pd.DataFrame, residual_var: pd.Series) -> dict:
@@ -167,9 +167,9 @@ python examples/docs/app_portfolio_risk_models.py
 
 ## References
 
-- Sepp, A., Hansen, E., and Kastenholz, M. (2026). Capital Market Assumptions and Strategic Asset
-  Allocation Using Multi-Asset Tradable Factors. Working paper,
-  [SSRN 6785958](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958).
+- Sepp, A., Hansen, E. H., and Kastenholz, M. (2027). Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors. *The Journal of Portfolio Management*, forthcoming.
+  [SSRN preprint 6785958](https://ssrn.com/abstract=6785958).
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
   86-120. Replication:

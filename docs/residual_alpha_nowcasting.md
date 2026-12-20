@@ -26,7 +26,7 @@ A nowcast holds the loadings fixed and adds a statistical alpha, the terminal ca
 residuals $y_t - x_t \beta^{\top}$ in original units, to the factor component of the target
 period. The MATF-CMA framework uses the same object for expected returns: the weighted residual
 mean of the loading regression is the alpha a committee may admit on top of the factor premia
-(Sepp, Hansen and Kastenholz, 2026). The nowcast is an analytic on a fitted model, described here as an
+(Sepp, Hansen and Kastenholz, 2027). The nowcast is an analytic on a fitted model, described here as an
 implementation, not an estimator with known optimality.
 
 ## Inputs, notation, and assumptions
@@ -174,7 +174,7 @@ python examples/docs/residual_alpha_nowcasting.py
 
 ## References
 
-- Sepp, A., Hansen, E., and Kastenholz, M. (2026). Capital Market Assumptions and Strategic Asset
-  Allocation Using Multi-Asset Tradable Factors. Working paper,
-  [SSRN 6785958](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958).
+- Sepp, A., Hansen, E. H., and Kastenholz, M. (2027). Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors. *The Journal of Portfolio Management*, forthcoming.
+  [SSRN preprint 6785958](https://ssrn.com/abstract=6785958).
 - [factorlasso software citation](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
