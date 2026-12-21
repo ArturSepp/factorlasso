@@ -356,7 +356,7 @@ and the hash of the image.
   Software*. Manuscript retained locally; not distributed in this checkout.
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
-  86-120.
+  86-120. [Publisher](https://eprints.pm-research.com/17511/143431/index.html).
 - Simon, N., Friedman, J., Hastie, T., and Tibshirani, R. (2013). A sparse-group lasso. *Journal
   of Computational and Graphical Statistics* 22(2), 231-245. DOI 10.1080/10618600.2012.681250.
 - Wang, H., and Leng, C. (2008). A note on adaptive group lasso. *Computational Statistics and

@@ -185,5 +185,5 @@ The [research papers page](scientific-replication.md) records availability.
   [SSRN supplement 6785958](https://ssrn.com/abstract=6785958).
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
-  86-120.
+  86-120. [Publisher](https://eprints.pm-research.com/17511/143431/index.html).
 - [factorlasso software citation](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).

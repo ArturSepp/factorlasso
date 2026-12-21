@@ -409,7 +409,7 @@ and the hash of the image.
   Current manuscript and replication maintained privately.
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
-  86-120.
+  86-120. [Publisher](https://eprints.pm-research.com/17511/143431/index.html).
 - Slawski, M., and Hein, M. (2013). Non-negative least squares for high-dimensional linear
   models: consistency and sparse recovery without regularization. *Electronic Journal of
   Statistics* 7.

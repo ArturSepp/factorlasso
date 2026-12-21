@@ -674,7 +674,7 @@ and the hash of the image.
   Software*. Manuscript retained locally; not distributed in this checkout.
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
-  86-120.
+  86-120. [Publisher](https://eprints.pm-research.com/17511/143431/index.html).
 - Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. *Journal of the Royal
   Statistical Society: Series B* 58(1), 267-288. DOI 10.1111/j.2517-6161.1996.tb02080.x.
 - Zhao, P., and Yu, B. (2006). On model selection consistency of Lasso. *Journal of Machine
