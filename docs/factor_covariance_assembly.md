@@ -424,7 +424,7 @@ an explicit request and remain labelled as a sensitivity.
   DOI 10.2307/2330027.
 - Sepp, A., Hansen, E. H., and Kastenholz, M. (2027). Capital Market Assumptions and Strategic Asset
   Allocation Using Multi-Asset Tradable Factors. *The Journal of Portfolio Management*, forthcoming.
-  [SSRN preprint 6785958](https://ssrn.com/abstract=6785958).
+  [SSRN supplement 6785958](https://ssrn.com/abstract=6785958).
 - Sepp, A., Ossa, I., and Kastenholz, M. (2026). Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios. *The Journal of Portfolio Management* 52(4),
   86-120.

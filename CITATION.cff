@@ -61,7 +61,7 @@ references:
     journal: "The Journal of Portfolio Management"
     year: 2027
     url: "https://ssrn.com/abstract=6785958"
-    notes: "Forthcoming. Preprint DOI 10.2139/ssrn.6785958. Methodology paper documenting the framework in which factorlasso is deployed."
+    notes: "Forthcoming. Supplement DOI 10.2139/ssrn.6785958. Methodology paper documenting the framework in which factorlasso is deployed."
   - type: article
     authors:
       - given-names: Artur

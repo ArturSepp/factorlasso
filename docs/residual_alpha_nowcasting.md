@@ -176,5 +176,5 @@ python examples/docs/residual_alpha_nowcasting.py
 
 - Sepp, A., Hansen, E. H., and Kastenholz, M. (2027). Capital Market Assumptions and Strategic Asset
   Allocation Using Multi-Asset Tradable Factors. *The Journal of Portfolio Management*, forthcoming.
-  [SSRN preprint 6785958](https://ssrn.com/abstract=6785958).
+  [SSRN supplement 6785958](https://ssrn.com/abstract=6785958).
 - [factorlasso software citation](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
