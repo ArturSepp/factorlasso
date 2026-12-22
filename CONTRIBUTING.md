@@ -130,7 +130,7 @@ Keep generated output and pure verification source exports on C: as described in
 ```bash
 git clone https://github.com/ArturSepp/factorlasso.git
 cd factorlasso
-uv sync --locked --group test --group lint --extra docs
+uv sync --python 3.13 --locked --group test --group lint --extra docs
 uv run --no-sync pytest
 uv run --no-sync ruff check src/factorlasso tests examples
 uv run --no-sync python tools/check_docs.py --all
