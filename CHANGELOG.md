@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Require Docutils 0.23.1 or later to address CVE-2026-144963 and CVE-2026-144966.
+  Documentation builds use Python 3.13. Runtime Python support is unchanged.
+
 ## 1.4.2 — 2026-12-19
 
 - The PyPI README links to the release history and latest release notes.

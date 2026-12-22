@@ -53,15 +53,17 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Sphinx 9.2 supports patched Docutils and requires Python 3.13 for documentation.
 docs = [
+    "docutils>=0.23.1; python_version >= '3.13'",
     # CVXPY 1.8.0–1.9.2 reduced uninitialised buffers when inferring sum shapes.
     # Python 3.10 uses the unaffected 1.7 series.
     "cvxpy>=1.9.3; python_version >= '3.11'",
-    "sphinx>=6.0",
-    "furo>=2024.8.6",
-    "numpydoc>=1.5",
-    "myst-parser>=4.0",
-    "sphinxcontrib-mermaid>=1.0",
+    "sphinx>=9.2; python_version >= '3.13'",
+    "furo>=2024.8.6; python_version >= '3.13'",
+    "numpydoc>=1.5; python_version >= '3.13'",
+    "myst-parser>=5.2.1; python_version >= '3.13'",
+    "sphinxcontrib-mermaid>=1.0; python_version >= '3.13'",
 ]
 # Dependencies for the in-repo simulation harness
 # (``papers/jss_2026/simulations/`` directory).

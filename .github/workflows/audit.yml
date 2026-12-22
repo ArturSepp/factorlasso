@@ -50,15 +50,19 @@ jobs:
     continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Resolve latest and locked optional-extra trees
         run: |
-          uv pip compile --all-extras --python-version 3.12 --quiet \
+          uv pip compile --all-extras --python-version ${{ matrix.python-version }} --quiet \
             pyproject.toml -o "$RUNNER_TEMP/optional-latest.txt"
           uv export --locked --all-extras --no-default-groups --no-emit-project --quiet \
             --format requirements-txt -o "$RUNNER_TEMP/optional-locked.txt"
