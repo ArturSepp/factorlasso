@@ -2,7 +2,6 @@
 
 from itertools import permutations
 
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -79,7 +78,7 @@ def _hungarian(panel: RollingFactorCovarData) -> RiskClusterReport:
 
 def test_hungarian_end_to_end_and_report_views(
         persistent_panel: RollingFactorCovarData) -> None:
-    """Hungarian tracking produces stable panels, labels, tables, and figures."""
+    """Hungarian tracking produces stable panels, labels, and tables."""
     report = _hungarian(persistent_panel)
 
     assert report.relabel.shape == (12, 3)
@@ -121,6 +120,11 @@ def test_hungarian_end_to_end_and_report_views(
         "classification", "membership_panel", "lineage", "transitions", "relabel"
     }
 
+
+def test_hungarian_report_figures(persistent_panel: RollingFactorCovarData) -> None:
+    """Verify both charts separately so numerical checks run without plotting extras."""
+    plt = pytest.importorskip("matplotlib.pyplot")
+    report = _hungarian(persistent_panel)
     figures = report.to_figures()
     assert len(figures) == 2
     for figure in figures:
@@ -130,6 +134,7 @@ def test_hungarian_end_to_end_and_report_views(
 def test_run_report_wrapper_returns_figures_and_tables(
         persistent_panel: RollingFactorCovarData) -> None:
     """The public convenience wrapper returns the same two report artifact groups."""
+    plt = pytest.importorskip("matplotlib.pyplot")
     figures, tables = run_cluster_lineage_report(persistent_panel, method="hungarian")
     assert len(figures) == 2
     assert "classification" in tables
