@@ -2,6 +2,7 @@
 
 No fitted estimator defaults are changed. All panels and distribution parameters are deterministic.
 """
+from enum import Enum
 import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import minimize
@@ -33,8 +34,14 @@ def reverse_conditioning_risk(beta, gate_mean, fit_sd, gate_sd, correlation, thr
             + quad(integrand, split, np.inf, epsabs=2e-11, epsrel=2e-11)[0])
 
 
-def main():
+class Locals(Enum):
+    CONDITIONAL_POOLED_SIGNS_THEORY = 1
+
+
+def run_local(local: Locals):
     """Verify the geometry, exact scalar identities and reverse-conditioning risk."""
+    if local is not Locals.CONDITIONAL_POOLED_SIGNS_THEORY:
+        raise ValueError(f'Unknown local case: {local}')
     t = np.arange(60)
     orthogonal = np.column_stack([np.cos(2*np.pi*t/60), np.sin(2*np.pi*t/60)])
     orthogonal *= np.sqrt(2)
@@ -123,4 +130,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_local(local=Locals.CONDITIONAL_POOLED_SIGNS_THEORY)

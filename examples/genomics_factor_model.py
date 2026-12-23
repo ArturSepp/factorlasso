@@ -15,6 +15,7 @@ The same methodology applies to any multi-output regression problem
 where domain knowledge constrains coefficient signs.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -24,7 +25,13 @@ from factorlasso import (
 )
 
 
-def main():
+class Locals(Enum):
+    GENOMICS_FACTOR_MODEL = 1
+
+
+def run_local(local: Locals):
+    if local is not Locals.GENOMICS_FACTOR_MODEL:
+        raise ValueError(f'Unknown local case: {local}')
     np.random.seed(123)
 
     # --- 1. Simulate pathway-driven gene expression ---
@@ -113,4 +120,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_local(local=Locals.GENOMICS_FACTOR_MODEL)

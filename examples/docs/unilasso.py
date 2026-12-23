@@ -13,6 +13,7 @@ coordinate-descent solution and compares three settings of the two UniLasso opti
 data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -100,7 +101,13 @@ def settings_path(x: pd.DataFrame, y: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def main() -> None:
+class Locals(Enum):
+    UNILASSO = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.UNILASSO:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
     truth = true_loadings()
     slopes = univariate_slopes(x, y)
@@ -160,5 +167,5 @@ def main() -> None:
     assert (path.loc[path["setting"] != "signs free", "f2"].abs() < 1e-6).all()
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.UNILASSO)

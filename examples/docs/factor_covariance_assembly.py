@@ -17,6 +17,7 @@ snapshots, and the stored cluster metadata against the SciPy linkage it came fro
 Synthetic data, fixed seed, no network, no files written. Solver: CVXPY with CLARABEL.
 """
 
+from enum import Enum
 from dataclasses import replace
 
 import numpy as np
@@ -178,8 +179,14 @@ def compare_covariance_horizons() -> None:
           f" + annual residual 0.01 = {total.iat[0, 0]:.8f} annual")
 
 
-def main() -> None:
+class Locals(Enum):
+    FACTOR_COVARIANCE_ASSEMBLY = 1
+
+
+def run_local(local: Locals) -> None:
     """Run the example, verify each quoted number independently, and print the summary."""
+    if local is not Locals.FACTOR_COVARIANCE_ASSEMBLY:
+        raise ValueError(f'Unknown local case: {local}')
     compare_covariance_horizons()
     x, y = make_panel(n_obs=120)
     model, covar_data = estimate_covar_data(x, y)
@@ -278,5 +285,5 @@ def main() -> None:
     print(study.round(4).to_string())
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.FACTOR_COVARIANCE_ASSEMBLY)

@@ -22,6 +22,7 @@ Conditional HCGL is illustrated at a fixed penalty, separately from selection.
 Synthetic data, fixed seed, no network, no files written. Solver: CVXPY with CLARABEL.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass
@@ -401,8 +402,14 @@ def penalty_path(x: pd.DataFrame, y: pd.DataFrame) -> tuple[pd.DataFrame, pd.Dat
     return summary, pd.DataFrame(loadings).T.rename_axis("reg_lambda")
 
 
-def main() -> None:
+class Locals(Enum):
+    SPARSE_FACTOR_MODEL = 1
+
+
+def run_local(local: Locals) -> None:
     """Run the example, verify each quoted number independently, and print the summary."""
+    if local is not Locals.SPARSE_FACTOR_MODEL:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
     x_train, y_train = x.iloc[:N_TRAIN], y.iloc[:N_TRAIN]
     check_ridge_reference(x_train, y_train)
@@ -490,5 +497,5 @@ def main() -> None:
     check_forecast_recipe(x, y)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.SPARSE_FACTOR_MODEL)

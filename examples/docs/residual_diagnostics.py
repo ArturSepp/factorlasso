@@ -15,6 +15,7 @@ sphericity statistic from a direct sum over ``numpy.corrcoef``, the leading comp
 Synthetic data, fixed seed, no network, no files written. Solver: CVXPY with CLARABEL.
 """
 
+from enum import Enum
 import itertools
 
 import numpy as np
@@ -131,8 +132,14 @@ def partition_shares(
     return pd.DataFrame(columns)
 
 
-def main() -> None:
+class Locals(Enum):
+    RESIDUAL_DIAGNOSTICS = 1
+
+
+def run_local(local: Locals) -> None:
     """Run the example, verify each quoted number independently, and print the summary."""
+    if local is not Locals.RESIDUAL_DIAGNOSTICS:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
     n_series = y.shape[1]
     n_pairs = n_series * (n_series - 1) // 2
@@ -247,5 +254,5 @@ def main() -> None:
     assert abs(means["withheld, shuffled"]) < 0.06                     # quoted: 0.04
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.RESIDUAL_DIAGNOSTICS)

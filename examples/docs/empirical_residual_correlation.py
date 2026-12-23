@@ -8,6 +8,7 @@ D = S [(1 - rho) I + rho R] S for rho in {0, 0.5, 1}. The script also exercises 
 date and preservation of incomplete per-asset periods as NaNs. Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -86,7 +87,13 @@ def block_portfolio_vol(blocks: dict) -> dict:
             for rho, block in blocks.items()}
 
 
-def main() -> None:
+class Locals(Enum):
+    EMPIRICAL_RESIDUAL_CORRELATION = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.EMPIRICAL_RESIDUAL_CORRELATION:
+        raise ValueError(f'Unknown local case: {local}')
     residuals, metadata = make_residuals()
     prepared = estimate(residuals, metadata)
 
@@ -171,5 +178,5 @@ def main() -> None:
     assert [round(100 * portfolio[rho], 2) for rho in RHOS] == [5.2, 6.84, 8.15]
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.EMPIRICAL_RESIDUAL_CORRELATION)

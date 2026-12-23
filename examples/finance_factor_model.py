@@ -14,6 +14,7 @@ This mirrors the methodology from:
     Tactical Asset Allocation for Multi-Asset Portfolios", JPM 52(4).
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -27,8 +28,14 @@ from factorlasso import (
 )
 
 
-def main():
+class Locals(Enum):
+    FINANCE_FACTOR_MODEL = 1
+
+
+def run_local(local: Locals):
     # --- 1. Generate synthetic factor returns and asset returns ---
+    if local is not Locals.FINANCE_FACTOR_MODEL:
+        raise ValueError(f'Unknown local case: {local}')
     np.random.seed(2026)
     T = 260  # ~5 years of weekly data
     factor_names = ['Equity', 'Rates', 'Credit', 'Commodity']
@@ -118,4 +125,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_local(local=Locals.FINANCE_FACTOR_MODEL)

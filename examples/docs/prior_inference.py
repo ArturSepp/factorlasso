@@ -1,4 +1,5 @@
 """Offline example of optional prior inference and limiting-risk diagnostics."""
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -53,6 +54,16 @@ def run_example():
     return radius, full, adaptive
 
 
-if __name__ == '__main__':
+class Locals(Enum):
+    PRIOR_INFERENCE = 1
+
+
+def run_local(local: Locals):
+    if local is not Locals.PRIOR_INFERENCE:
+        raise ValueError(f'Unknown local case: {local}')
     run_example()
     print('Prior SE parity, Gaussian/AR intervals and limiting-risk checks passed.')
+
+
+if __name__ == '__main__':
+    run_local(local=Locals.PRIOR_INFERENCE)

@@ -6,6 +6,7 @@ are close to ordinary least squares on the same demeaned arrays at the small pen
 It needs no network, data file, plotting backend or sibling package.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -32,7 +33,13 @@ def check_fit_contract(x: pd.DataFrame, y: pd.DataFrame) -> None:
     assert model.x_ is fitted_x and model.y_ is fitted_y
 
 
-def main() -> None:
+class Locals(Enum):
+    GETTING_STARTED = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.GETTING_STARTED:
+        raise ValueError(f'Unknown local case: {local}')
     rng = np.random.default_rng(7)
     x = pd.DataFrame(rng.normal(size=(120, 3)), columns=["growth", "rates", "inflation"])
     beta = np.array(
@@ -76,5 +83,5 @@ def main() -> None:
     check_fit_contract(x, y)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.GETTING_STARTED)

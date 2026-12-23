@@ -9,6 +9,7 @@ projection on the loadings, its residual alpha, and the split of the squared Sha
 Synthetic data; the premia and adjustments are illustrative, not the paper's.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -72,7 +73,13 @@ def audit(m: pd.Series, betas: pd.DataFrame, residual_var: pd.Series) -> dict:
             "sr2_alpha": float(alpha @ (d_inv * alpha))}
 
 
-def main() -> None:
+class Locals(Enum):
+    APP_PORTFOLIO_RISK_MODELS = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.APP_PORTFOLIO_RISK_MODELS:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_returns()
     snapshot = risk_model(x, y)
     betas = snapshot.y_betas
@@ -127,5 +134,5 @@ def main() -> None:
     assert [round(ceiling, 3), round(achievable, 3)] == [0.142, 0.137]
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.APP_PORTFOLIO_RISK_MODELS)

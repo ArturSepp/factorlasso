@@ -1,4 +1,5 @@
 """Correlated partial pooling, checked against independent one-dimensional integration."""
+from enum import Enum
 import numpy as np
 import pandas as pd
 from scipy.integrate import quad
@@ -7,8 +8,14 @@ from scipy.stats import halfnorm, multivariate_normal
 from factorlasso import pool_gaussian_means
 
 
-def main():
+class Locals(Enum):
+    HIERARCHICAL_POOLING = 1
+
+
+def run_local(local: Locals):
     """Integrate a synthetic hierarchy and verify its dispersion mean independently."""
+    if local is not Locals.HIERARCHICAL_POOLING:
+        raise ValueError(f'Unknown local case: {local}')
     ids = pd.Index(['A', 'B', 'C', 'D'])
     means = pd.Series([.02, -.01, .04, .00], index=ids)
     covariance = pd.DataFrame(.0002*np.eye(4)+.0001*np.ones((4, 4)),
@@ -58,4 +65,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_local(local=Locals.HIERARCHICAL_POOLING)

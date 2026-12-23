@@ -18,6 +18,7 @@ response's own window. The data are synthetic decimal monthly returns with zero 
 with ``demean=False``.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -98,8 +99,14 @@ def shrinkage_by_history(x: pd.DataFrame, y: pd.DataFrame, span: float | None) -
     return pd.DataFrame(rows).set_index("history_months")
 
 
-def main() -> None:
+class Locals(Enum):
+    EWMA_WEIGHTING_AND_RAGGED_HISTORIES = 1
+
+
+def run_local(local: Locals) -> None:
     # --- 1. EWMA conventions --------------------------------------------------------------------
+    if local is not Locals.EWMA_WEIGHTING_AND_RAGGED_HISTORIES:
+        raise ValueError(f'Unknown local case: {local}')
     for span in SPANS:
         lam = decay(span)
         half_life = np.log(0.5) / np.log(lam)
@@ -165,5 +172,5 @@ def main() -> None:
     assert round(decay(FIT_SPAN) ** 120, 2) == 0.02
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.EWMA_WEIGHTING_AND_RAGGED_HISTORIES)

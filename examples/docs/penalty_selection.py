@@ -7,6 +7,7 @@ the diagonality of held-out residuals (``LassoModelDiagonalityCV``). The script 
 the path solver reproduces per-penalty solves. Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -127,7 +128,13 @@ def check_path_state(x: pd.DataFrame, y: pd.DataFrame) -> None:
     pd.testing.assert_frame_equal(base.coef_, coefficients)
 
 
-def main() -> None:
+class Locals(Enum):
+    PENALTY_SELECTION = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.PENALTY_SELECTION:
+        raise ValueError(f'Unknown local case: {local}')
     curves = {name: selection_curves(*make_panel(omitted))
               for name, omitted in (("complete", False), ("omitted factor", True))}
     for name, table in curves.items():
@@ -172,5 +179,5 @@ def main() -> None:
     check_path_state(x, y)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.PENALTY_SELECTION)

@@ -9,6 +9,7 @@ rolling partitions against a direct fit and the smoother updates against their f
 Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -108,7 +109,13 @@ def churn_over_panels() -> pd.DataFrame:
     return pd.DataFrame(rows).groupby("smoother", sort=False).mean().drop(columns="panel")
 
 
-def main() -> None:
+class Locals(Enum):
+    ROLLING_CLUSTER_SMOOTHING = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.ROLLING_CLUSTER_SMOOTHING:
+        raise ValueError(f'Unknown local case: {local}')
     y = make_panel()
     results = {name: rolling_partitions(y, name) for name in SMOOTHERS}
 
@@ -165,5 +172,5 @@ def main() -> None:
     assert np.isclose(1.0 - (1.0 - 2.0 / (SPAN + 1.0)), 2.0 / 37.0)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.ROLLING_CLUSTER_SMOOTHING)

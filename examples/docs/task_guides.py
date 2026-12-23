@@ -7,6 +7,7 @@ rolling partitions ignore later data, and the covariance container assembles
 B Sigma_F B' + D. The articles linked from the page explain each step in depth.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -101,7 +102,13 @@ def assembled_covariance() -> tuple[pd.DataFrame, np.ndarray]:
     return snapshot.get_y_covar(), independent
 
 
-def main() -> None:
+class Locals(Enum):
+    TASK_GUIDES = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.TASK_GUIDES:
+        raise ValueError(f'Unknown local case: {local}')
     model, x, y, signs = constrained_fit()
     coef = model.coef_
     assert coef.shape == (3, 2) and model.valid_mask_.shape == (79, 3)
@@ -125,5 +132,5 @@ def main() -> None:
     assert np.allclose(assembled, assembled.T)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.TASK_GUIDES)

@@ -11,6 +11,7 @@ normal-reference value 2 * Phi(-tau); and the signs derived inside ``LassoModel.
 standalone function on the same demeaned arrays.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -178,7 +179,13 @@ def check_native_conditional_gate(x, y, clusters):
     pd.testing.assert_frame_equal(legacy.derived_signs_, sign_guided.derived_signs_)
 
 
-def main() -> None:
+class Locals(Enum):
+    GATED_CLUSTER_POOLED_SIGNS = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.GATED_CLUSTER_POOLED_SIGNS:
+        raise ValueError(f'Unknown local case: {local}')
     rng = np.random.default_rng(SEED)
     x, y, beta, clusters = make_panel(rng)
     check_conditional_gate(x, y, clusters)
@@ -248,5 +255,5 @@ def main() -> None:
         assert column_signs[index] != cluster_sign
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.GATED_CLUSTER_POOLED_SIGNS)

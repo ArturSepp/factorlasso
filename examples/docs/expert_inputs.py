@@ -1,6 +1,7 @@
 """Offline demonstration of named-set conditioning and peer loading budgets."""
 from __future__ import annotations
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -61,5 +62,15 @@ def run(*, display: bool = False) -> LassoModel:
     return model
 
 
+class Locals(Enum):
+    EXPERT_INPUTS = 1
+
+
+def run_local(local: Locals):
+    if local is not Locals.EXPERT_INPUTS:
+        raise ValueError(f'Unknown local case: {local}')
+    return run(display=True)
+
+
 if __name__ == '__main__':
-    run(display=True)
+    run_local(local=Locals.EXPERT_INPUTS)

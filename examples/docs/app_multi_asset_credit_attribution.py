@@ -12,6 +12,7 @@ penalty, and the prior matrix itself at a strong penalty. Data are synthetic dec
 returns with equal observation weights.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -105,7 +106,13 @@ def credit_path(x: pd.DataFrame, y: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(path, index=pd.Index(REG_LAMBDAS, name="reg_lambda"))
 
 
-def main() -> None:
+class Locals(Enum):
+    APP_MULTI_ASSET_CREDIT_ATTRIBUTION = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.APP_MULTI_ASSET_CREDIT_ATTRIBUTION:
+        raise ValueError(f'Unknown local case: {local}')
     x, y, beta = make_panel()
     path = credit_path(x, y)
     print(path.round(3))
@@ -152,5 +159,5 @@ def main() -> None:
     assert abs(equity["shrink-to-zero"] - 0.12) < 0.01
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.APP_MULTI_ASSET_CREDIT_ATTRIBUTION)

@@ -8,6 +8,7 @@ statistic against a direct count, the transforms against their formulas, and ``L
 against the stand-alone clustering function. Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -105,7 +106,13 @@ def block_correlations(y: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
-def main() -> None:
+class Locals(Enum):
+    CLUSTER_DISCOVERY = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.CLUSTER_DISCOVERY:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
 
     # --- the dependence measures: the shocks dominate Pearson, not ranks or co-movement counts --
@@ -165,5 +172,5 @@ def main() -> None:
                                                "b with c": [0.74, 0.2, 0.09]}
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.CLUSTER_DISCOVERY)

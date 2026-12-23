@@ -25,14 +25,21 @@ on the full dataset, and compares the CV-tuned model against an
 arbitrarily-chosen default and an over-regularised baseline.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
 from factorlasso import LassoModel, LassoModelCV
 
 
-def main():
+class Locals(Enum):
+    CV_LAMBDA_SELECTION = 1
+
+
+def run_local(local: Locals):
     # --- 1. Synthetic factor panel ---
+    if local is not Locals.CV_LAMBDA_SELECTION:
+        raise ValueError(f'Unknown local case: {local}')
     rng = np.random.default_rng(2026)
     T = 260  # ~5 years of weekly observations
     factor_names = ['Equity', 'Rates', 'Credit', 'Commodity']
@@ -113,4 +120,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_local(local=Locals.CV_LAMBDA_SELECTION)

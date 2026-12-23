@@ -9,6 +9,7 @@ definition, exercises its fail-closed rules, and compares the nowcast alpha with
 intercept of the fit as estimates of the next month's true alpha. Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -83,7 +84,13 @@ def rmse_by_group(errors: pd.DataFrame) -> pd.DataFrame:
     return np.sqrt(squared.groupby(groups, sort=False).mean())
 
 
-def main() -> None:
+class Locals(Enum):
+    RESIDUAL_ALPHA_NOWCASTING = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.RESIDUAL_ALPHA_NOWCASTING:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
 
     # --- the nowcast is the factor component plus the terminal EWMA of the residuals ----------
@@ -131,5 +138,5 @@ def main() -> None:
     assert round(10000 * 0.02 / np.sqrt(ALPHA_SPAN)) == 41      # EWMA noise, sigma / sqrt(span)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.RESIDUAL_ALPHA_NOWCASTING)

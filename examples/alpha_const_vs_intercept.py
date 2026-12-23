@@ -37,13 +37,20 @@ weighting, the weighted residual mean using ``α_const`` is identically
 zero.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
 from factorlasso import LassoModel, LassoModelType
 
 
-def main():
+class Locals(Enum):
+    ALPHA_CONST_VS_INTERCEPT = 1
+
+
+def run_local(local: Locals):
+    if local is not Locals.ALPHA_CONST_VS_INTERCEPT:
+        raise ValueError(f'Unknown local case: {local}')
     np.random.seed(2026)
     T, M = 200, 4
     factor_names = ['Equity', 'Rates', 'Credit', 'Commodity']
@@ -110,4 +117,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    run_local(local=Locals.ALPHA_CONST_VS_INTERCEPT)

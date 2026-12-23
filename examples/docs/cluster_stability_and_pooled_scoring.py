@@ -9,6 +9,7 @@ with and without stability pooling, checking the pooled score against its formul
 data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -94,7 +95,13 @@ def score(signal: pd.DataFrame, partitions: dict, weights: pd.DataFrame,
     )
 
 
-def main() -> None:
+class Locals(Enum):
+    CLUSTER_STABILITY_AND_POOLED_SCORING = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.CLUSTER_STABILITY_AND_POOLED_SCORING:
+        raise ValueError(f'Unknown local case: {local}')
     y = make_panel()
     partitions = rolling_partitions(y)
     stats = stability(partitions)
@@ -155,5 +162,5 @@ def main() -> None:
     assert change[NAMES[:12]].max() < 0.025
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.CLUSTER_STABILITY_AND_POOLED_SCORING)

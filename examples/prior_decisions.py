@@ -3,6 +3,7 @@
 Run with python examples/prior_decisions.py. Try changing REG_LAMBDA.
 The 32 rows are complete, equally weighted and centred. There is no annualisation.
 """
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -12,8 +13,14 @@ import factorlasso as fl
 REG_LAMBDA = 0.2
 
 
-def main():
+class Locals(Enum):
+    PRIOR_DECISIONS = 1
+
+
+def run_local(local: Locals):
     """Compare a plain fit, an automatic target, a named target and a hard zero."""
+    if local is not Locals.PRIOR_DECISIONS:
+        raise ValueError(f'Unknown local case: {local}')
     x = pd.DataFrame({"Market": [-1., -1., 1., 1.] * 8,
                       "Style": [-1., 1., -1., 1.] * 8})
     y = pd.DataFrame({"Fund": 0.8 * x.Market + 0.2 * x.Style})
@@ -49,5 +56,5 @@ def main():
     assert blocked.effective_beta_prior_.at["Fund", "Style"] == 0.
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.PRIOR_DECISIONS)

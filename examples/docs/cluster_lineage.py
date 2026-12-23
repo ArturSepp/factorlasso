@@ -9,6 +9,7 @@ the identities and the lineage events, and compares the joint matcher with the p
 one. Synthetic snapshots; no covariance is estimated.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -82,7 +83,13 @@ def derived_by_group(report: fl.RiskClusterReport) -> pd.DataFrame:
     return pd.DataFrame({name: panel[anchor] for name, anchor in anchors.items()})
 
 
-def main() -> None:
+class Locals(Enum):
+    CLUSTER_LINEAGE = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.CLUSTER_LINEAGE:
+        raise ValueError(f'Unknown local case: {local}')
     covar_data, raw = make_rolling()
     report = lineage(covar_data)
     tracks = derived_by_group(report)
@@ -135,5 +142,5 @@ def main() -> None:
     assert len(report.tracks) == 4 and len(lineage(covar_data, "hungarian").tracks) == 5
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.CLUSTER_LINEAGE)

@@ -14,6 +14,7 @@ quotes is asserted here against a reference computed a different way:
 The data are synthetic decimal monthly returns with equal weights (``span=None``).
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 from scipy.optimize import lsq_linear
@@ -81,7 +82,13 @@ def loading_paths(x: pd.DataFrame, y: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def main() -> None:
+class Locals(Enum):
+    PRIOR_TARGETS = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.PRIOR_TARGETS:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
 
     # --- centres -----------------------------------------------------------------------------
@@ -163,5 +170,5 @@ def main() -> None:
     assert np.isclose(blocked.effective_beta_prior_.loc["linker", "rates"], joint_ols[0])
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.PRIOR_TARGETS)

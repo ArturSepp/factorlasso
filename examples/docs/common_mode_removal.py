@@ -9,6 +9,7 @@ away a sector instead. The script checks the transform against its formula and s
 volatility. Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -71,7 +72,13 @@ def recovery_by_market_vol() -> pd.DataFrame:
     return pd.DataFrame(rows).T.rename_axis("market_vol")
 
 
-def main() -> None:
+class Locals(Enum):
+    COMMON_MODE_REMOVAL = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.COMMON_MODE_REMOVAL:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
 
     # --- the transform is the documented rank-one deflation, restandardised --------------------
@@ -118,5 +125,5 @@ def main() -> None:
         3.1, 2.9, 1.32]
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.COMMON_MODE_REMOVAL)

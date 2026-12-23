@@ -5,6 +5,7 @@ packages are needed. The zero-penalty case is checked against independent least
 squares, and diagnostics against direct original-unit residual calculations.
 """
 
+from enum import Enum
 from io import StringIO
 
 import numpy as np
@@ -86,8 +87,14 @@ def complete_estimator() -> tuple[LassoModel, dict, dict]:
     return model, tables, metadata
 
 
-def main() -> None:
+class Locals(Enum):
+    COMPLETED_ESTIMATOR = 1
+
+
+def run_local(local: Locals) -> None:
     """Inspect a complete numerical object without constructing a portfolio or report."""
+    if local is not Locals.COMPLETED_ESTIMATOR:
+        raise ValueError(f'Unknown local case: {local}')
     model, tables, metadata = complete_estimator()
     print(model.summary())
     print("Training cutoff:", metadata["training_cutoff"])
@@ -96,5 +103,5 @@ def main() -> None:
     print(tables["diagnostics"].to_string())
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.COMPLETED_ESTIMATOR)

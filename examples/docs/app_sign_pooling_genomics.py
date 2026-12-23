@@ -6,6 +6,7 @@ with a final-merge cut, fits HCGL with the date-score gate, and checks the poole
 and slopes against a direct calculation. No yeast data or archived outputs are read.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import fcluster, linkage
@@ -36,7 +37,13 @@ def training_partition(y: pd.DataFrame) -> pd.Series:
     return pd.Series(labels, index=y.columns, name="cluster")
 
 
-def main() -> None:
+class Locals(Enum):
+    APP_SIGN_POOLING_GENOMICS = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.APP_SIGN_POOLING_GENOMICS:
+        raise ValueError(f'Unknown local case: {local}')
     rng = np.random.default_rng(SEED)
     x_raw = pd.DataFrame(rng.normal(size=(100, 6)), columns=[f"marker_{j}" for j in range(6)])
     beta = np.zeros((8, 6))
@@ -82,5 +89,5 @@ def main() -> None:
     print("Synthetic date-score HCGL configuration and direct gate reference passed.")
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.APP_SIGN_POOLING_GENOMICS)

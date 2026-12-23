@@ -15,6 +15,7 @@ the whole block (group LASSO) or separately to its positive and negative parts (
 LASSO). The script checks the solver against these closed forms. Synthetic data.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -123,8 +124,14 @@ def check_estimator_groups(x: pd.DataFrame, y: pd.DataFrame, reference: pd.DataF
         raise AssertionError("The clustered cooperative mode must reject external_clusters")
 
 
-def main() -> None:
+class Locals(Enum):
+    COOPERATIVE_LASSO = 1
+
+
+def run_local(local: Locals) -> None:
     # --- the penalty: coherent blocks pay their norm, mixed blocks pay more --------------------
+    if local is not Locals.COOPERATIVE_LASSO:
+        raise ValueError(f'Unknown local case: {local}')
     coherent, mixed = np.array([0.6, 0.8]), np.array([0.6, -0.8])
     assert np.isclose(cooperative_penalty(coherent), np.linalg.norm(coherent))
     assert cooperative_penalty(mixed) > np.linalg.norm(mixed)
@@ -174,5 +181,5 @@ def main() -> None:
                                                                                           0.644]
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.COOPERATIVE_LASSO)

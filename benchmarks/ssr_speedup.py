@@ -28,6 +28,8 @@ estimation the ratio spans roughly one to two orders of magnitude.
 """
 from __future__ import annotations
 
+from enum import Enum
+import sys
 import argparse
 import time
 
@@ -97,7 +99,7 @@ def bench(sizes: list[tuple[int, int, int]], repeats: int) -> None:
               f"{mat / cf:>8.1f}x")
 
 
-def main(argv: list[str] | None = None) -> int:
+def _cli_options(argv=None):
     parser = argparse.ArgumentParser(description="SSR closed-form speedup benchmark.")
     parser.add_argument(
         "--repeats", type=int, default=15,
@@ -108,7 +110,25 @@ def main(argv: list[str] | None = None) -> int:
         help="Panel sizes as T,N,M triples (e.g. 50,120,9). Defaults to a "
         "sweep across the multi-asset CMA regime.",
     )
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
+
+
+class Locals(Enum):
+    SSR_SPEEDUP = 1
+
+
+def run_local(local: Locals, *, options=None) -> int:
+    if local is not Locals.SSR_SPEEDUP:
+        raise ValueError(f'Unknown local case: {local}')
+    if options is not None:
+        args = options
+    elif __name__ == '__main__' and len(sys.argv) > 1:
+        args = _cli_options()
+    else:
+        args = argparse.Namespace(
+            repeats=15,
+            sizes=None,
+        )
 
     if args.sizes:
         sizes = [tuple(int(v) for v in s.split(",")) for s in args.sizes]
@@ -124,5 +144,5 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__ == '__main__':
+    run_local(local=Locals.SSR_SPEEDUP)

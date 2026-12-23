@@ -16,6 +16,7 @@ Independent references:
 The data are synthetic decimal monthly returns with equal weights.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -83,7 +84,13 @@ def error_summary(model: fl.LassoModel) -> dict:
     }
 
 
-def main() -> None:
+class Locals(Enum):
+    ADAPTIVE_PENALTY_WEIGHTS = 1
+
+
+def run_local(local: Locals) -> None:
+    if local is not Locals.ADAPTIVE_PENALTY_WEIGHTS:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
     plain, adaptive = fit(x, y, adaptive=False), fit(x, y, adaptive=True)
 
@@ -137,5 +144,5 @@ def main() -> None:
     assert round(float(weights.to_numpy().min()), 2) == 0.94
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.ADAPTIVE_PENALTY_WEIGHTS)

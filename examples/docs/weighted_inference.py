@@ -1,4 +1,5 @@
 """Offline weighted regression and mean inference with independent covariance checks."""
+from enum import Enum
 import numpy as np
 import pandas as pd
 from scipy.stats import chi2, norm, t as student_t
@@ -256,7 +257,13 @@ def compare_dependence():
     print("Issuer A's January and March Equity contributions reinforce each other within A.")
 
 
-if __name__ == '__main__':
+class Locals(Enum):
+    WEIGHTED_INFERENCE = 1
+
+
+def run_local(local: Locals):
+    if local is not Locals.WEIGHTED_INFERENCE:
+        raise ValueError(f'Unknown local case: {local}')
     compare_dependence()
     check_joint_hac_targets()
     check_scalar_intervals()
@@ -264,3 +271,7 @@ if __name__ == '__main__':
     compare_standard_errors()
     run_example()
     print('Classical/HC/HAC, weighted regression, mean and calibration checks passed.')
+
+
+if __name__ == '__main__':
+    run_local(local=Locals.WEIGHTED_INFERENCE)

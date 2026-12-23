@@ -4,14 +4,21 @@ Synthetic monthly log returns; span 36 observations, warmup 12, no annualisation
 The prior is per response, with an intercept, on original return observations.
 An independent weighted-design least-squares fit checks the marginal slopes.
 """
+from enum import Enum
 import numpy as np
 import pandas as pd
 
 from factorlasso import LassoModel, LassoModelType
 
 
-def main():
+class Locals(Enum):
+    OLS_PRIOR = 1
+
+
+def run_local(local: Locals):
     """Fit a clustered model and inspect selected versus admissible priors."""
+    if local is not Locals.OLS_PRIOR:
+        raise ValueError(f'Unknown local case: {local}')
     rng = np.random.default_rng(290)
     index = pd.date_range("2016-01-31", periods=100, freq="ME")
     x = pd.DataFrame(.02 * rng.normal(size=(100, 3)), index=index,
@@ -60,5 +67,5 @@ def main():
     print(model.effective_beta_prior_.round(3).to_string())
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.OLS_PRIOR)

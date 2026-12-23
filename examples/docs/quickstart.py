@@ -15,6 +15,7 @@ summary values are printed for the running platform rather than pinned to one re
 Synthetic data, fixed seed, no network, no files written. Solver: CVXPY with CLARABEL.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 
@@ -130,8 +131,14 @@ def relative_error(estimate: np.ndarray, truth: np.ndarray) -> float:
     return float(np.linalg.norm(estimate - truth) / np.linalg.norm(truth))
 
 
-def main() -> None:
+class Locals(Enum):
+    QUICKSTART = 1
+
+
+def run_local(local: Locals) -> None:
     """Run the quickstart, verify each quoted number independently, and print the summary."""
+    if local is not Locals.QUICKSTART:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
 
     # --- 1. Penalty selection: the chosen penalty maximises the mean held-out R-squared ---
@@ -207,5 +214,5 @@ def main() -> None:
     print(vols.round(3).to_string())
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.QUICKSTART)

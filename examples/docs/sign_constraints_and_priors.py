@@ -16,6 +16,7 @@ reported sign matrix against the one supplied.
 Synthetic data, fixed seed, no network, no files written. Solver: CVXPY with CLARABEL.
 """
 
+from enum import Enum
 import numpy as np
 import pandas as pd
 from scipy.optimize import lsq_linear
@@ -162,8 +163,14 @@ def sampling_comparison(n_panels: int = N_PANELS) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def main() -> None:
+class Locals(Enum):
+    SIGN_CONSTRAINTS_AND_PRIORS = 1
+
+
+def run_local(local: Locals) -> None:
     """Run the example, verify each quoted number independently, and print the summary."""
+    if local is not Locals.SIGN_CONSTRAINTS_AND_PRIORS:
+        raise ValueError(f'Unknown local case: {local}')
     x, y = make_panel()
     models = {name: fit(x, y) for name, fit in ESTIMATORS.items()}
     free, signed, centred = (models[name].coef_.to_numpy() for name in ESTIMATORS)
@@ -241,5 +248,5 @@ def main() -> None:
           .loc[list(ESTIMATORS)].round(3).to_string())
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.SIGN_CONSTRAINTS_AND_PRIORS)
