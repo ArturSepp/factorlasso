@@ -5,6 +5,8 @@
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
+[Publications and BibTeX](https://artursepp.github.io/ArturSepp/publications/?utm_source=github&utm_medium=readme&utm_campaign=factorlasso&utm_content=publications) · [Research, talks and slides](https://artursepp.com/research/?utm_source=github&utm_medium=readme&utm_campaign=factorlasso&utm_content=research)
+
 **FactorLasso fits sparse multi-output regressions and factor models in Python.**
 Use `LassoModel` to estimate how multiple responses depend on a common set of factors.
 You can constrain individual loadings, shrink them towards prior values or select factors
