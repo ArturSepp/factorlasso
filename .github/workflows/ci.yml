@@ -92,7 +92,7 @@ jobs:
         uv run --no-project python -c "import glob, tarfile, zipfile;
         wheel = glob.glob('dist/*.whl')[0]; sdist = glob.glob('dist/*.tar.gz')[0];
         wheel_names = zipfile.ZipFile(wheel).namelist(); sdist_names = tarfile.open(sdist).getnames();
-        forbidden = {'agents', '.claude', 'papers', 'examples', 'benchmarks'};
+        forbidden = {'agents', '.claude', 'papers', 'projects', 'examples', 'benchmarks'};
         assert 'factorlasso/__init__.py' in wheel_names;
         assert any(name.endswith('/src/factorlasso/__init__.py') for name in sdist_names);
         assert not any('tests' in name.split('/') for name in wheel_names);

@@ -1,5 +1,9 @@
 # Paper workspaces
 
+This contract covers manuscripts with a venue. Work before a venue belongs in
+the untracked `projects/` folder. Repository tests do not import from `papers/`
+or `projects/`. Each workspace keeps its tests in `replication/tests/`.
+
 This is FactorLasso's paper-workspace contract. Root AGENTS.md controls the
 external Python environment, numerical invariants and C-local runtime workspace.
 

@@ -173,6 +173,9 @@ not authorise adding those dependencies to core or importing them at package roo
 
 ## Paper publication policy (FL override)
 
+Follow `$oss-quant-stack` A7 for the distinction between manuscripts with a venue
+and work in `projects/`, and for the boundary between repository and workspace tests.
+
 Read `papers/AGENTS.md` before working in a paper workspace. All paper workspaces,
 including `papers/sign_pooling_2026/`, are local and ignored. Only the paper policy
 and availability index are tracked. Public docs must not embed or link workspace
@@ -212,6 +215,7 @@ tools/                        check_docs.py, docs_inventory.json, docs_analytics
 benchmarks/                   performance benchmarks
 papers/jss_2026/              local-only JSS workspace (ignored)
 papers/sign_pooling_2026/     local-only sign-pooling paper and active replication (ignored)
+projects/                     untracked working papers and research projects; never staged
 agents/                       local, git-ignored roadmaps, audits and reports
 COMPARISON.md                 empirical comparison against competing packages
 COMPATIBILITY.md              scikit-learn compatibility notes
