@@ -5,7 +5,7 @@ Credit and Equity returns are 0.84 correlated. Shrink-to-zero penalties then mov
 exposure of bond funds into Equity, while a penalty centred on economic credit priors keeps it.
 This script builds the paper's production configuration on a small synthetic panel with the same
 collinearity and asserts that mechanism. It does not reproduce the paper's numbers, which come
-from the calibrated 102-fund design and the frozen market panel of ``papers/jss_2026``.
+from the calibrated 102-fund design and the frozen market panel of ``projects/jss_2026``.
 
 Independent references: ordinary least squares with ``numpy.linalg.lstsq`` at a vanishing
 penalty, and the prior matrix itself at a strong penalty. Data are synthetic decimal monthly

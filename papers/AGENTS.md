@@ -63,8 +63,8 @@ tests live in `replication/tests/test_*.py`; core tests remain in root `tests/`.
   dependencies and record when historical figure provenance is unknown. Ignored
   material requires private backup/version history outside Git. Untracking does
   not erase existing Git history; history rewrites are a separate decision.
-- Keep local JSS and prior-targets layouts intact during this adoption. Do not
-  reorganize their mixed historical content without identifying each file's role.
+- The local JSS workspace is in `projects/jss_2026/`. Preserve its internal
+  layout and the prior-targets layouts until each historical file's role is clear.
 
 ## Verification
 

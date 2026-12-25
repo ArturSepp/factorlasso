@@ -213,9 +213,9 @@ examples/                     runnable examples; examples/docs/ holds the articl
 tools/                        check_docs.py, docs_inventory.json, docs_analytics/ (exhibit registry),
                               api_contract.py (importable API contract)
 benchmarks/                   performance benchmarks
-papers/jss_2026/              local-only JSS workspace (ignored)
 papers/sign_pooling_2026/     local-only sign-pooling paper and active replication (ignored)
 projects/                     untracked working papers and research projects; never staged
+projects/jss_2026/            local JSS workspace (ignored)
 agents/                       local, git-ignored roadmaps, audits and reports
 COMPARISON.md                 empirical comparison against competing packages
 COMPATIBILITY.md              scikit-learn compatibility notes
@@ -393,7 +393,8 @@ command passes; its out-of-scope list is binding.
 
 `papers/sign_pooling_2026/` is the private forecasting revision workspace; its README
 separates the working revision from archived source snapshots. The JSS manuscript
-and simulation harness remain in the ignored local `papers/jss_2026/` workspace. Numbers in the paper, in `COMPARISON.md`, and in the JSS submission must
+and simulation harness are in the local `projects/jss_2026/` workspace.
+Numbers in the paper, in `COMPARISON.md`, and in the JSS submission must
 reproduce exactly. Any change to estimator internals, cross-validation, or covariance
 assembly requires re-running the replication scripts and diffing the output against the
 published tables. Report differences rather than updating the tables to match new

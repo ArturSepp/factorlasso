@@ -11,10 +11,11 @@ tree in Git. Only this availability index and the paper policy are tracked.
 | Workspace | Availability |
 |---|---|
 | `sign_pooling_2026` | Forecasting manuscript and active replication retained locally and ignored; obsolete code preserved in a verified private backup |
-| `jss_2026` | Entire workspace retained locally and ignored |
 | `exposure_budget_floor_2026` | Current draft and analytical replication retained locally and ignored; OP's local `data_export_for_exposure_budget_floor_2026` supplies static production CMA inputs |
 | Former `prior_targets_2026` workspaces | Removed from the active FL and OP trees; historical material retained in verified external backups |
 | Other or future papers | Local and ignored until explicitly approved |
+
+The JSS workspace is a local project under `projects/jss_2026/`.
 
 Each paper uses `paper/`, `drafts/`, `presentations/`, `private/`, `replication/`
 and `agents/` as needed. Local directories are not represented by tracked

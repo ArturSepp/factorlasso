@@ -66,7 +66,7 @@ docs = [
     "sphinxcontrib-mermaid>=1.0; python_version >= '3.13'",
 ]
 # Dependencies for the in-repo simulation harness
-# (``papers/jss_2026/simulations/`` directory).
+# (``projects/jss_2026/simulations/`` directory).
 # Not required by the published wheel; install with::
 #
 #     pip install factorlasso[simulations]
