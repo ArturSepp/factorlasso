@@ -7,6 +7,7 @@ import pandas as pd
 import pytest
 
 from factorlasso import LassoModel, LassoModelCV, LassoModelDiagonalityCV, LassoModelType
+from factorlasso.linear_model._settings import coerce_score_inputs
 from factorlasso.linear_model._solvers.cooperative import solve_cooperative_group_lasso_cvx_problem
 from factorlasso.linear_model._solvers.group_lasso import solve_group_lasso_cvx_problem
 from factorlasso.linear_model._solvers.lasso import solve_lasso_cvx_problem
@@ -159,6 +160,16 @@ def test_selector_array_scores_keep_fitted_labels(selector: type) -> None:
     fitted = selector(lambdas=[1e-4], n_splits=3).fit(x.to_numpy(), y)
     assert fitted.best_model_.x_.index.equals(y.index)
     labelled = selector(lambdas=[1e-4], n_splits=3).fit(x, y)
-    assert labelled.score(x.to_numpy(), y) == labelled.score(x, y)
-    assert labelled.score(x, y.to_numpy()) == labelled.score(x, y)
-    assert labelled.score(x.to_numpy(), y.to_numpy()) == labelled.score(x, y)
+    expected = labelled.score(x, y)
+    assert np.isfinite(expected)
+    for raw_x, raw_y in [(x.to_numpy(), y), (x, y.to_numpy()), (x.to_numpy(), y.to_numpy())]:
+        aligned_x, aligned_y = coerce_score_inputs(raw_x, raw_y, labelled.best_model_.coef_)
+        both_arrays = isinstance(raw_x, np.ndarray) and isinstance(raw_y, np.ndarray)
+        pd.testing.assert_frame_equal(
+            aligned_x, x.reset_index(drop=True) if both_arrays else x, check_exact=True
+        )
+        pd.testing.assert_frame_equal(
+            aligned_y, y.reset_index(drop=True) if both_arrays else y, check_exact=True
+        )
+        # Residual correlations can round differently across array layouts on macOS.
+        np.testing.assert_array_max_ulp(labelled.score(raw_x, raw_y), expected, maxulp=8)

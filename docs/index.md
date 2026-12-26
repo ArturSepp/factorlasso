@@ -33,16 +33,18 @@ explains the units, data shapes and sign conventions.
 
 ## What's new
 
-The version shortcut, [model guide](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/README.md),
-[prior guide](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md)
-and [example sources](https://github.com/ArturSepp/factorlasso/tree/main/examples)
-now follow the version shown at the top of the page. These links work with
-JavaScript disabled.
+Both cross-validation selectors now accept arrays. When you change a penalty
+on a fitted `LassoModel`, use `fitted.copy({"reg_lambda": penalty})` and fit
+the new model. Passing fitted values to a constructor raises a `FutureWarning`.
+See the [2.0 migration guide](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md#upgrading-to-20)
+and [example sources](https://github.com/ArturSepp/factorlasso/tree/main/examples).
 
-The [PyPI README](https://pypi.org/project/factorlasso/) points to the release
-history and latest notes. See the [release notes](https://github.com/ArturSepp/factorlasso/releases/latest)
-for this build or check [versions and compatibility](#versions-and-compatibility).
-Estimators and dependencies are unchanged.
+The development docs link to source files on `main`. Stable and numbered builds
+link to the corresponding tag. See the [release notes](https://github.com/ArturSepp/factorlasso/releases/latest)
+and [versions and compatibility](#versions-and-compatibility).
+
+<a id="what-s-new-in-1-4-2"></a>
+<a id="whats-new-in-142"></a>
 
 <a id="what-s-new-in-1-4-1"></a>
 <a id="whats-new-in-141"></a>

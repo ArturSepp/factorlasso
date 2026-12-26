@@ -171,17 +171,20 @@ def test_release_navigation_links_verified_channels(tmp_path, channel, label):
     context = {'body': '<p>Page</p>'}
     SEO['set_release_navigation'](app, 'index', 'page.html', context, None)
     assert f"{label} documentation · 2.10.3" in context['body']
-    for slug in ("latest", "stable", "v2.10.3"):
+    for slug in ("latest", "stable"):
         assert f'href="https://factorlasso.readthedocs.io/en/{slug}/"' in context['body']
+    version_link = 'href="https://factorlasso.readthedocs.io/en/v2.10.3/"'
+    assert (version_link in context['body']) == (channel != 'latest')
     assert 'v1.0.4' not in context['body']
     assert f'href="{base}llms.txt"' in context['body']
     assert context['body'].endswith('<p>Page</p>')
 
 
 @pytest.mark.parametrize("version", ["1.4.1", "2.10.3"])
-def test_homepage_links_match_the_build_version(tmp_path, version):
+@pytest.mark.parametrize("channel", ["stable", "v{version}", "{version}"])
+def test_homepage_links_match_the_build_version(tmp_path, version, channel):
     """Pin source guides, scripts and release notes without changing citations or history."""
-    app = make_app(tmp_path)
+    app = make_app(tmp_path, base=BASE.replace("latest", channel.format(version=version)))
     app.config.release = version
     source = [(EXTENSION.parents[1] / "index.md").read_text(encoding="utf-8")]
     SEO["link_homepage_release"](app, "index", source)
@@ -198,14 +201,17 @@ def test_homepage_links_match_the_build_version(tmp_path, version):
     assert "/tree/v1.0.4/examples)" in home
 
 
-@pytest.mark.parametrize("version", ["2.0.0.dev1", "<unsafe>"])
-def test_unnumbered_builds_keep_portable_links(tmp_path, version):
+@pytest.mark.parametrize("version, channel", [
+    ("2.0.0.dev1", "stable"), ("<unsafe>", "stable"),
+    ("1.5.0", "latest"), ("1.5.0", "preview"), ("1.5.0", "v1.4.2"),
+])
+def test_untagged_builds_keep_portable_links(tmp_path, version, channel):
     """An untagged build must not manufacture a numbered documentation URL."""
-    app = make_app(tmp_path)
+    app = make_app(tmp_path, base=BASE.replace("latest", channel))
     app.config.release = version
     context = {"body": ""}
     SEO["set_release_navigation"](app, "index", "page.html", context, None)
-    assert "/en/v" not in context["body"]
+    assert f"/en/v{version}/" not in context["body"]
     assert "<unsafe>" not in context["body"]
     assert "/en/stable/" in context["body"]
     original = (EXTENSION.parents[1] / "index.md").read_text(encoding="utf-8")

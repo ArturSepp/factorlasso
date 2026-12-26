@@ -117,9 +117,12 @@ def write_sitemap(app: Any, exception: Optional[Exception]) -> None:
 PACKAGE = 'factorlasso'
 
 
-def release_tag(release: str) -> Optional[str]:
-    """Use the package version for numbered builds, without inventing development tags."""
-    if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", release):
+def release_tag(release: str, baseurl: str) -> Optional[str]:
+    """Pin links only for stable or matching versioned documentation builds."""
+    channel = urlsplit(baseurl).path.rstrip("/").rsplit("/", 1)[-1]
+    if channel in {"stable", release, f"v{release}"} and re.fullmatch(
+        r"[0-9]+\.[0-9]+\.[0-9]+", release
+    ):
         return f"v{release}"
     return None
 
@@ -129,7 +132,7 @@ def link_homepage_release(app: Any, docname: str, source: list[str]) -> None:
     if docname != "index":
         return
     version = app.config.release
-    tag = release_tag(version)
+    tag = release_tag(version, app.config.html_baseurl)
     if not tag:
         return
 
@@ -212,7 +215,7 @@ def set_release_navigation(app, pagename, templatename, context, doctree) -> Non
     links = []
     if urlsplit(base).netloc == "factorlasso.readthedocs.io":
         channels = [("latest", "Latest"), ("stable", "Stable")]
-        tag = release_tag(release)
+        tag = release_tag(release, base)
         if tag:
             channels.append((tag, tag))
         for slug, label in channels:
