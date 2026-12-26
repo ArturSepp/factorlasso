@@ -136,13 +136,14 @@ constraints, prior-centered shrinkage, and hierarchical clustering group LASSO (
 and assembles the implied factor covariance matrix (Sigma_y = B Sigma_x B' + D). The
 API is scikit-learn compatible (`fit` / `predict` / `score`).
 
-It is the estimation engine behind `optimalportfolios` and the companion code to a
+`factormodels` requires `factorlasso`, and `privateassets` uses it through the optional
+`factors` extra. The package is also the companion code to a
 paper under review at the *Journal of Statistical Software*. Distribution and import
 name `factorlasso`. Licensed **MIT** (`LICENSE`); retain the source attributions and scope in `NOTICE`.
 
 ## Ecosystem position
 
-This package is one of ten public Python libraries maintained at
+This package is one of the public Python libraries maintained at
 [github.com/ArturSepp](https://github.com/ArturSepp). Check the owning package before
 adding a capability or copying code between repositories.
 
@@ -151,6 +152,7 @@ adding a capability or copying code between repositories.
 | `qis` | QuantInvestStrats | performance analytics, backtesting, and factsheet reporting |
 | `optimalportfolios` | OptimalPortfolios | portfolio construction and rolling backtesting |
 | `factorlasso` | FactorLasso | sparse factor-model estimation |
+| `factormodels` | FactorModels | factor definitions, histories, fitted loadings and covariance |
 | `bbg-fetch` | BloombergFetch | Bloomberg data in pandas DataFrames |
 | `stochvolmodels` | StochVolModels | stochastic-volatility pricing and calibration |
 | `trendfollowing` | TrendFollowingSystems | closed-form trend-following analytics |
@@ -159,9 +161,9 @@ adding a capability or copying code between repositories.
 | `vanilla-option-pricers` | VanillaOptionPricers | Numba-vectorised BSM and Bachelier pricing |
 | `option-chain-analytics` | OptionChainAnalytics | point-in-time option-chain data and queries |
 
-Core dependency edges: `optimalportfolios` consumes `qis` and `factorlasso`;
-`trendfollowing` and `privateassets` consume `qis`; `stochvolmodels` consumes
-`vanilla-option-pricers`; `option-chain-analytics` consumes `qis` and
+`factormodels` requires `qis` and `factorlasso`. The core dependencies of
+`optimalportfolios`, `trendfollowing` and `privateassets` include `qis`.
+`stochvolmodels` requires `vanilla-option-pricers`. `option-chain-analytics` uses `qis` and
 `vanilla-option-pricers`. The remaining packages have no core stack dependencies.
 
 Optional edges: PrivateAssets' `factors` extra adds `factorlasso`; StochVolModels'
@@ -277,11 +279,11 @@ live in the `test`, `lint`, and `audit` dependency groups. Supported Python is >
   surrounding file's established grouping instead of mechanically reformatting it.
 - **Two invariants are enforced by ruff rather than written down**, both green on the package as
   it stands, so a violation is always something you just introduced:
-  - `TID251` fails any import of `qis`, `optimalportfolios`, `trendfollowing`, `privateassets` or
-    `stochvolmodels`. `factorlasso` is a leaf: `optimalportfolios` depends on it, never the
-    reverse, and the small runtime surface (numpy, pandas, scipy, cvxpy, openpyxl) is a JSS
-    submission constraint rather than a preference. If a change appears to need one of these
-    imports, the code belongs in the consumer — say so rather than adding it.
+  - `TID251` fails any import of `qis`, `optimalportfolios`, `factormodels`, `trendfollowing`,
+    `privateassets` or `stochvolmodels`. As a leaf package, `factorlasso` cannot import its
+    consumers `factormodels` and `privateassets` (optional `factors` extra). The small runtime
+    surface (numpy, pandas, scipy, cvxpy, openpyxl) is a JSS submission constraint.
+    If a change requires one of these imports, put the code in the consumer.
   - `TID253` fails a **module-level** import of `sklearn` anywhere in `src/factorlasso/`. See the
     constraint below for the one deliberate exception and its shape. `tests/`, `benchmarks/` and
     `papers/` are exempt in `per-file-ignores`: scikit-learn is a legitimate test dependency there.
@@ -318,7 +320,12 @@ live in the `test`, `lint`, and `audit` dependency groups. Supported Python is >
 - Do not change estimator defaults, penalty scaling, or the sign-constraint logic
   without re-running the replication and comparison material (see below).
 - Do not break the sklearn API contract (`get_params`/`set_params`, trailing-underscore
-  fitted attributes) — `COMPATIBILITY.md` and downstream `optimalportfolios` rely on it.
+  fitted attributes) documented in `COMPATIBILITY.md`. Both `factormodels` and the optional
+  `factors` extra of `privateassets` rely on it.
+- Do not add a root export, a `LassoModel` setting or a fitted attribute without a named call
+  site in a consumer (`factormodels`, `privateassets`, Rosaa) or in a paper or project
+  workspace. State the call site when proposing the change.
+- If no call site reads a diagnostic, return it from a function. Do not store it on the model.
 - Do not relicense or copy code from MIT-licensed sibling packages into this repository
   without checking direction of licence compatibility.
 

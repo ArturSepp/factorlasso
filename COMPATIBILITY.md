@@ -27,6 +27,9 @@ from factorlasso.linear_model import LassoModel
 from factorlasso.model_selection import LassoModelCV
 ```
 
+Read a setting's default from the class (for example, `LassoModel.linkage_method`),
+as constants in modules whose names start with an underscore are private.
+
 The [API reference](https://factorlasso.readthedocs.io/en/latest/api.html) documents
 the public names, parameters and return contracts. The reviewed fixture
 [`tests/data/api_contract.json`](tests/data/api_contract.json) pins root and

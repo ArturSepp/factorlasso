@@ -138,7 +138,7 @@ extend-select = ["TID251", "TID253", "ICN"]
 # A1: factorlasso is a leaf. It must never import qis -- the small dependency surface
 # (numpy, pandas, scipy, cvxpy, openpyxl) is a JSS submission constraint, not a preference.
 "qis".msg = "A1/JSS: factorlasso must never import qis; the dependency surface is a JSS constraint."
-"optimalportfolios".msg = "A1: factorlasso is a leaf; optimalportfolios depends on it, not the reverse."
+"optimalportfolios".msg = "A1: factorlasso cannot import optimalportfolios. Consumers are factormodels and privateassets (factors extra)."
 "trendfollowing".msg = "A1: factorlasso is a leaf."
 "privateassets".msg = "A1: factorlasso is a leaf."
 "stochvolmodels".msg = "A1: factorlasso is a leaf."

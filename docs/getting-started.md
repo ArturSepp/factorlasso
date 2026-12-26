@@ -21,7 +21,7 @@ factorlasso supports Python 3.10 and later. Install the released package from Py
 python -m pip install factorlasso
 ```
 
-These examples are verified with factorlasso 1.0.0. If upgrading from the earlier flat module
+These examples run in the test suite. If upgrading from the earlier flat module
 layout, use the [migration policy](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md)
 to update imports.
 

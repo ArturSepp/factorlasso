@@ -124,11 +124,11 @@
   "audit": true,
   "consumers": [
     {
-      "repository": "ArturSepp/OptimalPortfolios",
-      "module": "optimalportfolios",
+      "repository": "ArturSepp/FactorModels",
+      "module": "factormodels",
       "extra": "",
       "sdk": false,
-      "commit": "28bc6e63d5760ac36b56282a6b49ae190bdc165b"
+      "commit": "6f91b62f560246cf6830744599adf4dcce98df40"
     },
     {
       "repository": "ArturSepp/privateassets",
