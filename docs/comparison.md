@@ -17,6 +17,10 @@ This page helps choose a workflow; it does not rank packages. Each project is pr
 least one common setting, and no popularity signal is used. Runtime depends on the design matrix,
 penalty, tolerance and hardware, so the guide makes no cross-package speed claim.
 
+FactorLasso does not implement the Factor-Lasso of Hansen and Liao (2019), [“The Factor-Lasso and
+K-Step Bootstrap Approach for Inference in High-Dimensional Economic Applications”](https://doi.org/10.1017/S0266466618000245),
+*Econometric Theory* 35, 465–509.
+
 ## Audit snapshot
 
 The factorlasso column was rechecked against **1.0.0 on 2026-10-03**. The competitor columns

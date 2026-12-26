@@ -22,6 +22,7 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 [![License](https://img.shields.io/github/license/ArturSepp/factorlasso.svg?style=flat-square)](https://github.com/ArturSepp/factorlasso/blob/main/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/factorlasso)](https://pepy.tech/project/factorlasso)
 [![Monthly](https://static.pepy.tech/badge/factorlasso/month)](https://pepy.tech/project/factorlasso)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ArturSepp/factorlasso/blob/main/examples/readme_quickstart_colab.ipynb)
 
 ## Start here
 
@@ -53,142 +54,52 @@ for the BibTeX entries and the [paper index](https://github.com/ArturSepp/factor
 
 ## Why factorlasso
 
-Factor models are central to quantitative finance, underpinning the commercial risk systems in
-industry use (among others, MSCI Barra, Axioma, and Bloomberg's multi-asset-class models). These
-systems decompose asset returns into a few common factors and an idiosyncratic residual
-(Rosenberg and McKibben 1973; Connor 1995). Practitioners who build factor-risk and
-capital-market-assumption systems must estimate the loadings of *N* asset returns on *M*
-tradable factors over a sample of length *T*, and they need software that produces loadings
-stable enough to feed a portfolio optimiser. In financial applications the estimation regime is
-adverse on four counts. First, the sample is short by statistical standards, because most core
-cross-asset indices and funds launched in the late 2000s and 2010s, giving 5 to 25 years of
-data. Second, the factors are often strongly correlated, so the design carries severe
-multicollinearity. Third, the cross-section is moderate (*N* ∈ [50, 200] at the
-multi-asset-class level). Fourth, the true coefficient matrix β ∈ ℝ^(N×M) exhibits a cluster
-structure that the practitioner does not know a priori, and traditional provider-based asset
-classifications are a weak proxy for the interdependence of assets. Assets in the same economic
-group (regional equity, investment-grade credit, hedge funds, and so on) typically share signs on
-the dominant factors, and an estimator that exploits this structure can outperform one that
-treats each asset independently.
+A fund may have a short return history and several highly correlated factors. In that setting,
+a small change in the sample can move a loading from one factor to another. A mandate may
+also rule out some exposures altogether.
 
-`factorlasso` fits the sparse multi-output linear model
-
-$$
-Y = X\beta^\top + \varepsilon,
-\qquad \beta \in \mathbb{R}^{N \times M}
-$$
-
-with L1 and L2 penalties along with sign constraints on factor loadings. It is written in pure
-numpy/pandas/scipy/cvxpy — no numba, no custom coordinate descent. The solver is CVXPY (default
-`CLARABEL`), so problem formulation is explicit and auditable. It is useful when:
-
-- some coefficients **must be zero, non-negative, or non-positive**, by asset, by factor, or both;
-- you have a **prior** β₀ and want to penalise `‖β − β₀‖`, not `‖β‖`;
-- you want **structured sparsity** with groups supplied by you or discovered by hierarchical
-  clustering of the response correlation matrix, in either grouping geometry (HCGL over each
-  asset's loadings, FCGL over a cluster's assets on each factor);
-- you want **group-level selection with within-group elementwise sparsity** (sparse group LASSO);
-- you want the **sign coherence within a group to be soft** (cooperative LASSO) or a
-  **per-response univariate-guided** estimator with no grouping (UniLasso);
-- you need a **dense ridge baseline** with the same time weighting, missing-data handling and
-  fitted-result interface (available since 1.0.7).
+With `factorlasso`, you can specify which exposures are possible, give individual loadings
+a target and let related funds select factors together. The fitted matrix has one row per
+response and one column per factor. Use the residuals to check what the factors missed
+before using the loadings in a risk model.
 
 ### Key differentiators
 
-**1. Per-element sign constraints.** An `(N × M)` matrix `factors_beta_loading_signs` with
-entries in `{0, 1, -1, NaN}` encodes equality-to-zero, non-negative, non-positive or free, so one
-fit carries structural knowledge across responses. Scikit-learn's `Lasso` supports one
-`positive` flag for the whole matrix; this is the custom CVXPY problem, packaged. See
-[sign constraints and priors](https://factorlasso.readthedocs.io/en/stable/sign_constraints_and_priors.html).
+**1. Per-element sign constraints.** Set a loading to zero, require either sign or leave it
+free. One [sign matrix](https://factorlasso.readthedocs.io/en/stable/sign_constraints_and_priors.html)
+can rule out an exposure for one fund while allowing it for another.
 
-**2. Data-driven sign constraints with a noise-floor gate.** `auto_sign_constraints=True`
-derives signs inside `fit()` from pooled univariate slopes on the same EWMA-demeaned arrays the
-solver consumes, pooling per `model_type` (per response for LASSO, per group or discovered
-cluster for the grouped modes). `auto_sign_threshold_t` (default `0.75`, not a significance test)
-pins factors below the noise floor to zero; explicit sign entries override the derived matrix
-per cell; `auto_sign_adaptive_weights=True` adds Zou (2006) adaptive L1 weights from the same
-slopes. The default single-factor sign-guided Lasso uses `auto_sign_method='single_factor_sign_guided'`.
-The sign-guided Lasso uses `auto_sign_method='multi_factor_sign_guided'` and takes its signs
-from pooled multi-factor regressions (WLS, date-score HC1). Both rules use single-factor slopes for
-the adaptive weights. The standalone gate is `compute_sign_guided_gate`. See
-[gated cluster-pooled signs](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html) and
-[adaptive penalty weights](https://factorlasso.readthedocs.io/en/stable/adaptive_penalty_weights.html).
+**2. Data-driven signs.** With `auto_sign_constraints=True`, the
+[noise-floor gate](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html)
+sets weak signals to zero. Explicit entries in your sign matrix take precedence.
 
-**3. Prior-centered regularisation.** `factors_beta_prior` penalises `‖β − β₀‖` instead of
-`‖β‖`; the prior is a soft target controlled by `reg_lambda`. `apply_ols_prior=True` builds an
-empirical prior from weighted one-factor OLS slopes (`prior_selection_type="highest_r2"`, with
-`factor_for_prior` overrides), re-estimated inside every training window. See
-[prior targets](https://factorlasso.readthedocs.io/en/stable/prior_targets.html), [prior inference](https://factorlasso.readthedocs.io/en/stable/prior_inference.html) and the
-[offline example](https://github.com/ArturSepp/factorlasso/blob/main/examples/ols_prior.py).
+**3. Prior-centred regularisation.** Give a loading a [target](https://factorlasso.readthedocs.io/en/stable/prior_targets.html)
+in `factors_beta_prior`. The penalty shrinks that loading towards the target.
+You can also estimate targets inside each training window with `apply_ols_prior=True`.
 
-**4. Hierarchical Clustering Group LASSO (HCGL).** EWMA correlation of the responses → Ward's
-linkage → a cut by `cutoff_fraction` or `n_clusters` → a row-grouped penalty weighted by cluster
-size. `DistanceTransform` (`ONE_MINUS_RHO`, `CHORD`, `ARCCOS`), `DependenceMeasure` (`PEARSON`,
-`SPEARMAN`, `GERBER`) and the opt-in `ClusterCorrelationTransform.REMOVE_PC1` diagnostic
-control the partition; all measures are signed because the partition feeds sign pooling. See
-[group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html), [cluster discovery](https://factorlasso.readthedocs.io/en/stable/cluster_discovery.html)
-and [common-mode removal](https://factorlasso.readthedocs.io/en/stable/common_mode_removal.html).
+**4. Clustered group penalties.** [HCGL and FCGL](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html)
+use clusters discovered from response correlations. HCGL groups loadings by asset.
+FCGL groups assets in a cluster on each factor. Use `l1_weight` to add sparsity within groups.
 
-**5. Sparse Group LASSO.** `l1_weight` = α ∈ [0, 1] adds an elementwise L1 term to the group L2
-penalty (Simon, Friedman, Hastie and Tibshirani 2013): group-then-prune. `α = 0` reduces exactly
-to pure group LASSO and drops the term from the problem. See
-[group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html).
+**5. Residual validation.** [Check whether residual covariance is diagonal](https://factorlasso.readthedocs.io/en/stable/residual_diagnostics.html)
+with `diagnose_residuals`. Use `LassoModelDiagonalityCV` to select the penalty on that criterion.
 
-**6. Factor-Clustering Group LASSO (FCGL).** The complementary geometry: the L2 norm runs over a
-cluster's assets on each factor, so a cluster-by-factor block enters or leaves together. Sign
-derivation and adaptive weights are shared with HCGL; FCGL is one coupled cone programme and
-matches HCGL in wall-clock to within a couple of percent at N = 500. Neither mode dominates in
-general. See [group penalties](https://factorlasso.readthedocs.io/en/stable/group_penalties_hcgl_fcgl.html).
-
-**7. UniLasso.** Per-response two-stage estimation with no grouping: univariate fits, then a
-non-negative combination that keeps each univariate sign (`unilasso_loo`,
-`unilasso_non_negative`), following Chatterjee, Hastie and Tibshirani (2025). See
-[UniLasso](https://factorlasso.readthedocs.io/en/stable/unilasso.html).
-
-**8. Cooperative LASSO.** Soft within-group sign coherence (Chiquet, Grandvalet and Charbonnier
-2012): positive and negative parts are penalised as separate groups, on supplied groups
-(`COOPERATIVE_GROUP_LASSO`) or discovered clusters (`COOPERATIVE_CLUSTER_GROUP_LASSO`). No hard
-sign is derived or imposed. See [cooperative LASSO](https://factorlasso.readthedocs.io/en/stable/cooperative_lasso.html).
-
-**9. Residual validation.** `diagnose_residuals` tests the strict-factor-structure assertion
-`Σ = B Σ_F B' + D` directly, with the sphericity statistic against its chi-square null and the
-largest residual eigenvalue against the Marchenko–Pastur edge; `missing_factor_components` names
-the series that would define an omitted factor. `LassoModelDiagonalityCV` selects `reg_lambda`
-on that criterion; `effective_sparsity` and `suggest_tolerance` count loadings at a
-scale-aware tolerance. See [residual diagnostics](https://factorlasso.readthedocs.io/en/stable/residual_diagnostics.html) and
-[penalty selection](https://factorlasso.readthedocs.io/en/stable/penalty_selection.html).
-
-**10. Empirical residual correlation.** `CurrentFactorCovarData.get_y_covar` and
-`RollingFactorCovarData.get_y_covars` assemble `B F B' + w D`; with
-`residual_type="empirical"`, `D = S[(1 − ρ)I + ρR]S` adds a prepared common-period EWMA residual
-correlation `R` while keeping the stored residual variances on the diagonal. See
-[empirical residual correlation](https://factorlasso.readthedocs.io/en/stable/empirical_residual_correlation.html) and
-[factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html).
+**6. Factor covariance with empirical residual correlation.** Set `residual_type="empirical"`
+to include [correlation between residuals](https://factorlasso.readthedocs.io/en/stable/empirical_residual_correlation.html)
+in the covariance estimate while preserving their individual variances.
 
 ### When to use it — and when not
 
-**Use it when:**
+Use FactorLasso for linear models with several responses when you need constraints on
+individual loadings, prior targets or shared factor selection. For nonlinear models, random
+effects or generalised linear models, choose a solver designed for that model family.
+See the [workflow comparison](https://factorlasso.readthedocs.io/en/stable/comparison.html)
+for alternatives. For factor histories use [FactorModels](https://github.com/ArturSepp/FactorModels).
+For portfolio construction use [OptimalPortfolios](https://github.com/ArturSepp/OptimalPortfolios).
 
-- Multi-output LASSO with heterogeneous sign constraints across the coefficient matrix.
-- You have a prior `β₀` that should shrink the fit instead of zero.
-- You need discovered-group structured sparsity (HCGL or FCGL), or group-level selection with
-  within-group elementwise sparsity (sparse group LASSO at small-to-moderate α).
-- You need to test whether the residual covariance is actually diagonal, or to select the
-  penalty on that criterion rather than on prediction error.
-- You want an auditable CVXPY formulation where heterogeneous constraints matter more than
-  specialized-solver throughput.
-
-**Reach for something else when:**
-
-- You need non-linear models, random effects, or GLM link functions.
-- You need the financial factor-model pipeline (factor definitions, NAVs, mixed-cadence
-  covariance, premia): that is `factormodels`. Portfolio construction is `optimalportfolios`.
-
-The [workflow comparison](https://factorlasso.readthedocs.io/en/stable/comparison.html)
-compares FactorLasso with scikit-learn, skglm, and groupyr by workflow fit, constraint and
-grouping geometry, multi-output behaviour, missing-data handling, covariance assembly, solver
-trade-offs, interoperability, dependencies, and license; it is dated, cites primary sources, and
-includes cases favoring every project. The repository pointer is [`COMPARISON.md`](https://github.com/ArturSepp/factorlasso/blob/main/COMPARISON.md).
+FactorLasso does not implement the Factor-Lasso of Hansen and Liao (2019), [“The Factor-Lasso and
+K-Step Bootstrap Approach for Inference in High-Dimensional Economic Applications”](https://doi.org/10.1017/S0266466618000245),
+*Econometric Theory* 35, 465–509.
 
 ## Installation
 
@@ -301,37 +212,45 @@ gate. Observation weighting is EWMA with the effective `span` (uniform when `Non
 
 ## Five-minute quickstart
 
+The Market and Style columns are orthogonal. With a penalty of 0.2, each plain loading
+moves 0.1 towards zero, so you can check the fit by hand.
+
 ```python
 import numpy as np
 import pandas as pd
-from factorlasso import LassoModel, LassoModelType
+from factorlasso import LassoModel
 
-rng = np.random.default_rng(0)
-T, M, N = 200, 4, 10
-dates = pd.date_range("2010-01-31", periods=T, freq="ME")
-X = pd.DataFrame(
-    rng.standard_normal((T, M)),
-    index=dates,
-    columns=[f"f{i}" for i in range(M)],
-)
-Y = pd.DataFrame(
-    rng.standard_normal((T, N)),
-    index=dates,
-    columns=[f"y{i}" for i in range(N)],
-)
+REG_LAMBDA = 0.2
+```
 
-model = LassoModel(model_type=LassoModelType.LASSO, reg_lambda=1e-5).fit(x=X, y=Y)
+```python
+x = pd.DataFrame({"Market": [-1.0, -1.0, 1.0, 1.0] * 8,
+                  "Style": [-1.0, 1.0, -1.0, 1.0] * 8})
+y = pd.DataFrame({"FundA": 0.8 * x.Market + 0.2 * x.Style,
+                  "FundB": 0.3 * x.Market + 0.6 * x.Style})
 
-print(model.coef_.shape)         # (N, M) estimated β
-print(model.alpha_const_.shape)  # (N,) estimated α, the regression intercept
-print(model.predict(X).shape)    # fitted response panel
+# NaN leaves a sign free. Zero excludes a loading and 1 requires a non-negative loading.
+signs = pd.DataFrame([[np.nan, 0.0], [1.0, np.nan]], index=y.columns, columns=x.columns)
+prior = pd.DataFrame([[np.nan, np.nan], [np.nan, 0.6]], index=y.columns, columns=x.columns)
+
+plain = LassoModel(reg_lambda=REG_LAMBDA).fit(x=x, y=y)
+informed = LassoModel(reg_lambda=REG_LAMBDA,
+                      factors_beta_loading_signs=signs,
+                      factors_beta_prior=prior).fit(x=x, y=y)
+
+table = pd.concat({"plain": plain.coef_, "signs and prior": informed.coef_}, axis=1)
+print((table.round(2) + 0.0).to_string())
 ```
 
 ```text
-(10, 4)
-(10,)
-(200, 10)
+       plain       signs and prior
+      Market Style          Market Style
+FundA    0.7   0.1             0.7   0.0
+FundB    0.2   0.5             0.2   0.6
 ```
+
+The hard zero removes FundA’s Style exposure, which the plain fit estimated at 0.1.
+FundB’s Style loading stays at its prior target of 0.6 while the plain fit shrinks it to 0.5.
 
 The API mirrors scikit-learn: `fit(x, y)`, `predict(x)`, `score(x, y)`, `get_params()`,
 `set_params()`. Fitted attributes carry a trailing underscore. `fit`/`predict`/`score` accept
@@ -379,6 +298,8 @@ or [how a prior changes the fitted loadings](https://factorlasso.readthedocs.io/
 ### Runnable examples
 
 Find more standalone scripts in [`examples/`](https://github.com/ArturSepp/factorlasso/tree/main/examples).
+
+- [`readme_quickstart.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/readme_quickstart.py) — check a hard zero and a prior against the closed-form loadings.
 
 - [`alpha_const_vs_intercept.py`](https://github.com/ArturSepp/factorlasso/blob/main/examples/alpha_const_vs_intercept.py) — the economic intercept
   and the CVXPY solver intercept conventions, explicitly.
@@ -501,6 +422,7 @@ This package is part of an open-source Python stack for quantitative finance. Th
 | [`qis`](https://github.com/ArturSepp/QuantInvestStrats) | Performance analytics, backtesting, and factsheet reporting |
 | [`optimalportfolios`](https://github.com/ArturSepp/OptimalPortfolios) | Portfolio construction and rolling backtesting |
 | [`factorlasso`](https://github.com/ArturSepp/factorlasso) *(this package)* | Sparse factor-model estimation |
+| [`factormodels`](https://github.com/ArturSepp/FactorModels) | Factor definitions, histories, fitted loadings and covariance |
 | [`bbg-fetch`](https://github.com/ArturSepp/BloombergFetch) | Bloomberg data in pandas DataFrames |
 | [`option-chain-analytics`](https://github.com/ArturSepp/OptionChainAnalytics) | Point-in-time option-chain data and queries |
 | [`vanilla-option-pricers`](https://github.com/ArturSepp/VanillaOptionPricers) | Numba-vectorised BSM and Bachelier pricing |
@@ -509,9 +431,9 @@ This package is part of an open-source Python stack for quantitative finance. Th
 | [`privateassets`](https://github.com/ArturSepp/privateassets) | Multi-factor PME for private assets |
 | [`goal-based-allocation`](https://github.com/ArturSepp/GoalBasedAllocation) | Goal-based allocation under regime-switching jump-diffusions |
 
-`factorlasso` has no runtime dependency on another package in the stack. It is consumed by
-`factormodels` (private) and, through its optional `factors`
-extra, by `privateassets`.
+`factorlasso` has no runtime dependency on another package in the stack.
+The public [FactorModels](https://github.com/ArturSepp/FactorModels) package requires it.
+[`privateassets`](https://github.com/ArturSepp/privateassets) uses it through its optional `factors` extra.
 
 ## License
 

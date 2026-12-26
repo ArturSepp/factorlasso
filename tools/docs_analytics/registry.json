@@ -668,6 +668,7 @@
     {"document": "README.md", "url": "https://readthedocs.org/projects/factorlasso/badge/?version=stable", "reason": "Stable documentation build badge"},
     {"document": "README.md", "url": "https://img.shields.io/github/license/ArturSepp/factorlasso.svg?style=flat-square", "reason": "Licence badge"},
     {"document": "README.md", "url": "https://static.pepy.tech/badge/factorlasso", "reason": "Total downloads badge"},
-    {"document": "README.md", "url": "https://static.pepy.tech/badge/factorlasso/month", "reason": "Monthly downloads badge"}
+    {"document": "README.md", "url": "https://static.pepy.tech/badge/factorlasso/month", "reason": "Monthly downloads badge"},
+    {"document": "README.md", "url": "https://colab.research.google.com/assets/colab-badge.svg", "reason": "Open the quickstart in Colab"}
   ]
 }
