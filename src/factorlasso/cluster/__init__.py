@@ -1,11 +1,14 @@
 """Response clustering: dependence measures, hierarchical partitions and their stability.
 
 Correlation-to-distance transforms and dendrogram cuts, Pearson/Spearman/Gerber dependence,
-common-mode removal, causal rolling partitions with temporal smoothing, co-association
-stability statistics and stability-pooled scoring. The names are also exported from
-:mod:`factorlasso`.
+common-mode removal, causal rolling partitions with temporal smoothing, the noise-floor
+calibration of the partition bonus, co-association stability statistics and
+stability-pooled scoring. The names are also exported from :mod:`factorlasso`.
 """
 
+from factorlasso.cluster._calibration import (
+    PartitionBonusCalibration, calibrate_partition_bonus,
+)
 from factorlasso.cluster._dependence import (
     DependenceMeasure, compute_dependence_matrix, compute_gerber_matrix,
 )
@@ -33,10 +36,12 @@ __all__ = [
     "ClusterStabilityStatistics",
     "DependenceMeasure",
     "DistanceTransform",
+    "PartitionBonusCalibration",
     "RollingClusterData",
     "StabilityPoolingType",
     "apply_cluster_correlation_transform",
     "apply_partition_distance_bonus",
+    "calibrate_partition_bonus",
     "compute_cluster_stability_statistics",
     "compute_clusters_from_corr_matrix",
     "compute_co_association_panel",

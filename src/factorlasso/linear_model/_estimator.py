@@ -251,7 +251,8 @@ class LassoModel:
         ``PARTITION_BONUS`` discounts distances for prior peers; and
         ``SIMILARITY_EWMA`` smooths the clustering similarity matrix.
     smoother_delta : float, default 0.05
-        Non-negative prior-partition distance discount.
+        Non-negative prior-partition distance discount. See
+        :func:`factorlasso.calibrate_partition_bonus` for its noise-floor value.
     smoother_lambda : float, default 0.7
         Prior-state weight for similarity EWMA, in ``[0, 1)``.
     recluster_freq : str, optional

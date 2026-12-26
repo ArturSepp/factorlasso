@@ -81,16 +81,19 @@ choices.
 
 A membership change should need more evidence than the sampling noise of the correlation
 estimate provides. The rolling-Ward working paper derives that noise for an EWMA correlation of
-span $s$, $\sqrt{1 + \kappa} (1 - \rho^2) / \sqrt{s}$ with $\kappa$ the excess kurtosis of the
-returns, and sets the bonus at its one-sided quantile (Sepp, 2026):
+span $s$, $\sqrt{1 + \kappa} (1 - \rho^2) / \sqrt{s}$ with $\kappa$ the kurtosis parameter of an
+elliptical law, one third of the excess kurtosis of the returns, and sets the bonus at its
+one-sided quantile (Sepp, 2026):
 
 $$
 \delta^{*} = z_{1-\alpha} \sqrt{1 + \kappa} \frac{1 - \bar\rho^{2}}{\sqrt{s}} ,
 $$
 
 where $\bar\rho$ is a typical correlation within a cluster and $\alpha$ the tolerated rate of
-false flips for a response with no margin. The package does not compute $\delta^{*}$; the
-example below evaluates it by hand.
+false flips for a response with no margin. `calibrate_partition_bonus` estimates $\kappa$ and
+$\bar\rho$ from the unsmoothed partitions of the estimation dates and returns $\delta^{*}$ as
+the `delta_level` of a `PartitionBonusCalibration`. The example below evaluates the formula by
+hand for a known block correlation.
 
 With `recluster_freq` set, `PARTITION_BONUS` and `SIMILARITY_EWMA` also update their state and
 partition only at anchors and hold the partition in between. `HOLD` requires it, and `NONE`
@@ -192,6 +195,8 @@ Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-
 | `ClusterSmootherType` | `NONE`, `HOLD`, `PARTITION_BONUS`, `SIMILARITY_EWMA`. |
 | `smooth_similarity_ewma` | One update of the similarity state. |
 | `apply_partition_distance_bonus` | The distance discount for previous peers. |
+| `calibrate_partition_bonus` | The noise-floor calibration from a response panel and a `LassoModel`: the unsmoothed partitions give $\bar\rho$ and the kurtosis parameter, using no observation after the last estimation date. |
+| `PartitionBonusCalibration` | The calibration inputs with `delta_level`, the threshold $\delta^{*}$ above, and `delta_innovation`, its counterpart for the change between estimation dates. |
 
 | Parameter | Default | Role |
 |---|---|---|

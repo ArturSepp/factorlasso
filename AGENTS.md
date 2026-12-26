@@ -195,7 +195,7 @@ src/factorlasso/
   utils/                      EWMA moments, group loadings, panel preparation (_ewm, _panel)
   cluster/                    dependence, distance/linkage/cut, rolling smoothing, stability,
                               stability-pooled scoring (_dependence, _hierarchical, _smoothing,
-                              _stability, _standardization, _response)
+                              _calibration, _stability, _standardization, _response)
   inference/                  WLS statistics, linear HAC geometry and Gaussian/AR1 calibration
   priors/                     sign constraints and adaptive weights, OLS prior centres, expert
                               bounds and mapping, prior inference and risk (_signs, _ols, _bounds,

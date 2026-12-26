@@ -30,6 +30,7 @@ change the tree. Keep both choices fixed when comparing smoothing rules.
 | [_hierarchical](_hierarchical.py) | Transform correlations, build the tree and recover partitions by frequency |
 | [_response](_response.py) | Prepare dependence from the fitted response panel and cut the linkage |
 | [_smoothing](_smoothing.py) | Update similarities or distances using earlier operating partitions |
+| [_calibration](_calibration.py) | Set the partition bonus at the sampling noise of the correlation estimate |
 | [_stability](_stability.py) | Measure co-membership and stability on rolling histories |
 | [_standardization](_standardization.py) | Use stability to pool within-group variances for scoring |
 

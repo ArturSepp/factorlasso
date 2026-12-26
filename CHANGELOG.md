@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added `calibrate_partition_bonus` and `PartitionBonusCalibration`, the noise-floor
+  calibration of `smoother_delta` for `ClusterSmootherType.PARTITION_BONUS`. The inputs
+  are estimated from the unsmoothed partitions and use no observation after the last
+  estimation date. Estimators, defaults and numerical results are unchanged.
 - Require Docutils 0.23.1 or later to address CVE-2026-144963 and CVE-2026-144966.
   Documentation builds use Python 3.13. Runtime Python support is unchanged.
 

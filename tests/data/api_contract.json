@@ -54,6 +54,7 @@
   "ClusterStabilityStatistics",
   "StabilityPoolingType",
   "RollingClusterData",
+  "PartitionBonusCalibration",
   "solve_lasso_cvx_problem",
   "solve_group_lasso_cvx_problem",
   "solve_group_lasso_path",
@@ -101,6 +102,7 @@
   "get_linkages_by_freq",
   "remove_first_principal_component",
   "apply_partition_distance_bonus",
+  "calibrate_partition_bonus",
   "compute_co_association_panel",
   "compute_cluster_stability_statistics",
   "compute_rolling_smoothed_clusters",
@@ -4907,6 +4909,109 @@
    ],
    "members": {}
   },
+  "PartitionBonusCalibration": {
+   "kind": "class",
+   "module": "factorlasso.cluster._calibration",
+   "dataclass": {
+    "frozen": true,
+    "fields": [
+     {
+      "name": "span",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "kappa_hat",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "rho_bar",
+      "init": true,
+      "default": "<no default>",
+      "factory": null
+     },
+     {
+      "name": "z",
+      "init": true,
+      "default": 1.0,
+      "factory": null
+     },
+     {
+      "name": "step",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "pair_observations",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "dates_used",
+      "init": true,
+      "default": null,
+      "factory": null
+     }
+    ]
+   },
+   "init": [
+    [
+     "self",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "span",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "kappa_hat",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "rho_bar",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "z",
+     "POSITIONAL_OR_KEYWORD",
+     1.0
+    ],
+    [
+     "step",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ],
+    [
+     "pair_observations",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ],
+    [
+     "dates_used",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ]
+   ],
+   "members": {
+    "delta_innovation": {
+     "property": true,
+     "setter": false
+    },
+    "delta_level": {
+     "property": true,
+     "setter": false
+    }
+   }
+  },
   "solve_lasso_cvx_problem": {
    "kind": "function",
    "signature": [
@@ -7941,6 +8046,41 @@
     ]
    ]
   },
+  "calibrate_partition_bonus": {
+   "kind": "function",
+   "signature": [
+    [
+     "y",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "estimation_dates",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "lasso_model",
+     "POSITIONAL_OR_KEYWORD",
+     "<no default>"
+    ],
+    [
+     "eligibility",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ],
+    [
+     "z",
+     "KEYWORD_ONLY",
+     1.0
+    ],
+    [
+     "step",
+     "KEYWORD_ONLY",
+     null
+    ]
+   ]
+  },
   "compute_co_association_panel": {
    "kind": "function",
    "signature": [
@@ -9190,10 +9330,12 @@
    "ClusterStabilityStatistics",
    "DependenceMeasure",
    "DistanceTransform",
+   "PartitionBonusCalibration",
    "RollingClusterData",
    "StabilityPoolingType",
    "apply_cluster_correlation_transform",
    "apply_partition_distance_bonus",
+   "calibrate_partition_bonus",
    "compute_cluster_stability_statistics",
    "compute_clusters_from_corr_matrix",
    "compute_co_association_panel",

@@ -112,7 +112,8 @@
     ],
     "docs/rolling_cluster_smoothing.md": [
       "ClusterSmootherType", "RollingClusterData", "compute_rolling_smoothed_clusters",
-      "smooth_similarity_ewma", "apply_partition_distance_bonus"
+      "smooth_similarity_ewma", "apply_partition_distance_bonus",
+      "PartitionBonusCalibration", "calibrate_partition_bonus"
     ],
     "docs/cluster_stability_and_pooled_scoring.md": [
       "compute_co_association_panel", "ClusterStabilityStatistics",
