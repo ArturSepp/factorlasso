@@ -42,7 +42,7 @@ import pandas as pd
 
 from factorlasso.linear_model._estimator import LassoModel
 from factorlasso.linear_model._settings import (
-    coerce_fit_inputs, coerce_prediction_input, coerce_score_inputs, warn_fitted_constructor_args,
+    coerce_fit_inputs, coerce_prediction_input, coerce_score_inputs,
 )
 from factorlasso.linear_model._types import LassoModelType, _mode_spec  # noqa: F401 (historical name)
 
@@ -176,14 +176,10 @@ class LassoModelCV:
     use_lambda_path: bool = False
 
     # ── Fitted state (trailing underscore) ───────────────────────────
-    best_lambda_: Optional[float] = None
-    best_score_: Optional[float] = None
-    cv_scores_: Optional[pd.DataFrame] = field(default=None, repr=False)
-    best_model_: Optional[LassoModel] = field(default=None, repr=False)
-
-    def __post_init__(self) -> None:
-        """Warn when the caller provides fitted state to the 1.x constructor."""
-        warn_fitted_constructor_args(self)
+    best_lambda_: Optional[float] = field(default=None, init=False)
+    best_score_: Optional[float] = field(default=None, init=False)
+    cv_scores_: Optional[pd.DataFrame] = field(default=None, init=False, repr=False)
+    best_model_: Optional[LassoModel] = field(default=None, init=False, repr=False)
 
     # ── Core API ─────────────────────────────────────────────────────
 

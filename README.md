@@ -367,7 +367,7 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
   title   = {factorlasso: Sparse Multi-Output Factor-Model Estimation in
              {Python}},
   year    = {2026},
-  version = {1.5.0},
+  version = {2.0.0},
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 

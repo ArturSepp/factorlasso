@@ -126,21 +126,19 @@ capability subpackage whenever possible.
 
 ## Upgrading to 2.0
 
-In 2.0, `LassoModel` will accept only `model_type`, `group_data` and `reg_lambda`
-by position. Pass every later setting by keyword. For example, write
-`LassoModel(reg_lambda=penalty, l1_weight=weight)` when tuning sparsity.
+`LassoModel` accepts only `model_type`, `group_data` and `reg_lambda` by
+position. Pass every later setting by keyword. For example, change
+`LassoModel(mode, groups, penalty, horizon)` to
+`LassoModel(mode, groups, penalty, span=horizon)`. The two selectors keep
+their existing positional settings.
 
 The constructors of `LassoModel`, `LassoModelCV` and `LassoModelDiagonalityCV`
-will no longer accept fitted attributes. In 1.5, passing any fitted value other
-than `None` emits a `FutureWarning`. Supply the settings at construction, call
-`fit`, then read the fitted attributes from the result.
-
-The 1.5 warning gives advance notice for fitted attributes. Positional
-settings still work without a warning. Both changes remain subject to the
-[1.x deprecation process](#future-deprecations) before removal.
+reject fitted attributes, even when the value is `None`. In 1.5, passing a
+non-None fitted value emits a `FutureWarning`. Remove arguments such as
+`coef_` and `best_model_`, call `fit`, then read the attributes from the result.
 
 In 1.5, `dataclasses.replace(fitted, reg_lambda=penalty)` carries the old
-`coef_` into a model with a new penalty. In 2.0 it will return an unfitted
+`coef_` into a model with a new penalty. In 2.0 it returns an unfitted
 model. To start fresh in either version, use
 `fitted.copy({"reg_lambda": penalty})` on a `LassoModel` and fit it again.
 

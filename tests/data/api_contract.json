@@ -3101,6 +3101,24 @@
       "factory": null
      },
      {
+      "name": "l1_weight",
+      "init": true,
+      "default": 0.0,
+      "factory": null
+     },
+     {
+      "name": "group_penalty",
+      "init": true,
+      "default": "normalized",
+      "factory": null
+     },
+     {
+      "name": "nonneg",
+      "init": true,
+      "default": false,
+      "factory": null
+     },
+     {
       "name": "span",
       "init": true,
       "default": null,
@@ -3113,9 +3131,45 @@
       "factory": null
      },
      {
+      "name": "demean",
+      "init": true,
+      "default": true,
+      "factory": null
+     },
+     {
+      "name": "warmup_period",
+      "init": true,
+      "default": 12,
+      "factory": null
+     },
+     {
+      "name": "loss_normalization",
+      "init": true,
+      "default": "sample",
+      "factory": null
+     },
+     {
+      "name": "solver",
+      "init": true,
+      "default": "CLARABEL",
+      "factory": null
+     },
+     {
+      "name": "solver_fallbacks",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
       "name": "cutoff_fraction",
       "init": true,
       "default": 0.5,
+      "factory": null
+     },
+     {
+      "name": "n_clusters",
+      "init": true,
+      "default": null,
       "factory": null
      },
      {
@@ -3131,12 +3185,6 @@
       "factory": null
      },
      {
-      "name": "cluster_correlation_transform",
-      "init": true,
-      "default": "none",
-      "factory": null
-     },
-     {
       "name": "dependence_measure",
       "init": true,
       "default": "pearson",
@@ -3149,7 +3197,19 @@
       "factory": null
      },
      {
-      "name": "n_clusters",
+      "name": "cluster_correlation_transform",
+      "init": true,
+      "default": "none",
+      "factory": null
+     },
+     {
+      "name": "cluster_correlation_span",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "cluster_correlation_span_freq_dict",
       "init": true,
       "default": null,
       "factory": null
@@ -3183,55 +3243,13 @@
       "factory": null
      },
      {
-      "name": "group_penalty",
-      "init": true,
-      "default": "normalized",
-      "factory": null
-     },
-     {
-      "name": "l1_weight",
-      "init": true,
-      "default": 0.0,
-      "factory": null
-     },
-     {
-      "name": "demean",
-      "init": true,
-      "default": true,
-      "factory": null
-     },
-     {
-      "name": "solver",
-      "init": true,
-      "default": "CLARABEL",
-      "factory": null
-     },
-     {
-      "name": "solver_fallbacks",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "warmup_period",
-      "init": true,
-      "default": 12,
-      "factory": null
-     },
-     {
-      "name": "nonneg",
-      "init": true,
-      "default": false,
-      "factory": null
-     },
-     {
       "name": "factors_beta_loading_signs",
       "init": true,
       "default": null,
       "factory": null
      },
      {
-      "name": "factors_beta_prior",
+      "name": "excluded_factors",
       "init": true,
       "default": null,
       "factory": null
@@ -3243,9 +3261,45 @@
       "factory": null
      },
      {
+      "name": "auto_sign_method",
+      "init": true,
+      "default": "single_factor_sign_guided",
+      "factory": null
+     },
+     {
       "name": "auto_sign_threshold_t",
       "init": true,
       "default": 0.75,
+      "factory": null
+     },
+     {
+      "name": "auto_sign_variance",
+      "init": true,
+      "default": "independent",
+      "factory": null
+     },
+     {
+      "name": "auto_sign_ewma_span",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "auto_sign_use_fit_span",
+      "init": true,
+      "default": false,
+      "factory": null
+     },
+     {
+      "name": "auto_sign_excluded_factors",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "auto_sign_on_unidentified",
+      "init": true,
+      "default": "raise",
       "factory": null
      },
      {
@@ -3267,6 +3321,84 @@
       "factory": null
      },
      {
+      "name": "factors_beta_prior",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "apply_ols_prior",
+      "init": true,
+      "default": false,
+      "factory": null
+     },
+     {
+      "name": "prior_selection_type",
+      "init": true,
+      "default": "highest_r2",
+      "factory": null
+     },
+     {
+      "name": "factor_for_prior",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "max_named_factors",
+      "init": true,
+      "default": 2,
+      "factory": null
+     },
+     {
+      "name": "named_set_max_vif",
+      "init": true,
+      "default": 2.5,
+      "factory": null
+     },
+     {
+      "name": "expert_prior_bound_n_std",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "expert_prior_hac_lags",
+      "init": true,
+      "default": 0,
+      "factory": null
+     },
+     {
+      "name": "expert_prior_hac_lags_freq_dict",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "expert_prior_exposure_budget",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "expert_prior_bound_centre",
+      "init": true,
+      "default": "prior",
+      "factory": null
+     },
+     {
+      "name": "expert_prior_bound_scope",
+      "init": true,
+      "default": "all",
+      "factory": null
+     },
+     {
+      "name": "expert_prior_budget_rule",
+      "init": true,
+      "default": "n_std",
+      "factory": null
+     },
+     {
       "name": "unilasso_loo",
       "init": true,
       "default": true,
@@ -3280,79 +3412,79 @@
      },
      {
       "name": "x_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "y_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "coef_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "intercept_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "alpha_const_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "estimation_result_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "clusters_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "linkage_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "cutoff_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "valid_mask_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "effective_span_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "effective_cluster_correlation_span_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "derived_signs_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
@@ -3378,36 +3510,6 @@
       "name": "nowcast_final_response_complete_",
       "init": false,
       "default": null,
-      "factory": null
-     },
-     {
-      "name": "cluster_correlation_span",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "cluster_correlation_span_freq_dict",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "auto_sign_excluded_factors",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "apply_ols_prior",
-      "init": true,
-      "default": false,
-      "factory": null
-     },
-     {
-      "name": "prior_selection_type",
-      "init": true,
-      "default": "highest_r2",
       "factory": null
      },
      {
@@ -3444,30 +3546,6 @@
       "name": "ols_prior_span_",
       "init": false,
       "default": null,
-      "factory": null
-     },
-     {
-      "name": "factor_for_prior",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "auto_sign_ewma_span",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "auto_sign_use_fit_span",
-      "init": true,
-      "default": false,
-      "factory": null
-     },
-     {
-      "name": "auto_sign_variance",
-      "init": true,
-      "default": "independent",
       "factory": null
      },
      {
@@ -3519,12 +3597,6 @@
       "factory": null
      },
      {
-      "name": "loss_normalization",
-      "init": true,
-      "default": "sample",
-      "factory": null
-     },
-     {
       "name": "loss_weight_mass_",
       "init": false,
       "default": null,
@@ -3540,42 +3612,6 @@
       "name": "n_loss_rows_",
       "init": false,
       "default": null,
-      "factory": null
-     },
-     {
-      "name": "expert_prior_bound_n_std",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "expert_prior_hac_lags",
-      "init": true,
-      "default": 0,
-      "factory": null
-     },
-     {
-      "name": "expert_prior_hac_lags_freq_dict",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "expert_prior_exposure_budget",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
-      "name": "expert_prior_bound_centre",
-      "init": true,
-      "default": "prior",
-      "factory": null
-     },
-     {
-      "name": "expert_prior_bound_scope",
-      "init": true,
-      "default": "all",
       "factory": null
      },
      {
@@ -3600,24 +3636,6 @@
       "name": "effective_prior_hac_lags_",
       "init": false,
       "default": null,
-      "factory": null
-     },
-     {
-      "name": "max_named_factors",
-      "init": true,
-      "default": 2,
-      "factory": null
-     },
-     {
-      "name": "named_set_max_vif",
-      "init": true,
-      "default": 2.5,
-      "factory": null
-     },
-     {
-      "name": "expert_prior_budget_rule",
-      "init": true,
-      "default": "n_std",
       "factory": null
      },
      {
@@ -3663,27 +3681,9 @@
       "factory": null
      },
      {
-      "name": "excluded_factors",
-      "init": true,
-      "default": null,
-      "factory": null
-     },
-     {
       "name": "excluded_factor_mask_",
       "init": false,
       "default": null,
-      "factory": null
-     },
-     {
-      "name": "auto_sign_method",
-      "init": true,
-      "default": "single_factor_sign_guided",
-      "factory": null
-     },
-     {
-      "name": "auto_sign_on_unidentified",
-      "init": true,
-      "default": "raise",
       "factory": null
      },
      {
@@ -3744,53 +3744,103 @@
      1e-05
     ],
     [
+     "l1_weight",
+     "KEYWORD_ONLY",
+     0.0
+    ],
+    [
+     "group_penalty",
+     "KEYWORD_ONLY",
+     "normalized"
+    ],
+    [
+     "nonneg",
+     "KEYWORD_ONLY",
+     false
+    ],
+    [
      "span",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      null
     ],
     [
      "span_freq_dict",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "demean",
+     "KEYWORD_ONLY",
+     true
+    ],
+    [
+     "warmup_period",
+     "KEYWORD_ONLY",
+     12
+    ],
+    [
+     "loss_normalization",
+     "KEYWORD_ONLY",
+     "sample"
+    ],
+    [
+     "solver",
+     "KEYWORD_ONLY",
+     "CLARABEL"
+    ],
+    [
+     "solver_fallbacks",
+     "KEYWORD_ONLY",
      null
     ],
     [
      "cutoff_fraction",
-     "POSITIONAL_OR_KEYWORD",
-     0.5
-    ],
-    [
-     "linkage_method",
-     "POSITIONAL_OR_KEYWORD",
-     "ward"
-    ],
-    [
-     "distance_transform",
-     "POSITIONAL_OR_KEYWORD",
-     "one_minus_rho"
-    ],
-    [
-     "cluster_correlation_transform",
-     "POSITIONAL_OR_KEYWORD",
-     "none"
-    ],
-    [
-     "dependence_measure",
-     "POSITIONAL_OR_KEYWORD",
-     "pearson"
-    ],
-    [
-     "gerber_threshold",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      0.5
     ],
     [
      "n_clusters",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "linkage_method",
+     "KEYWORD_ONLY",
+     "ward"
+    ],
+    [
+     "distance_transform",
+     "KEYWORD_ONLY",
+     "one_minus_rho"
+    ],
+    [
+     "dependence_measure",
+     "KEYWORD_ONLY",
+     "pearson"
+    ],
+    [
+     "gerber_threshold",
+     "KEYWORD_ONLY",
+     0.5
+    ],
+    [
+     "cluster_correlation_transform",
+     "KEYWORD_ONLY",
+     "none"
+    ],
+    [
+     "cluster_correlation_span",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "cluster_correlation_span_freq_dict",
+     "KEYWORD_ONLY",
      null
     ],
     [
      "cluster_smoother_type",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      {
       "enum": "ClusterSmootherType",
       "name": "NONE",
@@ -3799,273 +3849,158 @@
     ],
     [
      "smoother_delta",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      0.05
     ],
     [
      "smoother_lambda",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      0.7
     ],
     [
      "recluster_freq",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      null
-    ],
-    [
-     "group_penalty",
-     "POSITIONAL_OR_KEYWORD",
-     "normalized"
-    ],
-    [
-     "l1_weight",
-     "POSITIONAL_OR_KEYWORD",
-     0.0
-    ],
-    [
-     "demean",
-     "POSITIONAL_OR_KEYWORD",
-     true
-    ],
-    [
-     "solver",
-     "POSITIONAL_OR_KEYWORD",
-     "CLARABEL"
-    ],
-    [
-     "solver_fallbacks",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "warmup_period",
-     "POSITIONAL_OR_KEYWORD",
-     12
-    ],
-    [
-     "nonneg",
-     "POSITIONAL_OR_KEYWORD",
-     false
     ],
     [
      "factors_beta_loading_signs",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      null
     ],
     [
-     "factors_beta_prior",
-     "POSITIONAL_OR_KEYWORD",
+     "excluded_factors",
+     "KEYWORD_ONLY",
      null
     ],
     [
      "auto_sign_constraints",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      false
+    ],
+    [
+     "auto_sign_method",
+     "KEYWORD_ONLY",
+     "single_factor_sign_guided"
     ],
     [
      "auto_sign_threshold_t",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      0.75
     ],
     [
-     "auto_sign_adaptive_weights",
-     "POSITIONAL_OR_KEYWORD",
-     false
-    ],
-    [
-     "auto_sign_adaptive_gamma",
-     "POSITIONAL_OR_KEYWORD",
-     1.0
-    ],
-    [
-     "auto_sign_adaptive_floor",
-     "POSITIONAL_OR_KEYWORD",
-     0.001
-    ],
-    [
-     "unilasso_loo",
-     "POSITIONAL_OR_KEYWORD",
-     true
-    ],
-    [
-     "unilasso_non_negative",
-     "POSITIONAL_OR_KEYWORD",
-     true
-    ],
-    [
-     "x_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "y_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "coef_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "intercept_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "alpha_const_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "estimation_result_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "clusters_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "linkage_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "cutoff_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "valid_mask_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "effective_span_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "effective_cluster_correlation_span_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "derived_signs_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "cluster_correlation_span",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "cluster_correlation_span_freq_dict",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "auto_sign_excluded_factors",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "apply_ols_prior",
-     "POSITIONAL_OR_KEYWORD",
-     false
-    ],
-    [
-     "prior_selection_type",
-     "POSITIONAL_OR_KEYWORD",
-     "highest_r2"
-    ],
-    [
-     "factor_for_prior",
-     "POSITIONAL_OR_KEYWORD",
-     null
+     "auto_sign_variance",
+     "KEYWORD_ONLY",
+     "independent"
     ],
     [
      "auto_sign_ewma_span",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      null
     ],
     [
      "auto_sign_use_fit_span",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      false
     ],
     [
-     "auto_sign_variance",
-     "POSITIONAL_OR_KEYWORD",
-     "independent"
-    ],
-    [
-     "loss_normalization",
-     "POSITIONAL_OR_KEYWORD",
-     "sample"
-    ],
-    [
-     "expert_prior_bound_n_std",
-     "POSITIONAL_OR_KEYWORD",
+     "auto_sign_excluded_factors",
+     "KEYWORD_ONLY",
      null
     ],
     [
-     "expert_prior_hac_lags",
-     "POSITIONAL_OR_KEYWORD",
-     0
+     "auto_sign_on_unidentified",
+     "KEYWORD_ONLY",
+     "raise"
     ],
     [
-     "expert_prior_hac_lags_freq_dict",
-     "POSITIONAL_OR_KEYWORD",
+     "auto_sign_adaptive_weights",
+     "KEYWORD_ONLY",
+     false
+    ],
+    [
+     "auto_sign_adaptive_gamma",
+     "KEYWORD_ONLY",
+     1.0
+    ],
+    [
+     "auto_sign_adaptive_floor",
+     "KEYWORD_ONLY",
+     0.001
+    ],
+    [
+     "factors_beta_prior",
+     "KEYWORD_ONLY",
      null
     ],
     [
-     "expert_prior_exposure_budget",
-     "POSITIONAL_OR_KEYWORD",
+     "apply_ols_prior",
+     "KEYWORD_ONLY",
+     false
+    ],
+    [
+     "prior_selection_type",
+     "KEYWORD_ONLY",
+     "highest_r2"
+    ],
+    [
+     "factor_for_prior",
+     "KEYWORD_ONLY",
      null
-    ],
-    [
-     "expert_prior_bound_centre",
-     "POSITIONAL_OR_KEYWORD",
-     "prior"
-    ],
-    [
-     "expert_prior_bound_scope",
-     "POSITIONAL_OR_KEYWORD",
-     "all"
     ],
     [
      "max_named_factors",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      2
     ],
     [
      "named_set_max_vif",
-     "POSITIONAL_OR_KEYWORD",
+     "KEYWORD_ONLY",
      2.5
     ],
     [
-     "expert_prior_budget_rule",
-     "POSITIONAL_OR_KEYWORD",
-     "n_std"
-    ],
-    [
-     "excluded_factors",
-     "POSITIONAL_OR_KEYWORD",
+     "expert_prior_bound_n_std",
+     "KEYWORD_ONLY",
      null
     ],
     [
-     "auto_sign_method",
-     "POSITIONAL_OR_KEYWORD",
-     "single_factor_sign_guided"
+     "expert_prior_hac_lags",
+     "KEYWORD_ONLY",
+     0
     ],
     [
-     "auto_sign_on_unidentified",
-     "POSITIONAL_OR_KEYWORD",
-     "raise"
+     "expert_prior_hac_lags_freq_dict",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "expert_prior_exposure_budget",
+     "KEYWORD_ONLY",
+     null
+    ],
+    [
+     "expert_prior_bound_centre",
+     "KEYWORD_ONLY",
+     "prior"
+    ],
+    [
+     "expert_prior_bound_scope",
+     "KEYWORD_ONLY",
+     "all"
+    ],
+    [
+     "expert_prior_budget_rule",
+     "KEYWORD_ONLY",
+     "n_std"
+    ],
+    [
+     "unilasso_loo",
+     "KEYWORD_ONLY",
+     true
+    ],
+    [
+     "unilasso_non_negative",
+     "KEYWORD_ONLY",
+     true
     ]
    ],
    "members": {
@@ -4338,25 +4273,25 @@
      },
      {
       "name": "best_lambda_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "best_score_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "cv_scores_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "best_model_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      }
@@ -4392,26 +4327,6 @@
      "use_lambda_path",
      "POSITIONAL_OR_KEYWORD",
      false
-    ],
-    [
-     "best_lambda_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "best_score_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "cv_scores_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "best_model_",
-     "POSITIONAL_OR_KEYWORD",
-     null
     ]
    ],
    "members": {
@@ -8463,49 +8378,49 @@
      },
      {
       "name": "best_lambda_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "best_score_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "passed_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "threshold_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "diagnostics_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "fold_scores_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "missing_factors_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      },
      {
       "name": "best_model_",
-      "init": true,
+      "init": false,
       "default": null,
       "factory": null
      }
@@ -8556,46 +8471,6 @@
      "min_periods",
      "POSITIONAL_OR_KEYWORD",
      30
-    ],
-    [
-     "best_lambda_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "best_score_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "passed_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "threshold_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "diagnostics_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "fold_scores_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "missing_factors_",
-     "POSITIONAL_OR_KEYWORD",
-     null
-    ],
-    [
-     "best_model_",
-     "POSITIONAL_OR_KEYWORD",
-     null
     ]
    ],
    "members": {

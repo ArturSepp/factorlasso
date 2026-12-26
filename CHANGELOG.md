@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.0 — 2026-12-26
+
+### Removed
+
+- `LassoModel` now requires keywords for every setting after `reg_lambda`.
+  Only `model_type`, `group_data` and `reg_lambda` retain their positions.
+- `LassoModel`, `LassoModelCV` and `LassoModelDiagonalityCV` reject fitted
+  attributes at construction, including explicit `None` values. The 1.5
+  warning is gone. Call `fit` to populate these attributes.
+- `dataclasses.replace` on a fitted estimator or selector now returns an
+  unfitted instance. Refit it before prediction or scoring.
+  See [Upgrading to 2.0](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md#upgrading-to-20).
+
 ## 1.5.0 — 2026-12-26
 
 - `LassoModel` now raises `ValueError` at construction for an invalid `model_type`

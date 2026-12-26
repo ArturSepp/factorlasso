@@ -27,21 +27,27 @@ from factorlasso.linear_model import LassoEstimationResult
 from factorlasso.priors._signs import _compute_sign_vector
 
 
-def test_cluster_span_fields_keep_historical_constructor_positions():
-    """Keep historical positional fields fixed while permitting later additions."""
-    parameters = list(inspect.signature(LassoModel).parameters)
-    assert parameters[45:55] == [
-        "cluster_correlation_span",
-        "cluster_correlation_span_freq_dict",
-        "auto_sign_excluded_factors",
-        "apply_ols_prior",
-        "prior_selection_type",
-        "factor_for_prior",
-        "auto_sign_ewma_span",
-        "auto_sign_use_fit_span",
-        "auto_sign_variance",
-        "loss_normalization",
+def test_historical_settings_are_keyword_only_in_their_groups():
+    """Keep the former positional settings in their respective keyword-only groups."""
+    parameters = inspect.signature(LassoModel).parameters
+    names = list(parameters)
+    groups = [
+        ("warmup_period", ["loss_normalization"], "solver"),
+        ("cluster_correlation_transform", [
+            "cluster_correlation_span", "cluster_correlation_span_freq_dict",
+        ], "cluster_smoother_type"),
+        ("auto_sign_threshold_t", [
+            "auto_sign_variance", "auto_sign_ewma_span", "auto_sign_use_fit_span",
+            "auto_sign_excluded_factors",
+        ], "auto_sign_on_unidentified"),
+        ("factors_beta_prior", [
+            "apply_ols_prior", "prior_selection_type", "factor_for_prior",
+        ], "max_named_factors"),
     ]
+    for before, settings, after in groups:
+        for name in settings:
+            assert parameters[name].kind == inspect.Parameter.KEYWORD_ONLY
+        assert names[names.index(before) + 1:names.index(after)] == settings
 
 # ─────────────────────────────────────────────────────────────────────────
 # 1. Cluster-mode slope under heterogeneous NaN in x
