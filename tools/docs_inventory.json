@@ -194,7 +194,7 @@
       "authors": "Sepp, A. and Kastenholz, M. A.",
       "status": "Submitted to the Journal of Statistical Software",
       "availability": "local-only",
-      "local_source": "papers/jss_2026/paper/article.tex",
+      "local_source": "projects/jss_2026/paper/article.tex",
       "retired_titles": [
         "factorlasso: Hierarchical Clustering Group LASSO (HCGL) with Cluster-Pooled Sign Derivation for Multi-Asset Factor Models in Python",
         "factorlasso: a Python package for sign-constrained sparse group LASSO with cluster discovery",
