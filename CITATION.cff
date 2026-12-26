@@ -13,8 +13,8 @@ authors:
 repository-code: "https://github.com/ArturSepp/factorlasso"
 url: "https://github.com/ArturSepp/factorlasso"
 license: MIT
-version: "1.4.2"
-date-released: "2026-12-19"
+version: "1.5.0"
+date-released: "2026-12-26"
 keywords:
   - lasso
   - group-lasso

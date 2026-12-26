@@ -69,7 +69,7 @@ from factorlasso.linear_model._dispatch import solve_prepared, solve_prepared_pa
 from factorlasso.linear_model._preparation import _PreparedFit, prepare_fit
 from factorlasso.linear_model._settings import (
     coerce_fit_inputs, resolve_spans, validate_configuration, validate_external_clusters,
-    validate_labelled_settings, validate_reg_lambda,
+    validate_labelled_settings, validate_reg_lambda, warn_fitted_constructor_args,
 )
 from factorlasso.linear_model._state import (
     fitted_state, fitted_state_transaction, install_fitted_state, owned, preparation_state,
@@ -790,6 +790,7 @@ class LassoModel:
 
     def __post_init__(self):
         """Validate the configuration; see :mod:`factorlasso.linear_model._settings`."""
+        warn_fitted_constructor_args(self)
         validate_configuration(self)
 
     def __repr__(self) -> str:

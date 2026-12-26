@@ -1,6 +1,5 @@
 """Factor-specific auto-sign exclusions preserve all other estimation controls."""
 
-from dataclasses import replace
 import numpy as np
 import pandas as pd
 import pytest
@@ -61,7 +60,7 @@ def test_exclusions_allow_negative_partial_slopes_and_preserve_weights(kind, mon
         solver="CLARABEL",
     )
     base.fit(x, y, verbose=False)
-    free = replace(base, auto_sign_excluded_factors=("Oil", "Gold")).fit(x, y, verbose=False)
+    free = base.copy({"auto_sign_excluded_factors": ("Oil", "Gold")}).fit(x, y, verbose=False)
     assert (base.derived_signs_[["Oil", "Gold"]] == 1).all().all()
     assert free.derived_signs_[["Oil", "Gold"]].isna().all().all()
     pd.testing.assert_series_equal(base.derived_signs_.Equity, free.derived_signs_.Equity)
@@ -89,9 +88,9 @@ def test_explicit_signs_still_win_and_empty_exclusion_is_exact():
         reg_lambda=1e-8,
         solver="CLARABEL",
     ).fit(x, y, verbose=False)
-    empty = replace(base, auto_sign_excluded_factors=()).fit(x, y, verbose=False)
+    empty = base.copy({"auto_sign_excluded_factors": ()}).fit(x, y, verbose=False)
     np.testing.assert_array_equal(base.coef_, empty.coef_)
-    free = replace(base, auto_sign_excluded_factors=("Oil", "Gold")).fit(x, y, verbose=False)
+    free = base.copy({"auto_sign_excluded_factors": ("Oil", "Gold")}).fit(x, y, verbose=False)
     assert free.derived_signs_.loc["Stock", "Oil"] == 0.0
     assert np.isnan(free.derived_signs_.loc["Bond", "Oil"])
     assert abs(free.coef_.loc["Stock", "Oil"]) < 1e-6
@@ -113,10 +112,10 @@ def test_exclusion_bypasses_zero_gate_and_is_inert_without_auto_signs():
         auto_sign_method="single_factor_sign_guided",
         auto_sign_constraints=True, auto_sign_threshold_t=1e6, reg_lambda=1e-8, solver="CLARABEL"
     ).fit(x, y, verbose=False)
-    free = replace(gated, auto_sign_excluded_factors=("Oil", "Gold")).fit(x, y, verbose=False)
+    free = gated.copy({"auto_sign_excluded_factors": ("Oil", "Gold")}).fit(x, y, verbose=False)
     assert (gated.derived_signs_ == 0).all().all()
     assert free.derived_signs_[["Oil", "Gold"]].isna().all().all()
     assert (free.derived_signs_.Equity == 0).all()
     plain = LassoModel(reg_lambda=1e-8, solver="CLARABEL").fit(x, y, verbose=False)
-    excluded = replace(plain, auto_sign_excluded_factors=("Oil",)).fit(x, y, verbose=False)
+    excluded = plain.copy({"auto_sign_excluded_factors": ("Oil",)}).fit(x, y, verbose=False)
     np.testing.assert_array_equal(plain.coef_, excluded.coef_)

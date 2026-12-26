@@ -1,5 +1,4 @@
 """Joint empirical priors use each fit's original observations and loss weights."""
-from dataclasses import replace
 import numpy as np
 import pandas as pd
 import pytest
@@ -61,7 +60,7 @@ def test_joint_priors_override_detected_signs_but_preserve_explicit_hard_signs()
     assert model.derived_signs_.loc['il','Inflation'] == 1
     signs=pd.DataFrame(np.nan,index=y.columns,columns=x.columns)
     signs.loc['il','Inflation']=-1.
-    fixed=replace(model,factors_beta_loading_signs=signs).fit(x,y)
+    fixed=model.copy({"factors_beta_loading_signs": signs}).fit(x,y)
     assert fixed.derived_signs_.loc['il','Inflation']==-1
     assert fixed.effective_beta_prior_.loc['il','Inflation']==0
 

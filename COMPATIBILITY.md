@@ -124,6 +124,26 @@ Package code imports the private owner directly and follows the enforced
 subpackage layering. Downstream callers should use the public root or
 capability subpackage whenever possible.
 
+## Upgrading to 2.0
+
+In 2.0, `LassoModel` will accept only `model_type`, `group_data` and `reg_lambda`
+by position. Pass every later setting by keyword. For example, write
+`LassoModel(reg_lambda=penalty, l1_weight=weight)` when tuning sparsity.
+
+The constructors of `LassoModel`, `LassoModelCV` and `LassoModelDiagonalityCV`
+will no longer accept fitted attributes. In 1.5, passing any fitted value other
+than `None` emits a `FutureWarning`. Supply the settings at construction, call
+`fit`, then read the fitted attributes from the result.
+
+The 1.5 warning gives advance notice for fitted attributes. Positional
+settings still work without a warning. Both changes remain subject to the
+[1.x deprecation process](#future-deprecations) before removal.
+
+In 1.5, `dataclasses.replace(fitted, reg_lambda=penalty)` carries the old
+`coef_` into a model with a new penalty. In 2.0 it will return an unfitted
+model. To start fresh in either version, use
+`fitted.copy({"reg_lambda": penalty})` on a `LassoModel` and fit it again.
+
 ## Future deprecations
 
 Breaking changes to the stable 1.x surface require a new major version:

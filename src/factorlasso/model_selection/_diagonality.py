@@ -67,7 +67,7 @@ import pandas as pd
 from factorlasso.model_selection._cv import DEFAULT_LAMBDA_GRID, expanding_window_splits
 from factorlasso.linear_model._estimator import LassoModel
 from factorlasso.linear_model._settings import (
-    coerce_fit_inputs, coerce_prediction_input, coerce_score_inputs,
+    coerce_fit_inputs, coerce_prediction_input, coerce_score_inputs, warn_fitted_constructor_args,
 )
 from factorlasso.linear_model._types import LassoModelType, _mode_spec
 from factorlasso.diagnostics._residuals import (
@@ -172,6 +172,10 @@ class LassoModelDiagonalityCV:
     fold_scores_: Optional[pd.DataFrame] = field(default=None, repr=False)
     missing_factors_: Optional[pd.DataFrame] = field(default=None, repr=False)
     best_model_: Optional[LassoModel] = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        """Warn when the caller provides fitted state to the 1.x constructor."""
+        warn_fitted_constructor_args(self)
 
     # ── Core API ─────────────────────────────────────────────────────
 

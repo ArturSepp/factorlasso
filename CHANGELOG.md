@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 — 2026-12-26
 
 - `LassoModel` now raises `ValueError` at construction for an invalid `model_type`
   or `reg_lambda`. Each fit rechecks the penalty. Penalties must be finite,
@@ -9,12 +9,18 @@
   the fit, `LassoModel.fit` names the setting in a `TypeError` for a wrong container
   or a `ValueError` for missing labels. These replace the earlier `AttributeError`,
   `TypeError` or pandas `KeyError` from indexing.
+- Passing non-None fitted state to `LassoModel`, `LassoModelCV` or
+  `LassoModelDiagonalityCV` emits a `FutureWarning`. Version 2.0 will remove these
+  constructor arguments and make `LassoModel` settings after `reg_lambda`
+  keyword-only. See [Upgrading to 2.0](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md#upgrading-to-20).
 - `LassoModelCV` and `LassoModelDiagonalityCV` accept arrays in `fit`, `predict`
   and `score`. Fitting assigns the same labels as `LassoModel.fit` before splitting.
 - Incompatible solver matrix shapes raise `ValueError` with the supplied shapes,
   including when Python runs with `-O`.
 - `repr(LassoModel(...))` shows only settings that differ from their defaults.
   It summarises containers by shape or length and omits fitted state.
+- Added a quickstart and Colab notebook with a closed-form loading check and a
+  standalone example that fits a skfolio factor model with `LassoModel`.
 - Added `calibrate_partition_bonus` and `PartitionBonusCalibration`, the noise-floor
   calibration of `smoother_delta` for `ClusterSmootherType.PARTITION_BONUS`. The inputs
   are estimated from the unsmoothed partitions and use no observation after the last

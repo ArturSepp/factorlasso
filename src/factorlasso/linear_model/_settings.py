@@ -7,7 +7,9 @@ selectors convert input panels to frames. Settings retain the values the caller 
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Mapping
+from dataclasses import fields
 from numbers import Real
 from typing import Optional, Tuple, Union
 
@@ -32,6 +34,22 @@ from factorlasso.priors._signs import AutoSignMethod, SignVariance
 from factorlasso.utils._pooled_inputs import UnidentifiedPolicy
 from factorlasso.utils._ewm import _validate_span
 from factorlasso.linear_model._exclusions import validate_exclusion_settings
+
+
+def warn_fitted_constructor_args(model) -> None:
+    """Give callers one notice for the fitted state accepted by the 1.x constructor."""
+    supplied = [
+        f.name for f in fields(model)
+        if f.init and f.name.endswith("_") and getattr(model, f.name) is not None
+    ]
+    if supplied:
+        warnings.warn(
+            f"{type(model).__name__} received fitted state ({', '.join(supplied)}). "
+            "FactorLasso 2.0 removes fitted-state constructor arguments. "
+            "Pass only settings and call fit to compute fitted state.",
+            FutureWarning,
+            stacklevel=4,
+        )
 
 
 def _selected_prior_factors(value) -> tuple:

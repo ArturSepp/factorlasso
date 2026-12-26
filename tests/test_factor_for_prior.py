@@ -1,5 +1,4 @@
 """Explicit factor selection uses its estimated OLS slope, with automatic fallback."""
-from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -61,11 +60,13 @@ def test_selected_factor_respects_signs_explicit_overrides_and_nonestimable_pair
     assert model.effective_beta_prior_.loc['bond'].eq(0).all()
     override = pd.DataFrame(np.nan, index=y.columns, columns=x.columns)
     override.loc['bond', 'IG'] = .6
-    model = replace(model, factors_beta_loading_signs=None,
-                    factors_beta_prior=override).fit(x, y)
+    model = model.copy({
+        "factors_beta_loading_signs": None,
+        "factors_beta_prior": override,
+    }).fit(x, y)
     assert model.effective_beta_prior_.loc['bond', 'IG'] == .6
     x['IG'] = 1.
-    model = replace(model, factors_beta_prior=None).fit(x, y)
+    model = model.copy({"factors_beta_prior": None}).fit(x, y)
     assert model.ols_beta_prior_.loc['bond'].eq(0).all()
 
 

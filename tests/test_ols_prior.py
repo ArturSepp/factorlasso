@@ -1,5 +1,4 @@
 """Weighted OLS priors: exact rule, fit-span weighting, signs and causal paths."""
-from dataclasses import replace
 import numpy as np
 import pandas as pd
 import pytest
@@ -156,7 +155,7 @@ def test_manual_overrides_nan_fallback_zero_and_sign_conflicts():
     pd.testing.assert_frame_equal(override, saved)
     override.loc['A', 'Credit'] = np.inf
     with pytest.raises(ValueError, match='finite or NaN'):
-        replace(m, factors_beta_prior=override).fit(x, y)
+        m.copy({"factors_beta_prior": override}).fit(x, y)
 
 
 def test_disabled_mode_and_repeated_fit_reset_diagnostics():
@@ -189,7 +188,7 @@ def test_prior_reaches_each_supported_solver_and_lambda_path(kind):
     path = LassoModel(apply_ols_prior=True,
                       **kwargs).fit_reg_lambda_path(x, y, [.01, .02])
     for item in path:
-        direct = replace(model, reg_lambda=item.reg_lambda).fit(x, y)
+        direct = model.copy({"reg_lambda": item.reg_lambda}).fit(x, y)
         np.testing.assert_allclose(item.coef_, direct.coef_, atol=1e-4, rtol=0)
         pd.testing.assert_frame_equal(item.effective_beta_prior_, direct.effective_beta_prior_)
         assert item.ols_prior_span_ == 36
@@ -293,7 +292,7 @@ def test_highest_r2_selection_uses_effective_ewma_span_and_is_scale_invariant():
     np.testing.assert_allclose(model.ols_beta_prior_, [[0, beta[0, 1]]], atol=1e-12)
     assert model.ols_prior_span_ == model.effective_span_ == 12
     scaled = x * pd.Series({'Old': .01, 'Recent': 100.})
-    other = replace(model).fit(scaled, y, span=12)
+    other = model.copy().fit(scaled, y, span=12)
     np.testing.assert_allclose(other.ols_r2_, model.ols_r2_, atol=1e-12)
     np.testing.assert_allclose(other.ols_beta_prior_ * [0.01, 100.],
                                model.ols_beta_prior_, atol=1e-12)
