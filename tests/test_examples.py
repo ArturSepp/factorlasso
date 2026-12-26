@@ -36,8 +36,10 @@ def test_example_scripts_are_discovered():
 )
 def test_example_runs_offline(script, monkeypatch, tmp_path):
     """Run one script as ``__main__`` in a scratch directory with sockets disabled."""
-    if "matplotlib" in script.read_text(encoding="utf-8"):
-        pytest.importorskip("matplotlib")
+    source = script.read_text(encoding="utf-8")
+    for package in ("matplotlib", "skfolio"):
+        if package in source:
+            pytest.importorskip(package)
     monkeypatch.setenv("MPLBACKEND", "Agg")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(socket, "create_connection", _refuse_network)

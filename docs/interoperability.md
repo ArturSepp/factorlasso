@@ -62,6 +62,12 @@ defines the stable surface, the deprecation cycle and the numerical reproducibil
 
 ## Downstream financial applications
 
+The [skfolio example](../examples/skfolio_loading_matrix.py) uses `LassoModel` to estimate
+the loadings of a `TimeSeriesFactorModel`. The adapter passes the factors as `x` and the
+assets as `y`, then returns one row of loadings and one intercept per asset. The example
+checks these values against a direct fit with non-negative loadings. We verified it with
+skfolio 1.18.5 on 26 December 2026. CI skips it because skfolio is an optional installation.
+
 A fitted `LassoModel` is already a [completed estimator](completed_estimator.md).
 Inspect and copy the required numerical fields before passing them elsewhere; retain
 the caller's return units, frequency, training cutoff and data-availability metadata.

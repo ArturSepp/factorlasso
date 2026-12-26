@@ -125,6 +125,7 @@ Run a script with its relative path, for example `python examples/docs/quickstar
 | How do I check a fit by hand? | [`readme_quickstart.py`](../examples/readme_quickstart.py) | Compare the plain fit with a hard zero for FundA and a Style target for FundB. |
 | Why did a single loading move? | [`prior_decisions.py`](../examples/prior_decisions.py) | Vary `REG_LAMBDA` and compare each target with its fitted loading. |
 | How do I fit a multi-asset model? | [`finance_factor_model.py`](../examples/finance_factor_model.py) | Vary `reg_lambda` and follow constrained loadings into covariance. |
+| How do I supply loadings to skfolio? | [`skfolio_loading_matrix.py`](../examples/skfolio_loading_matrix.py) | Install skfolio separately and compare the adapter’s loadings and intercepts with a direct fit. |
 | Can I constrain gene responses? | [`genomics_factor_model.py`](../examples/genomics_factor_model.py) | Change `reg_lambda` and inspect signs and pathway loading errors. |
 | Which penalty predicts well? | [`cv_lambda_selection.py`](../examples/cv_lambda_selection.py) | Change `n_splits` and compare expanding-window scores. |
 | Which OLS targets remain admissible? | [`ols_prior.py`](../examples/ols_prior.py) | Compare selected and effective targets when a hard zero blocks a factor. |
