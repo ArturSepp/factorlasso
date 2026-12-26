@@ -15,11 +15,11 @@ and mean inference. Existing prior-facing entry points retain their defaults, re
 fields and subpackage ownership. `PriorHacGeometry` and `Ar1PriorInterval` retain their
 original class module paths; generic types have separate names and ownership.
 
-## Stable surface in 1.x
+## Stable surface in 2.x
 
 `factorlasso.__all__` is the authoritative public API. Every name also appears in
 exactly one capability subpackage's `__all__`, resolving to the same object.
-Both import forms are supported throughout 1.x:
+Both import forms are supported throughout 2.x:
 
 ```python
 from factorlasso import LassoModel, LassoModelCV
@@ -38,7 +38,7 @@ fields, public methods and class module paths. Compatible additions update that
 fixture explicitly. Undocumented names visible through `dir(factorlasso)` are
 not additional public entry points.
 
-Within 1.x, existing public names, parameter signatures, defaults, documented
+Within 2.x, existing public names, parameter signatures, defaults, documented
 return contracts and fitted attributes remain compatible. `LassoModel` stores
 constructor parameters unmodified, supports `get_params` and `set_params`,
 returns `self` from `fit`, and names fitted attributes with a trailing underscore.
@@ -141,10 +141,17 @@ In 1.5, `dataclasses.replace(fitted, reg_lambda=penalty)` carries the old
 `coef_` into a model with a new penalty. In 2.0 it returns an unfitted
 model. To start fresh in either version, use
 `fitted.copy({"reg_lambda": penalty})` on a `LassoModel` and fit it again.
+For either selector, call `fit` on the replacement before reading
+`best_lambda_` or using `best_model_`.
+
+The 1.5 to 2.0 transition was shorter than the process below. The 1.5
+constructor warning covered only non-None fitted arguments. It did not
+cover positional settings, and no intervening minor version retained
+the old signatures after a `DeprecationWarning`.
 
 ## Future deprecations
 
-Breaking changes to the stable 1.x surface require a new major version:
+Breaking changes to the stable 2.x surface require a new major version:
 
 1. A minor release adds a `DeprecationWarning` identifying the replacement and
    earliest removal version, with a changelog entry.
@@ -152,8 +159,7 @@ Breaking changes to the stable 1.x surface require a new major version:
 3. Removal occurs in a major release, with explicit migration instructions and
    a `Removed` changelog entry.
 
-The 1.0 removal above is the documented pre-1.0 transition, not a precedent for
-removing supported 1.x imports without this process.
+The process applies to future removals, including changes to supported imports.
 
 ## Numerical reproducibility
 

@@ -117,11 +117,16 @@ Requires Python ≥ 3.10, CVXPY ≥ 1.5.2, SciPy ≥ 1.15.0, and numpy / pandas 
 is not a runtime dependency; `plot_signs()` and `RiskClusterReport.to_figures()` import it only
 when called.
 
-**Upgrading to 1.0:** the old flat module paths (such as `factorlasso.lasso_estimator` and
-`factorlasso.beta_priors`) have been removed. Use the package root or the capability
-subpackages. All 74 root exports retain their signatures and defaults. See the
-[migration guide and 1.x compatibility policy](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md), including the limit on loading
-pre-0.24 pickles.
+**Upgrading to 2.0** requires passing every `LassoModel` setting after `reg_lambda`
+by keyword, for example `LassoModel(reg_lambda=0.01, span=36)`. The model and
+both selectors reject fitted attributes such as `coef_` and `best_model_` at
+construction. Call `fit` to populate them. See the
+[2.0 migration guide](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md#upgrading-to-20)
+for details on copying and refitting.
+
+For code predating 1.0, use the package root or capability subpackages in place
+of the old flat modules. See the [compatibility policy](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md)
+for the import map and limits on loading pre-0.24 pickles.
 
 ## Table of contents
 

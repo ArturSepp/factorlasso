@@ -58,3 +58,23 @@ def test_replace_and_copy_start_unfitted():
         assert fresh.coef_ is None
     assert fitted.reg_lambda == 0.01
     assert fitted.coef_ is not None
+
+
+@pytest.mark.parametrize("selector", [LassoModelCV, LassoModelDiagonalityCV])
+def test_replace_selector_preserves_settings_and_resets_fitted_state(selector):
+    """A replacement must select and refit its own model before predicting."""
+    rng = np.random.default_rng(42)
+    x = rng.standard_normal((144, 3))
+    y = x @ rng.standard_normal((3, 4)) + rng.standard_normal((144, 4))
+    fitted = selector(lambdas=[0.01], n_splits=3).fit(x, y)
+    original_model = fitted.best_model_
+    assert original_model is not None
+    fresh = replace(fitted, lambdas=[0.02])
+    assert fresh.n_splits == fitted.n_splits
+    assert all(getattr(fresh, f.name) is None for f in fields(fresh) if f.name.endswith("_"))
+    with pytest.raises(RuntimeError, match="refit"):
+        fresh.predict(x)
+    fresh.fit(x, y)
+    assert fresh.best_lambda_ == 0.02
+    assert fresh.best_model_ is not None and fresh.best_model_ is not original_model
+    assert fitted.best_model_ is original_model and fitted.best_lambda_ == 0.01

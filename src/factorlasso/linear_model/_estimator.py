@@ -100,6 +100,10 @@ class LassoModel:
     - ``score(x, y)`` returns mean R² across response variables
     - Fitted attributes use trailing underscore: ``coef_``, ``intercept_``
 
+    Only ``model_type``, ``group_data`` and ``reg_lambda`` can be positional.
+    Pass all other settings by keyword. Calling ``fit`` populates fitted
+    attributes. The constructor rejects them even if their value is ``None``.
+
     β is ``(N × M)`` following the paper.  After ``fit()``:
 
     - ``coef_`` (also ``estimated_betas``): DataFrame (N × M)

@@ -33,9 +33,11 @@ explains the units, data shapes and sign conventions.
 
 ## What's new
 
-Both cross-validation selectors now accept arrays. When you change a penalty
-on a fitted `LassoModel`, use `fitted.copy({"reg_lambda": penalty})` and fit
-the new model. Passing fitted values to a constructor raises a `FutureWarning`.
+In 2.0, pass every `LassoModel` setting after `reg_lambda` by keyword.
+The model and both selectors raise `TypeError` if you supply fitted
+attributes at construction, even when their value is `None`.
+`dataclasses.replace` returns an unfitted instance. Call `fit` again
+before prediction or scoring.
 See the [2.0 migration guide](https://github.com/ArturSepp/factorlasso/blob/main/COMPATIBILITY.md#upgrading-to-20)
 and [example sources](https://github.com/ArturSepp/factorlasso/tree/main/examples).
 
@@ -299,7 +301,7 @@ records changes across versions.
 | Dated covariance requests, residual shrinkage and joint influence covariance | 1.3.0 or later |
 | `penalty_centre_` and enum choices for penalties, loss, signs and bounds | 1.4.0 or later |
 
-The [1.x compatibility policy](https://github.com/ArturSepp/FactorLasso/blob/main/COMPATIBILITY.md)
+The [compatibility policy](https://github.com/ArturSepp/FactorLasso/blob/main/COMPATIBILITY.md)
 covers existing root `__all__` names, signatures, defaults, return contracts and fitted
 attributes. Numerical corrections are documented in the changelog. Version 1.0 removed legacy
 flat modules; use package-root or documented public subpackage imports.
