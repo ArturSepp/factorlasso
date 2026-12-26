@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from factorlasso import LassoModel, LassoModelType
+from factorlasso import LassoModel, LassoModelCV, LassoModelDiagonalityCV, LassoModelType
 from factorlasso.linear_model._solvers.cooperative import solve_cooperative_group_lasso_cvx_problem
 from factorlasso.linear_model._solvers.group_lasso import solve_group_lasso_cvx_problem
 from factorlasso.linear_model._solvers.lasso import solve_lasso_cvx_problem
@@ -79,3 +79,86 @@ def test_group_solver_reports_all_shapes(solver: Callable, groups: np.ndarray) -
     with pytest.raises(ValueError) as error:
         solver(x, y, groups)
     assert all(str(a.shape) in str(error.value) for a in (x, y, groups))
+
+
+def _selection_panel() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Label the same arrays that coerce_fit_inputs would construct."""
+    rng = np.random.default_rng(20261226)
+    x = rng.standard_normal((120, 3))
+    y = x @ rng.standard_normal((3, 6)) + rng.standard_normal((120, 6))
+    return (pd.DataFrame(x, columns=[f"x{i}" for i in range(3)]),
+            pd.DataFrame(y, columns=[f"y{i}" for i in range(6)]))
+
+
+@pytest.mark.parametrize("setting", ["factors_beta_loading_signs", "factors_beta_prior",
+                                     "group_data"])
+@pytest.mark.parametrize("case", ["array", "list", "missing"])
+def test_labelled_settings(setting: str, case: str) -> None:
+    x, y = _selection_panel()
+    grouped = setting == "group_data"
+    model_type = LassoModelType.GROUP_LASSO if grouped else LassoModelType.LASSO
+    valid = (pd.Series([0, 0, 0, 1, 1, 1], index=y.columns) if grouped
+             else pd.DataFrame(1.0, index=y.columns, columns=x.columns))
+    if case == "missing":
+        bad = valid.rename(index=lambda label: "other_" + label)
+        with pytest.raises(ValueError, match=setting) as error:
+            LassoModel(model_type=model_type, **{setting: bad}).fit(x, y)
+        message = str(error.value)
+        assert "response" in message and "6" in message and "y4" in message and "y5" not in message
+        extra = valid.reindex(["extra", *reversed(y.columns)])
+        model = LassoModel(model_type=model_type, **{setting: extra}).fit(x, y)
+        assert model.get_params()[setting] is extra
+        if not grouped:
+            incomplete = valid.drop(columns="x1")
+            with pytest.raises(ValueError, match=setting) as error:
+                LassoModel(**{setting: incomplete}).fit(x, y)
+            assert "factor" in str(error.value) and "x1" in str(error.value)
+    else:
+        bad = valid.to_numpy() if case == "array" else valid.to_numpy().tolist()
+        with pytest.raises(TypeError, match=setting) as error:
+            LassoModel(model_type=model_type, **{setting: bad}).fit(x.to_numpy(), y.to_numpy())
+        message = str(error.value)
+        assert type(bad).__name__ in message
+        assert ("Series" if grouped else "DataFrame") in message
+        assert "y0" in message and (grouped or "x0" in message)
+        if grouped:
+            # Neither plain LASSO nor the single-response fallback reads group_data.
+            LassoModel(group_data=bad).fit(x, y)
+            LassoModel(model_type=model_type, group_data=bad).fit(x, y.iloc[:, 0])
+
+
+@pytest.mark.parametrize("selector", [LassoModelCV, LassoModelDiagonalityCV])
+@pytest.mark.parametrize("inputs", ["arrays", "one_factor", "mixed"])
+def test_selector_input_types_at_every_entry_point(selector: type, inputs: str) -> None:
+    x, y = _selection_panel()
+    if inputs == "one_factor":
+        x = x.iloc[:, :1]
+    options = dict(lambdas=[1e-5, 1e-3], n_splits=3)
+    reference = selector(**options).fit(x, y)
+    raw_x = x.to_numpy()
+    if inputs == "one_factor":
+        raw_x = raw_x[:, 0]
+    raw_y = y if inputs == "mixed" else y.to_numpy()
+    actual = selector(**options).fit(raw_x, raw_y)
+    assert actual.best_lambda_ == reference.best_lambda_
+    pd.testing.assert_frame_equal(actual.best_model_.coef_, reference.best_model_.coef_,
+                                  check_exact=True)
+    pd.testing.assert_frame_equal(actual.predict(raw_x), reference.predict(x), check_exact=True)
+    assert actual.score(raw_x, raw_y) == reference.score(x, y)
+    if inputs == "one_factor":
+        pd.testing.assert_frame_equal(actual.predict(x.iloc[:, 0]), reference.predict(x))
+        assert actual.score(x.iloc[:, 0], y) == reference.score(x, y)
+
+
+@pytest.mark.parametrize("selector", [LassoModelCV, LassoModelDiagonalityCV])
+def test_selector_array_scores_keep_fitted_labels(selector: type) -> None:
+    x, y = _selection_panel()
+    x.columns = ["market", "credit", "rates"]
+    y.columns = ["fund" + label for label in y.columns]
+    x.index = y.index = pd.bdate_range("2020-01-02", periods=len(x))
+    fitted = selector(lambdas=[1e-4], n_splits=3).fit(x.to_numpy(), y)
+    assert fitted.best_model_.x_.index.equals(y.index)
+    labelled = selector(lambdas=[1e-4], n_splits=3).fit(x, y)
+    assert labelled.score(x.to_numpy(), y) == labelled.score(x, y)
+    assert labelled.score(x, y.to_numpy()) == labelled.score(x, y)
+    assert labelled.score(x.to_numpy(), y.to_numpy()) == labelled.score(x, y)

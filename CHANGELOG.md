@@ -5,6 +5,12 @@
 - `LassoModel` now raises `ValueError` at construction for an invalid `model_type`
   or `reg_lambda`. Each fit rechecks the penalty. Penalties must be finite,
   nonnegative real numbers except for the existing positive-infinity limit of ridge.
+- For `factors_beta_loading_signs`, `factors_beta_prior` and `group_data` used by
+  the fit, `LassoModel.fit` names the setting in a `TypeError` for a wrong container
+  or a `ValueError` for missing labels. These replace the earlier `AttributeError`,
+  `TypeError` or pandas `KeyError` from indexing.
+- `LassoModelCV` and `LassoModelDiagonalityCV` accept arrays in `fit`, `predict`
+  and `score`. Fitting assigns the same labels as `LassoModel.fit` before splitting.
 - Incompatible solver matrix shapes raise `ValueError` with the supplied shapes,
   including when Python runs with `-O`.
 - `repr(LassoModel(...))` shows only settings that differ from their defaults.

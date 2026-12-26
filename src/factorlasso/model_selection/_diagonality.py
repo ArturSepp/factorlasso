@@ -58,7 +58,7 @@ from __future__ import annotations
 import sys
 import warnings
 from dataclasses import dataclass, field
-from typing import Optional, Sequence, Tuple
+from typing import Optional, Sequence, Tuple, Union
 
 import cvxpy as cvx
 import numpy as np
@@ -66,6 +66,9 @@ import pandas as pd
 
 from factorlasso.model_selection._cv import DEFAULT_LAMBDA_GRID, expanding_window_splits
 from factorlasso.linear_model._estimator import LassoModel
+from factorlasso.linear_model._settings import (
+    coerce_fit_inputs, coerce_prediction_input, coerce_score_inputs,
+)
 from factorlasso.linear_model._types import LassoModelType, _mode_spec
 from factorlasso.diagnostics._residuals import (
     ResidualDiagnostics,
@@ -174,8 +177,8 @@ class LassoModelDiagonalityCV:
 
     def fit(
         self,
-        x: pd.DataFrame,
-        y: pd.DataFrame,
+        x: Union[pd.DataFrame, pd.Series, np.ndarray],
+        y: Union[pd.DataFrame, pd.Series, np.ndarray],
         verbose: bool = False,
     ) -> "LassoModelDiagonalityCV":
         """
@@ -183,10 +186,10 @@ class LassoModelDiagonalityCV:
 
         Parameters
         ----------
-        x : pd.DataFrame, shape (T, M)
-            Regressor (factor) returns.
-        y : pd.DataFrame, shape (T, N)
-            Response (asset) returns. May contain NaNs.
+        x : pd.DataFrame, pd.Series or np.ndarray, shape (T, M) or (T,)
+            Factor returns. Array columns receive labels x0, x1, ... before splitting.
+        y : pd.DataFrame, pd.Series or np.ndarray, shape (T, N) or (T,)
+            Response returns, possibly missing. Array columns receive labels y0, y1, ...
         verbose : bool, default False
             Forwarded to the estimator; warns on each failed fold.
 
@@ -201,15 +204,7 @@ class LassoModelDiagonalityCV:
         RuntimeError
             If every fold of every penalty failed.
         """
-        if isinstance(x, pd.Series):
-            x = x.to_frame()
-        if isinstance(y, pd.Series):
-            y = y.to_frame()
-        if not x.index.equals(y.index):
-            raise ValueError(
-                f"x and y must share the same index: "
-                f"x has {len(x)} rows, y has {len(y)} rows"
-            )
+        x, y = coerce_fit_inputs(x, y)
         lambdas = (
             list(self.lambdas) if self.lambdas is not None else list(DEFAULT_LAMBDA_GRID)
         )
@@ -276,15 +271,20 @@ class LassoModelDiagonalityCV:
         self.missing_factors_ = self._report_missing(x, y, verbose=verbose)
         return self
 
-    def predict(self, x: pd.DataFrame) -> pd.DataFrame:
-        """Delegate to the refitted ``best_model_``."""
+    def predict(self, x: Union[pd.DataFrame, pd.Series, np.ndarray]) -> pd.DataFrame:
+        """Predict with ``best_model_``, reading array columns in fitted factor order."""
         if self.best_model_ is None:
             raise RuntimeError(
                 "predict() requires refit=True or a manually fitted best_model_"
             )
+        x = coerce_prediction_input(x, self.best_model_.coef_.columns)
         return self.best_model_.predict(x)
 
-    def score(self, x: pd.DataFrame, y: pd.DataFrame) -> float:
+    def score(
+        self,
+        x: Union[pd.DataFrame, pd.Series, np.ndarray],
+        y: Union[pd.DataFrame, pd.Series, np.ndarray],
+    ) -> float:
         """
         Sphericity of the residuals of ``best_model_`` on the supplied sample.
 
@@ -295,6 +295,7 @@ class LassoModelDiagonalityCV:
             raise RuntimeError(
                 "score() requires refit=True or a manually fitted best_model_"
             )
+        x, y = coerce_score_inputs(x, y, self.best_model_.coef_)
         return float(self._score_fold(self.best_model_, x, y).sphericity)
 
     # ── Helpers ──────────────────────────────────────────────────────

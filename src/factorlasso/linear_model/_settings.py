@@ -1,8 +1,8 @@
 """Validation of the estimator configuration and resolution of per-fit settings.
 
 Construction checks the mode and its settings. Each fit rechecks the penalty and
-mode-dependent settings because ``set_params`` can change them. Input coercion applies
-only to the fit arguments. Settings retain the values the caller supplied.
+mode-dependent settings because ``set_params`` can change them. The estimator and
+selectors convert input panels to frames. Settings retain the values the caller supplied.
 """
 
 from __future__ import annotations
@@ -382,6 +382,41 @@ def resolve_spans(model, span: Optional[float],
     return eff_span, eff_cluster_correlation_span
 
 
+def _require_labels(name: str, axis: str, required: pd.Index, available: pd.Index) -> None:
+    """Report absent labels in panel order, allowing extra labels and a different order."""
+    missing = required.difference(available, sort=False)
+    if len(missing):
+        raise ValueError(f"{name} is missing {len(missing)} {axis} labels, "
+                         f"including {missing[:5].tolist()!r}")
+
+
+def validate_labelled_settings(model: object, x: pd.DataFrame, y: pd.DataFrame) -> None:
+    """Check only the settings selected by the mode and response count."""
+    spec = _mode_spec(model.model_type)
+    if spec.grouping == "user" and not (spec.single_response_lasso and y.shape[1] == 1):
+        groups = model.group_data
+        if not isinstance(groups, pd.Series):
+            raise TypeError(f"group_data must be a pandas Series, got {type(groups).__name__}. "
+                            "Use pd.Series(groups, index=y.columns) with response labels "
+                            "(y0, y1, ... for arrays).")
+        _require_labels("group_data", "response", y.columns, groups.index)
+
+    for name, used in (
+        ("factors_beta_loading_signs", spec.hard_constraints),
+        ("factors_beta_prior", spec.solver in ("lasso", "group", "cooperative")),
+    ):
+        frame = getattr(model, name)
+        if not used or frame is None:
+            continue
+        if not isinstance(frame, pd.DataFrame):
+            raise TypeError(f"{name} must be a pandas DataFrame, got {type(frame).__name__}. "
+                            "Use pd.DataFrame(values, index=y.columns, columns=x.columns) "
+                            "with response rows and factor columns (y0, y1, ... and "
+                            "x0, x1, ... for arrays).")
+        _require_labels(name, "response", y.columns, frame.index)
+        _require_labels(name, "factor", x.columns, frame.columns)
+
+
 def coerce_fit_inputs(
     x: Union[pd.DataFrame, pd.Series, np.ndarray],
     y: Union[pd.DataFrame, pd.Series, np.ndarray],
@@ -454,6 +489,30 @@ def coerce_fit_inputs(
             f"x has {len(x)} rows, y has {len(y)} rows"
         )
     return x, y
+
+
+def coerce_prediction_input(
+    values: Union[pd.DataFrame, pd.Series, np.ndarray], columns: pd.Index,
+) -> pd.DataFrame:
+    """Preserve labelled inputs and give arrays the fitted column order."""
+    if isinstance(values, np.ndarray):
+        if values.ndim == 1:
+            values = values[:, None] if len(columns) == 1 else values[None, :]
+        return pd.DataFrame(values, columns=columns)
+    return values.to_frame() if isinstance(values, pd.Series) else values
+
+
+def coerce_score_inputs(
+    x: Union[pd.DataFrame, pd.Series, np.ndarray],
+    y: Union[pd.DataFrame, pd.Series, np.ndarray],
+    coef: pd.DataFrame,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Apply fitted labels to array inputs and share the observation index for mixed inputs."""
+    if isinstance(x, pd.DataFrame) and isinstance(y, pd.DataFrame):
+        return x, y
+    return coerce_fit_inputs(
+        coerce_prediction_input(x, coef.columns), coerce_prediction_input(y, coef.index),
+    )
 
 
 def _is_default_index(index: pd.Index) -> bool:

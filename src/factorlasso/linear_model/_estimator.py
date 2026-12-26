@@ -69,7 +69,7 @@ from factorlasso.linear_model._dispatch import solve_prepared, solve_prepared_pa
 from factorlasso.linear_model._preparation import _PreparedFit, prepare_fit
 from factorlasso.linear_model._settings import (
     coerce_fit_inputs, resolve_spans, validate_configuration, validate_external_clusters,
-    validate_reg_lambda,
+    validate_labelled_settings, validate_reg_lambda,
 )
 from factorlasso.linear_model._state import (
     fitted_state, fitted_state_transaction, install_fitted_state, owned, preparation_state,
@@ -999,6 +999,7 @@ class LassoModel:
         validate_reg_lambda(self)
         with fitted_state_transaction(self):
             x, y = coerce_fit_inputs(x, y)
+            validate_labelled_settings(self, x, y)
             validate_external_clusters(
                 self.model_type, external_clusters, external_linkage, external_cutoff,
             )
