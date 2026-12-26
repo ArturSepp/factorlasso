@@ -1,14 +1,14 @@
 """Validation of the estimator configuration and resolution of per-fit settings.
 
-The checks run in the order the estimator has always applied them, with the same exception
-types and messages: configuration checks on construction, the mode-dependent checks again at
-each fit (parameters may have been changed by ``set_params``), and the input coercion of
-``fit``. Nothing here changes a value the caller supplied.
+Construction checks the mode and its settings. Each fit rechecks the penalty and
+mode-dependent settings because ``set_params`` can change them. Input coercion applies
+only to the fit arguments. Settings retain the values the caller supplied.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
+from numbers import Real
 from typing import Optional, Tuple, Union
 
 import numpy as np
@@ -63,15 +63,21 @@ def validate_loss_mode(model) -> None:
                          'loss_normalization must be sample')
 
 
+def validate_reg_lambda(model) -> None:
+    """Require a finite nonnegative penalty, allowing the exact ridge limit."""
+    value = model.reg_lambda
+    ridge = model.model_type is LassoModelType.RIDGE
+    if isinstance(value, Real) and not isinstance(value, (bool, np.bool_)):
+        if 0 <= value < np.inf or (ridge and value == np.inf):
+            return
+    allowed = "nonnegative or positive infinity" if ridge else "finite and nonnegative"
+    raise ValueError(f"reg_lambda must be real and {allowed}, got {value!r}")
+
+
 def validate_ridge_mode(model) -> None:
     """Keep ridge an explicit zero-centred, unconstrained quadratic baseline."""
     if model.model_type != LassoModelType.RIDGE:
         return
-    value = model.reg_lambda
-    if (isinstance(value, (bool, np.bool_))
-            or not isinstance(value, (int, float, np.integer, np.floating))
-            or np.isnan(value) or value < 0):
-        raise ValueError('RIDGE reg_lambda must be nonnegative (positive infinity is allowed)')
     for name in ('auto_sign_constraints', 'auto_sign_adaptive_weights', 'apply_ols_prior',
                  'nonneg'):
         if getattr(model, name):
@@ -166,6 +172,11 @@ def validate_ols_prior_mode(model) -> None:
 
 def validate_configuration(model) -> None:
     """Construction-time checks of every configuration parameter."""
+    if not isinstance(model.model_type, LassoModelType):
+        names = ", ".join(member.name for member in LassoModelType)
+        raise ValueError(f"model_type must be a LassoModelType member ({names}), "
+                         f"got {model.model_type!r}")
+    validate_reg_lambda(model)
     validate_loss_mode(model)
     validate_ridge_mode(model)
     validate_ols_prior_mode(model)

@@ -15,6 +15,21 @@ from factorlasso.utils._ewm import compute_expanding_power
 from factorlasso.linear_model._types import GroupPenalty, LassoEstimationResult, LossNormalization
 
 
+def _validate_solver_shapes(
+    x: np.ndarray,
+    y: np.ndarray,
+    group_loadings: Optional[np.ndarray] = None,
+) -> None:
+    """Check time rows and, for grouped fits, one loading row per response."""
+    panels_match = x.ndim == y.ndim == 2 and x.shape[0] == y.shape[0]
+    if group_loadings is None:
+        if not panels_match:
+            raise ValueError(f"Expected aligned matrices, got x={x.shape}, y={y.shape}")
+    elif not panels_match or group_loadings.ndim != 2 or y.shape[1] != group_loadings.shape[0]:
+        raise ValueError("Expected aligned matrices and one group loading row per response, "
+                         f"got x={x.shape}, y={y.shape}, group_loadings={group_loadings.shape}")
+
+
 def _compute_solver_diagnostics(
     x: np.ndarray,
     y: np.ndarray,

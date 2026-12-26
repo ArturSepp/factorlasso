@@ -17,6 +17,7 @@ import numpy as np
 from factorlasso.utils._ewm import _validate_span
 from factorlasso.linear_model._types import GroupPenalty, LassoEstimationResult, LossNormalization
 from factorlasso.linear_model._solvers.common import (
+    _validate_solver_shapes,
     _validate_group_penalty,
     _compute_solver_diagnostics, _compute_solver_weights, _weighted_squared_loss, _clean_beta_prior,
     _derive_valid_mask_from_y, _build_sign_constraints, _nan_result, _solve_with_fallback,
@@ -68,8 +69,7 @@ def _build_group_lasso_problem(
         raise ValueError(
             f"l1_weight must lie in [0, 1], got {l1_weight!r}"
         )
-    assert y.ndim == 2 and x.ndim == 2 and group_loadings.ndim == 2
-    assert x.shape[0] == y.shape[0] and y.shape[1] == group_loadings.shape[0]
+    _validate_solver_shapes(x, y, group_loadings)
 
     t, n_x = x.shape
     n_y = y.shape[1]

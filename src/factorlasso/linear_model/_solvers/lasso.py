@@ -11,6 +11,7 @@ import numpy as np
 from factorlasso.utils._ewm import _validate_span
 from factorlasso.linear_model._types import LassoEstimationResult, LossNormalization
 from factorlasso.linear_model._solvers.common import (
+    _validate_solver_shapes,
     _compute_solver_diagnostics, _compute_solver_weights, _weighted_squared_loss, _clean_beta_prior,
     _derive_valid_mask_from_y, _build_sign_constraints, _nan_result, _solve_with_fallback,
     _build_loading_bound_constraints,
@@ -83,7 +84,7 @@ def solve_lasso_cvx_problem(
     LassoEstimationResult
     """
     _validate_span(span)
-    assert y.ndim == 2 and x.ndim == 2 and x.shape[0] == y.shape[0]
+    _validate_solver_shapes(x, y)
     t, n_x = x.shape
     n_y = y.shape[1]
 

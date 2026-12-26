@@ -69,6 +69,7 @@ from factorlasso.linear_model._dispatch import solve_prepared, solve_prepared_pa
 from factorlasso.linear_model._preparation import _PreparedFit, prepare_fit
 from factorlasso.linear_model._settings import (
     coerce_fit_inputs, resolve_spans, validate_configuration, validate_external_clusters,
+    validate_reg_lambda,
 )
 from factorlasso.linear_model._state import (
     fitted_state, fitted_state_transaction, install_fitted_state, owned, preparation_state,
@@ -156,7 +157,8 @@ class LassoModel:
         Penalty strength multiplying the L1, group or squared-L2 terms. Its scale depends
         on ``loss_normalization``, the observation frequency and the return
         units; ``LassoModelCV`` selects it on expanding time-series splits.
-        Ridge requires a nonnegative value: zero is minimum-norm weighted least
+        Use a finite nonnegative real number. Ridge also accepts positive infinity.
+        For ridge, zero gives minimum-norm weighted least
         squares and positive infinity gives exactly zero loadings. Its objective
         is the stated squared loss plus ``reg_lambda * sum(beta**2)``, without
         a one-half factor. Factors are not automatically standardized.
@@ -790,6 +792,28 @@ class LassoModel:
         """Validate the configuration; see :mod:`factorlasso.linear_model._settings`."""
         validate_configuration(self)
 
+    def __repr__(self) -> str:
+        """Show nondefault settings in declaration order, omitting fitted state."""
+        settings = []
+        for item in fields(self):
+            if item.name.endswith("_"):
+                continue
+            value = getattr(self, item.name)
+            if value is item.default:
+                continue
+            if isinstance(value, (pd.DataFrame, pd.Series, np.ndarray)):
+                shape = "x".join(map(str, value.shape)) or "scalar"
+                display = f"<{type(value).__name__} {shape}>"
+            elif isinstance(value, (Mapping, Sequence)) and not isinstance(value, str):
+                display = f"<{type(value).__name__} {len(value)}>"
+            else:
+                equal = value == item.default
+                if isinstance(equal, (bool, np.bool_)) and equal:
+                    continue
+                display = repr(value)
+            settings.append(f"{item.name}={display}")
+        return f"{type(self).__name__}({', '.join(settings)})"
+
     # ── Backward-compatible property aliases ─────────────────────────
 
     @property
@@ -972,6 +996,7 @@ class LassoModel:
         without raising still warns and stores NaN coefficients, as before.
         """
         # A fit that raises leaves the previous fitted state in place (0.25).
+        validate_reg_lambda(self)
         with fitted_state_transaction(self):
             x, y = coerce_fit_inputs(x, y)
             validate_external_clusters(

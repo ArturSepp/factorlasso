@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- `LassoModel` now raises `ValueError` at construction for an invalid `model_type`
+  or `reg_lambda`. Each fit rechecks the penalty. Penalties must be finite,
+  nonnegative real numbers except for the existing positive-infinity limit of ridge.
+- Incompatible solver matrix shapes raise `ValueError` with the supplied shapes,
+  including when Python runs with `-O`.
+- `repr(LassoModel(...))` shows only settings that differ from their defaults.
+  It summarises containers by shape or length and omits fitted state.
 - Added `calibrate_partition_bonus` and `PartitionBonusCalibration`, the noise-floor
   calibration of `smoother_delta` for `ClusterSmootherType.PARTITION_BONUS`. The inputs
   are estimated from the unsmoothed partitions and use no observation after the last
