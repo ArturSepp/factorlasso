@@ -105,7 +105,8 @@ lint = [
     "ruff==0.17.8",
 ]
 audit = [
-    "pip-audit==2.10.1",
+    # The audit CLI needs Python 3.11+ for a patched filelock. CI runs it on 3.12 and 3.13.
+    "pip-audit==2.10.1; python_version >= '3.11'",
 ]
 
 [project.urls]
