@@ -242,7 +242,7 @@
       "title": "Rolling-Ward clustering: noise-calibrated stability for rolling correlation-based clusters",
       "authors": "Sepp, A.",
       "status": "Working paper; link to be added",
-      "source": "OptimalPortfolios/papers/cluster_lineage_2026/paper/paper.tex"
+      "source": "FactorLasso/projects/cluster_lineage_2026/paper/paper.tex"
     },
     "achievable_sharpe": {
       "title": "Achievable Sharpe and Universe Selection: A Closed-Form Factor Decomposition",
