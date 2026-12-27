@@ -25,6 +25,71 @@ from factorlasso.linear_model._solvers.common import _compute_solver_weights
 from factorlasso.linear_model._types import LassoEstimationResult, LassoModelType
 
 
+def _fit_variances(x, y, beta, span, demean, short):
+    """Estimate variances on original rows, after exclusions and warm-up.
+
+    The weighted design's left singular vectors span its estimable columns.
+    Their squared row norms are the leverages, so weighting them once more
+    gives the trace correction even for redundant or saturated designs.
+    """
+    t, n = y.shape
+    weights = np.ones(t)
+    if span is not None:
+        weights = (1.0 - 2.0 / (span + 1.0)) ** np.arange(t - 1, -1, -1)
+    eligible = np.isfinite(x).any(axis=1) & (weights > 0)
+    residual_var = np.full(n, np.nan)
+    response_var = np.full(n, np.nan)
+    floored = 0
+
+    for j, loadings in enumerate(beta):
+        if short[j] or not np.isfinite(loadings).all():
+            continue
+        observed = eligible & np.isfinite(y[:, j])
+        if not observed.any():
+            continue
+        # The response moment uses its own history. Only a residual needs
+        # observations of every active regressor at the same date.
+        w = weights[observed]
+        target = y[observed, j]
+        mass = w.sum()
+        if demean:
+            denominator = mass - w @ w / mass
+            if len(w) >= 2 and denominator > 0:
+                centred = target - w @ target / mass
+                response_var[j] = w @ np.square(centred) / denominator
+        else:
+            response_var[j] = w @ np.square(target) / mass
+
+        active = loadings != 0
+        use = observed & np.isfinite(x[:, active]).all(axis=1)
+        if not use.any():
+            continue
+        w = weights[use]
+        mass = w.sum()
+        design = x[np.ix_(use, active)]
+        errors = y[use, j] - design @ loadings[active]
+        if demean:
+            errors -= w @ errors / mass
+            design = np.column_stack((np.ones(len(w)), design))
+        h = 0.
+        if design.shape[1] and span is None:
+            # At equal weights h is exactly the rank. Keep n - rank = 1
+            # on the boundary without a spurious floor from round-off.
+            h = np.linalg.matrix_rank(design)
+        elif design.shape[1]:
+            weighted = np.sqrt(w)[:, None] * design
+            u, singular, _ = np.linalg.svd(weighted, full_matrices=False)
+            tol = singular[0] * max(weighted.shape) * np.finfo(float).eps
+            leverage = np.square(u[:, singular > tol]).sum(axis=1)
+            h = w @ leverage
+        divisor = mass - h
+        floor = mass / len(w)
+        if divisor < floor:
+            floored += 1
+        residual_var[j] = w @ np.square(errors) / max(divisor, floor)
+    return residual_var, response_var, floored
+
+
 def fitted_state(
     model,
     result: LassoEstimationResult,
@@ -53,6 +118,7 @@ def fitted_state(
         # Remove only solver roundoff from equality-constrained cells.
         est_beta[fixed] = 0.0
     short_assets: Optional[pd.Index] = None
+    short = np.zeros(len(y.columns), dtype=bool)
     if model.warmup_period is not None:
         n_valid = np.count_nonzero(~np.isnan(y.to_numpy()), axis=0)
         short = n_valid < model.warmup_period
@@ -140,6 +206,9 @@ def fitted_state(
     )
     state["alpha_const_"] = economic_intercept(
         x, y, est_beta, eff_span, short_assets,
+    )
+    result.residual_var, result.response_var, result.n_floored_responses = _fit_variances(
+        x_snapshot, y_snapshot, beta_snapshot, eff_span, model.demean, short,
     )
     state["estimation_result_"] = result
     # asset_clusters is already populated by the upstream dispatch (HCGL

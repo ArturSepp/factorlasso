@@ -556,11 +556,26 @@ All names below are exported from the top-level package and documented in the
 |---|---|
 | `LassoModel` | The estimator. `fit(x, y)` returns `self`; `predict(x)` returns $\hat\alpha + X\hat\beta^{\top}$; `score(x, y)` returns the mean $R^2$ over responses; `get_params` and `set_params` follow scikit-learn; `summary()` prints a one-screen description of a fitted model. |
 | `LassoModelType` | Selects the penalty. `LASSO` is the cell-wise L1 penalty; `RIDGE` is the zero-centred squared-L2 baseline; the other members are the group, cluster, cooperative and univariate-guided variants. |
-| `LassoEstimationResult` | Solver output stored as `estimation_result_`: `estimated_beta`, `alpha` (the residual mean that becomes `intercept_`), and the weighted `ss_total`, `ss_res` and `r2` per response. |
+| `LassoEstimationResult` | `estimation_result_` holds `estimated_beta`, `alpha` (the residual mean that becomes `intercept_`), in-sample mean squares `ss_total` and `ss_res`, and `r2`. Fitted models also report `response_var`, `residual_var` and `n_floored_responses`. |
 | `solve_lasso_cvx_problem` | The CVXPY programme for NumPy inputs. `LassoModel` calls it after centring; it accepts `valid_mask`, `span`, `factors_beta_loading_signs`, `factors_beta_prior` and `penalty_weights`. |
 | `get_x_y_np` | Converts identically indexed pandas panels to the arrays the solver receives: centred, zero-filled where missing, with the validity mask. With EWMA demeaning the first row is dropped. |
 | `fit_pooled_loading_shrinkage` | Standalone complete-panel weighted fit toward supplied response groups' mean joint WLS loadings, with squared target distance and an unpenalized intercept. |
 | `PooledLoadingShrinkageResult` | Owned `coefficients`, `pooled_target` and `individual_wls` frames; `intercept`, `target_intercept`, `x_mean`, `y_mean`, copied groups/date weights, penalty/rank and numerical diagnostics. Its pandas contents remain mutable. |
+
+The two variance arrays have one entry per response. They use the original observations
+after exclusions and warm-up, including the first row used to initialise a running mean.
+The low-level solver receives only the transformed panel and leaves both arrays as `None`.
+
+With `demean=True`, `response_var` uses the weighted mean and divisor
+$W-\sum_s w_s^2/W$, where $W=\sum_s w_s$ on observed rows. The residuals for
+`residual_var` are $y-X\hat\beta$ on rows with observed response and active factors.
+Centre these residuals on their weighted mean and divide their weighted sum of squares
+by $\max(W-h,W/n)$ on those $n$ rows. Here $h$ sums each row's weight times its
+leverage in the weighted design of nonzero loadings and the intercept. Redundant
+columns count only once through the rank of the design. With `demean=False`, use
+uncentred observations, divisor $W$ for the response and no intercept in the design.
+The count `n_floored_responses` records how often the residual divisor needed the
+$W/n$ floor. These estimates leave the objective and in-sample $R^2$ unchanged.
 
 The standalone fit accepts only real finite DataFrames `x` and `y`, including a one-column
 frame for one response. Their unique nonmissing row indexes must match exactly in order;

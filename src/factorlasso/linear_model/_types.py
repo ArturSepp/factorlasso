@@ -161,19 +161,35 @@ class LassoEstimationResult:
         backward compatibility; the **economic intercept** of the regression
         in original units is available separately as ``model.alpha_const_``.
     ss_total : np.ndarray, shape (N,)
-        EWMA-weighted total variance per response variable
-        (nominal-span norm).
+        In-sample weighted mean square about the prepared response mean.
+        Use ``response_var`` for the variance on the supplied data.
     ss_res : np.ndarray, shape (N,)
-        EWMA-weighted residual variance per response variable
-        (nominal-span norm).
+        In-sample weighted mean square of the solver residuals. Use
+        ``residual_var`` for the variance on the supplied data.
     r2 : np.ndarray, shape (N,)
-        R-squared per response variable.
+        R-squared computed from the two in-sample mean squares.
+    residual_var : np.ndarray, shape (N,), optional
+        Weighted residual sum of squares on original observations divided
+        by weight mass minus the weighted hat trace of the active design.
+        A demeaned fit includes an intercept. The divisor is at least the
+        mean observed weight. Rows missing an active factor are omitted.
+    response_var : np.ndarray, shape (N,), optional
+        Variance about the weighted response mean with the finite-history
+        correction, or the second moment about zero for uncentred fits.
+        Model fits populate both arrays. Direct solver calls lack the
+        original observations and leave both fields at None. Unavailable
+        responses in a fit have NaN entries.
+    n_floored_responses : int
+        Number of residual divisors raised to the mean observed weight.
     """
     estimated_beta: np.ndarray
     alpha: np.ndarray
     ss_total: np.ndarray
     ss_res: np.ndarray
     r2: np.ndarray
+    residual_var: Optional[np.ndarray] = None
+    response_var: Optional[np.ndarray] = None
+    n_floored_responses: int = 0
 
 
 @dataclass(frozen=True)

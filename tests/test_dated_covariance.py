@@ -24,12 +24,13 @@ def test_causal_ewma_against_weighted_sum_and_prefix_identity():
     spec = request(x, span=3)
     result = fl.estimate_rolling_factor_covariance(x, spec)
     r = np.log(x).diff().iloc[1:]
-    scores = (r - r.ewm(alpha=.5, adjust=False).mean()).to_numpy()
     assert list(result.matrices) == list(x.index[3::3])
     for i, (date, matrix) in enumerate(result.matrices.items(), 1):
         n = i * 3
-        w = .5 ** np.arange(n, 0, -1)
-        expected = 3 * scores[:n].T @ (w[:, None] * scores[:n])
+        w = .5 ** np.arange(n - 1, -1, -1)
+        prefix = r.iloc[:n].to_numpy()
+        scores = prefix - np.average(prefix, weights=w, axis=0)
+        expected = 3 * scores.T @ (w[:, None] * scores) / (w.sum() - w @ w / w.sum())
         np.testing.assert_allclose(matrix, expected, atol=1e-14)
         assert list(matrix) == list(x) and matrix.attrs['validated']
         assert matrix.attrs['units'] == 'quarterly'

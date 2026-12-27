@@ -4463,6 +4463,24 @@
       "init": true,
       "default": "<no default>",
       "factory": null
+     },
+     {
+      "name": "residual_var",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "response_var",
+      "init": true,
+      "default": null,
+      "factory": null
+     },
+     {
+      "name": "n_floored_responses",
+      "init": true,
+      "default": 0,
+      "factory": null
      }
     ]
    },
@@ -4496,6 +4514,21 @@
      "r2",
      "POSITIONAL_OR_KEYWORD",
      "<no default>"
+    ],
+    [
+     "residual_var",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ],
+    [
+     "response_var",
+     "POSITIONAL_OR_KEYWORD",
+     null
+    ],
+    [
+     "n_floored_responses",
+     "POSITIONAL_OR_KEYWORD",
+     0
     ]
    ],
    "members": {}
@@ -8209,6 +8242,11 @@
       "name": "FFILL",
       "value": 1
      }
+    ],
+    [
+     "mean_adj_type",
+     "KEYWORD_ONLY",
+     "none"
     ]
    ]
   },

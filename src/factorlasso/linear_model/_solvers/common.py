@@ -54,6 +54,10 @@ def _compute_solver_diagnostics(
     silently doubles the effective span of the statistic (a linear EWMA
     with decay ``lambda^(1/2)`` has effective span ``≈ 2·span``); this was
     the behaviour of versions before 0.5.0.
+
+    ``ss_res`` and ``ss_total`` are in-sample mean squares on the solver
+    panel. Model fits compute ``residual_var`` and ``response_var`` separately
+    on the original rows.
     """
     w_sq = np.square(weights)
     col_sums = np.sum(w_sq, axis=0)

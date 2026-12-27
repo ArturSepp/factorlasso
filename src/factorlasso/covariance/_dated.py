@@ -1,9 +1,8 @@
 """Point-in-time delivery of labelled factor moments.
 
-Use the existing causal EWMA kernels in utils._ewm, including X0 initialisation
-and pairwise carry of missing second moments. The first valid return counts
-towards burn-in. A covariance horizon is a linear conversion of return units.
-It does not estimate serial dependence or repair an indefinite estimate.
+Centred estimates use observed log changes and a separate weight mass for
+each factor. Raw estimates retain the zero seed and pairwise carry.
+A covariance horizon is a linear conversion of return units.
 """
 from __future__ import annotations
 
@@ -15,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 from factorlasso.utils._covariance_export import _digest, _observations, _release
-from factorlasso.utils._ewm import compute_ewm, compute_ewm_covar
+from factorlasso.utils._ewm import _ewm_covariance_path, compute_ewm_covar
 
 
 def _timestamp(value, name):
@@ -55,9 +54,10 @@ class CovarianceRequest:
     span : float
         EWMA span. The default is 60 monthly returns.
     min_periods : int
-        Minimum observed pair count before a rolling estimate can be released.
+        Minimum observed pair count. Centred estimates require at least two.
     demean : bool
-        Subtract the contemporaneous causal EWMA mean.
+        Centre on the weighted means at the review date and correct for
+        estimating them. This requires a span greater than one.
     units : str
         Quarterly or annual covariance units.
     currency, model_id, scenario, convention : str
@@ -111,6 +111,10 @@ class CovarianceRequest:
             if value is not None and (not isinstance(value, Integral) or isinstance(value, bool)
                                       or value < lower):
                 raise ValueError("invalid minimum observations or maximum age")
+        if self.demean:
+            if self.span <= 1:
+                raise ValueError("demeaned covariance requires span > 1")
+            object.__setattr__(self, "min_periods", max(2, self.min_periods))
         _frequency(self.return_frequency)
         _frequency(self.review_frequency)
 
@@ -216,7 +220,10 @@ def estimate_rolling_factor_covariance(levels: pd.DataFrame, request: Covariance
     -------
     CovariancePath
         Labelled estimates with prefix fingerprints and observed pair counts. Empty or
-        immature histories never receive a fabricated matrix.
+        immature histories never receive a fabricated matrix. The centred
+        path uses the same marginal divisors and common-row cross products
+        as ``compute_ewm_covar(..., mean_adj_type="ewma")``. The raw path
+        estimates second moments about zero with pairwise carry.
     """
     spec = request
     if levels.attrs.get("currency", spec.currency) != spec.currency:
@@ -232,11 +239,11 @@ def estimate_rolling_factor_covariance(levels: pd.DataFrame, request: Covariance
         return path
     changes = np.log(prices).diff().iloc[1:]
     values = changes.to_numpy()
-    if spec.demean:
-        values = values - compute_ewm(values, span=spec.span)
     schedule = pd.date_range(changes.index[0], changes.index[-1], freq=spec.review_frequency)
     positions = np.unique(changes.index.searchsorted(schedule, side="left"))
     scale = _frequency(spec.return_frequency) / (4 if spec.units == "quarterly" else 1)
+    if spec.demean:
+        centred = _ewm_covariance_path(values, 1.0 - 2.0 / (spec.span + 1.0), positions)
     state = None
     start = 0
     overlap = np.zeros((len(levels.columns),) * 2, dtype=np.int64)
@@ -247,7 +254,10 @@ def estimate_rolling_factor_covariance(levels: pd.DataFrame, request: Covariance
         date = changes.index[pos]
         valid = np.isfinite(values[start:stop]).astype(np.int64)
         overlap += valid.T @ valid
-        state = compute_ewm_covar(values[start:stop], span=spec.span, covar0=state)
+        if spec.demean:
+            state = next(centred)
+        else:
+            state = compute_ewm_covar(values[start:stop], span=spec.span, covar0=state)
         first = start + 1 if start else 0
         prefix.update(_digest(prices.iloc[first:stop + 1], dates.iloc[first:stop + 1]).encode())
         start = stop
@@ -260,6 +270,9 @@ def estimate_rolling_factor_covariance(levels: pd.DataFrame, request: Covariance
                     window_start=prices.index[0].isoformat(), input_rows=stop + 1,
                     input_id=prefix.hexdigest(), coverage=overlap.diagonal().tolist(),
                     overlap=overlap.tolist())
+        if spec.demean:
+            info.update(variance_convention="ewma_unbiased",
+                        missing_policy="observed_marginals_joint_products")
         if overlap.min() < spec.min_periods:
             diagnostics[date] = dict(**info, status="burn_in", validated=False)
             continue

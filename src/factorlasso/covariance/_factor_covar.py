@@ -106,7 +106,7 @@ class CurrentFactorCovarData:
     estimation_date : pd.Timestamp, optional
     residuals : pd.DataFrame, optional
         In-sample residuals ε_t = y_t − x_t β', in producer-declared units.
-        OptimalPortfolios stores these multiplied by native periods per year.
+        FactorModels stores these multiplied by native periods per year.
     clusters : pd.Series, optional
         Cluster assignment per asset (index = asset names, values = cluster
         labels, typically freq-prefixed strings like ``"ME:3"``, ``"QE:1"``).

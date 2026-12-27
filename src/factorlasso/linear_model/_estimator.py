@@ -546,7 +546,9 @@ class LassoModel:
         diagnostic is computed in the nominal-span EWMA norm; v0.4.x and
         earlier used an effective span of ``≈ 2·span``.
     estimation_result_ : LassoEstimationResult
-        Full diagnostics (alpha, ss_total, ss_res, r2).
+        Fit diagnostics including alpha, r2, the in-sample mean squares
+        ss_total and ss_res, and the original-data variances response_var
+        and residual_var.
     clusters_ : pd.Series or None
         Response groups supplied by the caller or derived from the response panel.
     linkage_ : np.ndarray or None

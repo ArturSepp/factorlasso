@@ -114,12 +114,21 @@ part. The systematic share of variance is the model's $R^2$ under the stored fac
 
 ### Estimating the parts with LassoModel
 
-For a fitted `LassoModel`, `coef_` is $\hat\beta$ and `estimation_result_.ss_res` is the weighted
-mean squared residual per response, with the weights of the loss. With unit weights it is the
-population variance of the residuals, with divisor $T$. `estimation_result_.ss_total` and `r2`
-are the matching total variance and $R^2$. The factor covariance is not part of the fit: the
-caller estimates it, with a sample covariance as in the example below or with `compute_ewm_covar`
-for an EWMA estimate whose span matches the loss.
+For a fitted `LassoModel`, `coef_` is $\hat\beta$. The example below uses the in-sample mean
+squares `estimation_result_.ss_res` and `ss_total` with the same divisor $T$ as its factor
+covariance. Their ratio determines the fit diagnostic $R^2$.
+
+For an EW risk estimate, pass the observed factor returns to
+`compute_ewm_covar(returns, span=span, mean_adj_type="ewma")`. Use the fitted
+`estimation_result_.residual_var` for the diagonal of $D$ and `response_var` for the
+response variance. Multiply all three by the same periods per year to annualise.
+
+With `CovarianceRequest(demean=True)`, the dated path estimates covariance directly from
+the log changes through each review date. It needs at least two observations per column.
+Each column uses its own observed history for the mean and variance. Cross-products use
+only joint observations and gaps still age the weights. The matrix diagnostics record
+`variance_convention="ewma_unbiased"` and the missing-data policy. With `demean=False`
+the path retains the second moment about zero.
 
 ### Rolling snapshots without look-ahead
 
@@ -391,9 +400,9 @@ an explicit request and remain labelled as a sensitivity.
 - **Shrunk loadings understate systematic risk.** A strong penalty biases loadings toward zero,
   the residual variance rises to compensate, and total variance is roughly preserved while
   correlations fall. The example uses a weak penalty for that reason.
-- **In-sample residual variances are optimistic.** `ss_res` is not corrected for the loadings
-  fitted per response; with $k$ kept loadings and $T$ observations the downward bias is of order
-  $k/T$.
+- **In-sample residual mean squares are optimistic.** `ss_res` uses the full weight mass.
+  The correction in `residual_var` accounts for the fitted support. It cannot remove the
+  uncertainty in choosing that support.
 - **Held snapshots age.** Between estimation dates the rolling container returns the last
   snapshot unchanged, including its factor covariance.
 - **The exhibit is one generating process** with an exact four-factor structure. When the factor
@@ -401,6 +410,8 @@ an explicit request and remain labelled as a sensitivity.
   for the pairs the missing driver connects.
 
 ## See also
+
+- [FactorModels](https://github.com/ArturSepp/FactorModels) for the mixed-cadence pipeline.
 
 - [Quickstart](quickstart.md) for the assembly at the end of a full workflow.
 - [Sparse factor model](sparse_factor_model.md) for $\hat\beta$, `ss_res` and the weights behind

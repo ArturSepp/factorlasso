@@ -2,9 +2,8 @@
 Exponentially Weighted Moving Average (EWMA) utilities.
 
 Standalone, pure-NumPy implementations of EWMA mean and covariance.
-The recursion, initialisation, and NaN handling match
-``qis.models.linear.ewm`` exactly — but without the numba JIT,
-keeping factorlasso's dependency footprint to numpy / pandas / scipy / cvxpy.
+The mean recursion and raw second moments retain their original initialisation.
+Centred covariance instead estimates a mean at the reporting date.
 
 Decay factor convention::
 
@@ -19,7 +18,13 @@ from typing import List, Optional, Union
 import numpy as np
 import pandas as pd
 
-# ── Enums (1-to-1 with qis) ───────────────────────────────────────────
+
+class MeanAdjType(str, Enum):
+    """Centring choices for the covariance estimator."""
+
+    NONE = "none"
+    EWMA = "ewma"
+
 
 class InitType(Enum):
     """How to derive the initial state of the EWMA recursion."""
@@ -102,7 +107,7 @@ def _to_np(data, fill_value: float = np.nan) -> np.ndarray:
 
 
 def set_init_dim1(data, init_type: InitType = InitType.X0) -> Union[float, np.ndarray]:
-    """Initial value for 1-D EWMA recursion. Matches qis.set_init_dim1."""
+    """Select the starting value from the first observation, zero or a sample moment."""
     x = _to_np(data, fill_value=np.nan)
     x0 = x[0]
     if init_type == InitType.ZERO:
@@ -132,8 +137,8 @@ def ewm_recursion(a: np.ndarray,
     """
     EWMA recursion ``y[t] = λ y[t-1] + (1-λ) x[t]``.
 
-    Pure-NumPy reimplementation of ``qis.models.linear.ewm.ewm_recursion``;
-    produces identical outputs to within machine epsilon.
+    Each column starts at its first observation by default. Through gaps the
+    selected backfill policy determines the next state.
 
     Parameters
     ----------
@@ -281,8 +286,8 @@ def compute_ewm(data: Union[pd.DataFrame, pd.Series, np.ndarray],
     """
     EWMA mean.
 
-    Drop-in replacement for ``qis.models.linear.ewm.compute_ewm`` —
-    same recursion, same initialisation, same NaN handling, no numba.
+    By default the first observed value seeds each column. Later rows update
+    the mean with a fixed gain. This is the transform used inside the fit.
 
     Parameters
     ----------
@@ -327,7 +332,69 @@ def compute_ewm(data: Union[pd.DataFrame, pd.Series, np.ndarray],
     return ewm
 
 
-# ── EWMA covariance (qis-aligned, no numba) ──────────────────────────
+def _ewm_covariance_path(values: np.ndarray, decay: float, positions):
+    """Yield centred matrices at selected row positions, carrying all pair moments.
+
+    Each pair has its own mass and two sums about the current marginal means.
+    Translate those sums and the Gram matrix every time a mean moves. This
+    avoids subtracting two large raw second moments on nearly constant data.
+    """
+    n = values.shape[1]
+    mass = np.zeros(n)
+    squared_mass = np.zeros(n)
+    counts = np.zeros(n, dtype=np.int64)
+    mean = np.zeros(n)
+    joint = np.zeros((n, n))
+    sums = np.zeros_like(joint)
+    gram = np.zeros_like(joint)
+    start = 0
+    for pos in positions:
+        for row in values[start:pos + 1]:
+            observed = np.isfinite(row)
+            counts += observed
+            mass = decay * mass + observed
+            squared_mass = decay**2 * squared_mass + observed
+            delta = np.divide(row - mean, mass, out=np.zeros(n), where=observed)
+            mean += delta
+            residual = np.where(observed, row - mean, 0.)
+
+            joint *= decay
+            sums *= decay
+            shift = sums * delta[None, :]
+            gram *= decay
+            gram += joint * np.outer(delta, delta) - (shift + shift.T)
+            gram += np.outer(residual, residual)
+            sums += np.outer(residual, observed) - joint * delta[:, None]
+            joint += np.outer(observed, observed)
+
+        start = pos + 1
+        divisor = mass - np.divide(squared_mass, mass, out=np.zeros(n), where=mass > 0)
+        scale = np.sqrt(np.where((counts >= 2) & (divisor > 0), divisor, np.nan))
+        yield gram / np.outer(scale, scale)
+
+
+def _centred_covariance(a, span, ewm_lambda, is_corr, nan_backfill):
+    """Normalise one final estimate, masking only the requested output."""
+    if a.ndim != 2 or not len(a):
+        raise ValueError("EWMA centring requires a nonempty two-dimensional panel")
+    if span is not None:
+        if np.ndim(span) != 0:
+            raise ValueError("EWMA covariance requires a single span")
+        _validate_span(span)
+        ewm_lambda = 1.0 - 2.0 / (span + 1.0)
+    if np.ndim(ewm_lambda) != 0 or not 0 < ewm_lambda < 1:
+        raise ValueError("EWMA centring requires span > 1 or a decay strictly between 0 and 1")
+    cov = next(_ewm_covariance_path(a, ewm_lambda, [len(a) - 1]))
+    if is_corr:
+        variance = cov.diagonal().copy()
+        inv = np.divide(1., np.sqrt(variance), out=np.zeros_like(variance), where=variance > 0)
+        cov *= np.outer(inv, inv)
+        np.fill_diagonal(cov, np.where(np.isfinite(variance), 1., np.nan))
+    if nan_backfill == NanBackfill.NAN_FILL:
+        missing = ~np.isfinite(a[-1])
+        cov[missing, :] = cov[:, missing] = np.nan
+    return cov
+
 
 def compute_ewm_covar(a: np.ndarray,
                       b: Optional[np.ndarray] = None,
@@ -336,29 +403,24 @@ def compute_ewm_covar(a: np.ndarray,
                       covar0: Optional[np.ndarray] = None,
                       is_corr: bool = False,
                       nan_backfill: NanBackfill = NanBackfill.FFILL,
+                      *, mean_adj_type: Union[MeanAdjType, str] = MeanAdjType.NONE,
                       ) -> np.ndarray:
     """
     EWMA covariance (or correlation) matrix at the last observation.
 
-    Pure-NumPy reimplementation of ``qis.models.linear.ewm.compute_ewm_covar``
-    — same recursion, same NaN handling, same correlation normalisation
-    **with one deliberate deviation**: when ``is_corr=True`` and some
-    diagonal element of the EWMA covariance is zero (e.g. an all-NaN
-    column, or a constant column in the window), this function zeroes
-    out the corresponding row/column of the correlation matrix and sets
-    the diagonal to 1, rather than producing ``inf`` from
-    ``1/sqrt(0)``.  The qis reference propagates ``inf`` and ``NaN``
-    into the output, which in practice (a) floods the console with
-    ``RuntimeWarning`` and (b) silently corrupts downstream computation
-    such as HCGL clustering via Ward linkage.  The deviation only
-    affects inputs that qis cannot handle cleanly anyway.
-
-    Recursion: ``Σ[t] = λ Σ[t−1] + (1−λ) a[t] ⊗ b[t]``
+    With no centring, update the supplied second moments by
+    ``Σ[t] = λ Σ[t−1] + (1−λ) a[t] ⊗ b[t]``. The EWMA mode instead
+    centres each column on its weighted mean at the last date. If W and
+    Q are the observed sums of weights and squared weights, its divisor
+    is W − Q/W. Each cross product uses joint observations and the
+    geometric mean of the two divisors. This preserves a positive
+    semidefinite matrix and matches pandas EW covariance on common
+    histories. A column needs two observations.
 
     Parameters
     ----------
     a : np.ndarray, shape (T,) or (T, N)
-        Returns matrix (typically demeaned).
+        Observations by row. A vector is one update in raw mode only.
     b : np.ndarray, optional
         Cross matrix; defaults to ``a``. Must have the same shape as ``a``.
     span : float, optional
@@ -371,14 +433,28 @@ def compute_ewm_covar(a: np.ndarray,
         are zeroed.
     is_corr : bool, default False
         If True, normalise the final matrix to a correlation matrix.
-        See the note above on zero-variance handling.
+        Zero-variance columns have unit diagonal and zero cross-correlations.
     nan_backfill : NanBackfill, default FFILL
-        How to handle rows where the outer product is non-finite.
+        Missing products in raw mode follow this policy. In EWMA mode
+        missing observations consume time without adding weight. NAN_FILL
+        also masks rows and columns missing at the final date.
+    mean_adj_type : {"none", "ewma"}, default "none"
+        Use "ewma" for unseeded centred covariance of the observed panel.
+        It requires a single span greater than one or decay in (0, 1)
+        and rejects a second panel and an initial covariance.
 
     Returns
     -------
     np.ndarray, shape (N, N)
     """
+    if isinstance(mean_adj_type, Enum):
+        mean_adj_type = mean_adj_type.name.lower()
+    if mean_adj_type == MeanAdjType.EWMA:
+        if b is not None or covar0 is not None:
+            raise ValueError("EWMA centring does not accept b or covar0")
+        return _centred_covariance(a, span, ewm_lambda, is_corr, nan_backfill)
+    if mean_adj_type != MeanAdjType.NONE:
+        raise ValueError("mean_adj_type must be 'none' or 'ewma'")
     _validate_span(span)
     if b is None:
         b = a

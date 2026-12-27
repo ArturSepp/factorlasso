@@ -225,11 +225,23 @@ Implementation and canonical example verified with factorlasso 1.0.0 on 2026-10-
 | `compute_ewm_covar` | Recursive EWMA covariance or correlation matrix at the last observation. |
 | `compute_expanding_power` | The geometric sequence $1, \lambda, \lambda^2, \dots$ from which the row weights are built. |
 
-`compute_ewm` and `compute_ewm_covar` start from the first observation and, by default, carry the
-previous value through missing observations; other policies are available through their
-`init_type` and `nan_backfill` arguments. The fitted `valid_mask_` holds the mask $v_{ti}$, and
-`get_x_y_np`, described in the [sparse factor model](sparse_factor_model.md) article, returns
-the demeaned arrays and the mask that the solver receives.
+The fitted `valid_mask_` holds the mask $v_{ti}$. The function `get_x_y_np`, described in
+the [sparse factor model](sparse_factor_model.md) article, returns the demeaned arrays
+and the mask that the solver receives. The running mean from `compute_ewm` starts with
+the first observation by default.
+
+For covariance, `compute_ewm_covar` defaults to a second moment about zero. For centred
+covariance, call `compute_ewm_covar(x, span=52, mean_adj_type="ewma")` on the original
+observations. The estimate starts without a seed and requires two observations per column.
+For weights $w_s=\lambda^{t-s}$ on observed rows, the weighted sum of squared deviations
+from the current weighted mean has divisor $d=\sum w_s-\sum w_s^2/\sum w_s$.
+This gives the same variance as `pandas.Series.ewm(span=52).var()`.
+
+Gaps age the weights. For two columns $i,j$, sum the weighted products of deviations
+over their common rows and divide by $\sqrt{d_i d_j}$. Each mean still uses its own
+column's history. This keeps the matrix positive semidefinite and agrees with pandas
+covariance when the histories coincide. With `NanBackfill.NAN_FILL`, a column missing
+on the final row also has its row and column masked in the result.
 
 To run the example from a checkout:
 

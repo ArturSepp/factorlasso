@@ -24,7 +24,6 @@ from factorlasso import (
     LassoModelType,
     VarianceColumns,
     compute_ewm_covar,
-    get_x_y_np,
 )
 
 
@@ -90,16 +89,15 @@ def run_local(local: Locals):
     print()
 
     # --- 4. Assemble covariance decomposition ---
-    # Compute factor covariance from raw demeaned returns (no model fit needed)
-    x_dm, _, _ = get_x_y_np(x=X, y=Y, span=52)
-    x_covar_np = compute_ewm_covar(a=x_dm, span=52)
+    # Estimate covariance on the observed returns at the same span as the fit.
+    x_covar_np = compute_ewm_covar(a=X.to_numpy(), span=52, mean_adj_type="ewma")
     # Annualise (52 weekly observations per year)
     x_covar = pd.DataFrame(52.0 * x_covar_np, index=factor_names, columns=factor_names)
 
     result = model.estimation_result_
     y_variances = pd.DataFrame({
-        VarianceColumns.EWMA_VARIANCE: result.ss_total * 52,
-        VarianceColumns.RESIDUAL_VARS: result.ss_res * 52,
+        VarianceColumns.EWMA_VARIANCE: result.response_var * 52,
+        VarianceColumns.RESIDUAL_VARS: result.residual_var * 52,
         VarianceColumns.INSAMPLE_ALPHA: result.alpha * 52,
         VarianceColumns.R2: result.r2,
     }, index=asset_names)

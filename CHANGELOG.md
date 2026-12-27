@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.1.0 — 2026-12-27
+
+### Changed
+
+- Dated covariance with `demean=True` now centres observed log changes on each
+  review date's weighted means and corrects for estimating those means. It
+  requires at least two observations per column. Diagnostics identify the
+  convention and the treatment of gaps. The raw path is unchanged.
+
+### Added
+
+- `compute_ewm_covar(..., mean_adj_type="ewma")` estimates centred covariance
+  without a seed. Marginal variances match pandas EW variances through gaps.
+  The default continues to estimate second moments about zero.
+- Fitted `LassoEstimationResult` objects report `residual_var`, `response_var`
+  and `n_floored_responses`. Residual variance accounts for fitted loadings
+  and an optional intercept. The fit, in-sample mean squares and R² are unchanged.
+
 ## 2.0.0 — 2026-12-26
 
 ### Removed
