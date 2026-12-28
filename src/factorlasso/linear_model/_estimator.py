@@ -771,6 +771,8 @@ class LassoModel:
 
     def __repr__(self) -> str:
         """Show nondefault settings in declaration order, omitting fitted state."""
+        from enum import Enum
+
         settings = []
         for item in fields(self):
             if item.name.endswith("_"):
@@ -787,7 +789,10 @@ class LassoModel:
                 equal = value == item.default
                 if isinstance(equal, (bool, np.bool_)) and equal:
                     continue
-                display = repr(value)
+                if isinstance(value, Enum):
+                    display = f"{type(value).__name__}.{value.name}"
+                else:
+                    display = repr(value)
             settings.append(f"{item.name}={display}")
         return f"{type(self).__name__}({', '.join(settings)})"
 

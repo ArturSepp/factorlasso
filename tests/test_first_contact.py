@@ -1,12 +1,16 @@
 """First calls to the estimator, including diagnostics before solver work begins."""
 
+from enum import Enum
 from typing import Callable
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from factorlasso import LassoModel, LassoModelCV, LassoModelDiagonalityCV, LassoModelType
+from factorlasso import (
+    ClusterCorrelationTransform, ClusterSmootherType, DependenceMeasure, DistanceTransform,
+    LassoModel, LassoModelCV, LassoModelDiagonalityCV, LassoModelType,
+)
 from factorlasso.linear_model._settings import coerce_score_inputs
 from factorlasso.linear_model._solvers.cooperative import solve_cooperative_group_lasso_cvx_problem
 from factorlasso.linear_model._solvers.group_lasso import solve_group_lasso_cvx_problem
@@ -21,6 +25,18 @@ def test_repr_only_shows_changed_settings() -> None:
     assert repr(model) == (
         "LassoModel(reg_lambda=0, span_freq_dict=<dict 1>, solver_fallbacks=<list 1>)"
     )
+
+
+@pytest.mark.parametrize("setting, member", [
+    ("model_type", LassoModelType.RIDGE),
+    ("distance_transform", DistanceTransform.ARCCOS),
+    ("dependence_measure", DependenceMeasure.SPEARMAN),
+    ("cluster_correlation_transform", ClusterCorrelationTransform.REMOVE_PC1),
+    ("cluster_smoother_type", ClusterSmootherType.PARTITION_BONUS),
+])
+def test_repr_shows_enum_names(setting: str, member: Enum) -> None:
+    model = LassoModel(**{setting: member})
+    assert repr(model) == f"LassoModel({setting}={member!s})"
 
 
 def test_repr_keeps_fitted_state_private() -> None:

@@ -51,7 +51,7 @@ and [versions and compatibility](#versions-and-compatibility).
 <a id="what-s-new-in-1-4-1"></a>
 <a id="whats-new-in-141"></a>
 
-Browse the [40 offline examples](task-guides.md#scripts-by-article) by question
+Browse the [42 offline examples](task-guides.md#scripts-by-article) by question
 or explore the [22 gallery figures](analytics_gallery.md) with the code behind each result.
 
 <a id="what-s-new-in-1-4-0"></a>

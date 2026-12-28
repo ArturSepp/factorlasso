@@ -15,7 +15,7 @@ myst:
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
-Choose from **40 offline examples**. Jump to [scripts by article](#scripts-by-article)
+Choose from **42 offline examples**. Jump to [scripts by article](#scripts-by-article)
 or [standalone examples](#standalone-examples). Download a script by selecting its
 filename, or run it from a checkout that matches your installed version.
 See [versions and compatibility](index.md#versions-and-compatibility).

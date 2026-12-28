@@ -126,28 +126,29 @@ capability subpackage whenever possible.
 
 ## Upgrading to 2.0
 
+On PyPI, 2.0.0 followed 1.4.2. We prepared 1.5.0 but never published it.
+
 `LassoModel` accepts only `model_type`, `group_data` and `reg_lambda` by
 position. Pass every later setting by keyword. For example, change
 `LassoModel(mode, groups, penalty, horizon)` to
 `LassoModel(mode, groups, penalty, span=horizon)`. The two selectors keep
 their existing positional settings.
 
-The constructors of `LassoModel`, `LassoModelCV` and `LassoModelDiagonalityCV`
-reject fitted attributes, even when the value is `None`. In 1.5, passing a
-non-None fitted value emits a `FutureWarning`. Remove arguments such as
-`coef_` and `best_model_`, call `fit`, then read the attributes from the result.
+Through 1.4.2, the constructors of `LassoModel`, `LassoModelCV` and
+`LassoModelDiagonalityCV` accepted fitted attributes without a warning.
+In 2.0 they reject these arguments, even when the value is `None`. Remove
+arguments such as `coef_` and `best_model_`, call `fit`, then read the
+attributes from the result.
 
-In 1.5, `dataclasses.replace(fitted, reg_lambda=penalty)` carries the old
-`coef_` into a model with a new penalty. In 2.0 it returns an unfitted
+Through 1.4.2, `dataclasses.replace(fitted, reg_lambda=penalty)` carried the
+old `coef_` into a model with a new penalty. In 2.0 it returns an unfitted
 model. To start fresh in either version, use
 `fitted.copy({"reg_lambda": penalty})` on a `LassoModel` and fit it again.
 For either selector, call `fit` on the replacement before reading
 `best_lambda_` or using `best_model_`.
 
-The 1.5 to 2.0 transition was shorter than the process below. The 1.5
-constructor warning covered only non-None fitted arguments. It did not
-cover positional settings, and no intervening minor version retained
-the old signatures after a `DeprecationWarning`.
+No published release warned before these removals. The process under
+[Future deprecations](#future-deprecations) applies from 2.0 onward.
 
 ## Future deprecations
 

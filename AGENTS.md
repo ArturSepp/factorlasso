@@ -181,7 +181,7 @@ and work in `projects/`, and for the boundary between repository and workspace t
 Read `papers/AGENTS.md` before working in a paper workspace. All paper workspaces,
 including `papers/sign_pooling_2026/`, are local and ignored. Only the paper policy
 and availability index are tracked. Public docs must not embed or link workspace
-files. A new package release is deferred until the forecasting draft is finished.
+files.
 
 Paper-specific roadmaps and reports belong in `papers/<paper_id>/agents/`,
 strictly ignored. This explicitly overrides the generated shared core's

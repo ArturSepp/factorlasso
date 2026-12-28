@@ -35,7 +35,7 @@ tests live in `replication/tests/test_*.py`; core tests remain in root `tests/`.
 - All paper workspaces, including `sign_pooling_2026`, remain local and ignored.
   Top-level `papers/AGENTS.md` and `papers/README.md` are the only tracked paper
   files. The maintainer withdrew the former sign-pooling publication exception on
-  1 November 2026. Defer a new package release until the forecasting draft is finished.
+  1 November 2026.
 - A new public paper needs an explicit maintainer decision, an index update,
   root ignore exception and corresponding checker update. Do not infer GitHub
   redistribution rights from submission, acceptance, SSRN posting or a DOI.

@@ -6,6 +6,7 @@ declares, without network access, and its own assertions must hold. Scripts unde
 failure here means an article no longer tells the truth.
 """
 
+import re
 import runpy
 import socket
 from pathlib import Path
@@ -27,6 +28,16 @@ def test_example_scripts_are_discovered():
     if not EXAMPLES_ROOT.is_dir():
         pytest.skip("examples/ is not shipped with this test layout")
     assert EXAMPLE_SCRIPTS, "examples/ exists but contains no Python scripts"
+
+
+def test_documented_example_counts() -> None:
+    """Keep the advertised totals in sync with the scripts this suite runs."""
+    if not EXAMPLES_ROOT.is_dir():
+        pytest.skip("examples/ is not shipped with this test layout")
+    for page in ("README.md", "docs/index.md", "docs/task-guides.md"):
+        text = (REPOSITORY_ROOT / page).read_text(encoding="utf-8")
+        counts = re.findall(r"\b(\d+)\s+offline\s+(?:Python\s+)?(?:examples|scripts)\b", text)
+        assert counts == [str(len(EXAMPLE_SCRIPTS))], page
 
 
 @pytest.mark.parametrize(
