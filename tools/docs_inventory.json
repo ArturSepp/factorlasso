@@ -73,7 +73,7 @@
     ],
     "docs/sparse_factor_model.md": [
       "LassoModel", "LassoModelType", "LassoEstimationResult", "solve_lasso_cvx_problem", "get_x_y_np",
-      "fit_pooled_loading_shrinkage", "PooledLoadingShrinkageResult"
+      "fit_pooled_loading_shrinkage", "PooledLoadingShrinkageResult", "ResidualVarianceEstimator"
     ],
     "docs/ewma_weighting_and_ragged_histories.md": [
       "LossNormalization", "compute_ewm", "compute_ewm_covar", "compute_expanding_power"
@@ -150,7 +150,8 @@
   "parameters": {
     "docs/expert_inputs.md": ["max_named_factors", "named_set_max_vif", "expert_prior_budget_rule", "excluded_factors"],
     "docs/sparse_factor_model.md": [
-      "model_type", "reg_lambda", "demean", "solver", "solver_fallbacks"
+      "model_type", "reg_lambda", "demean", "solver", "solver_fallbacks",
+      "residual_variance_estimator", "edf_draws", "edf_seed"
     ],
     "docs/ewma_weighting_and_ragged_histories.md": [
       "span", "span_freq_dict", "warmup_period", "loss_normalization"

@@ -128,6 +128,7 @@
   "partition_variance_share",
   "GroupPenalty",
   "LossNormalization",
+  "ResidualVarianceEstimator",
   "AutoSignMethod",
   "SignVariance",
   "UnidentifiedPolicy",
@@ -3411,6 +3412,24 @@
       "factory": null
      },
      {
+      "name": "residual_variance_estimator",
+      "init": true,
+      "default": "weighted_hat_trace",
+      "factory": null
+     },
+     {
+      "name": "edf_draws",
+      "init": true,
+      "default": 16,
+      "factory": null
+     },
+     {
+      "name": "edf_seed",
+      "init": true,
+      "default": 0,
+      "factory": null
+     },
+     {
       "name": "x_",
       "init": false,
       "default": null,
@@ -4001,6 +4020,21 @@
      "unilasso_non_negative",
      "KEYWORD_ONLY",
      true
+    ],
+    [
+     "residual_variance_estimator",
+     "KEYWORD_ONLY",
+     "weighted_hat_trace"
+    ],
+    [
+     "edf_draws",
+     "KEYWORD_ONLY",
+     16
+    ],
+    [
+     "edf_seed",
+     "KEYWORD_ONLY",
+     0
     ]
    ],
    "members": {
@@ -4481,6 +4515,12 @@
       "init": true,
       "default": 0,
       "factory": null
+     },
+     {
+      "name": "effective_residual_fraction",
+      "init": true,
+      "default": null,
+      "factory": null
      }
     ]
    },
@@ -4529,6 +4569,11 @@
      "n_floored_responses",
      "POSITIONAL_OR_KEYWORD",
      0
+    ],
+    [
+     "effective_residual_fraction",
+     "POSITIONAL_OR_KEYWORD",
+     null
     ]
    ],
    "members": {}
@@ -9081,6 +9126,25 @@
    ],
    "members": {}
   },
+  "ResidualVarianceEstimator": {
+   "kind": "enum",
+   "module": "factorlasso.linear_model._types",
+   "enum_members": [
+    [
+     "IN_SAMPLE_MSE",
+     "in_sample_mse"
+    ],
+    [
+     "WEIGHTED_HAT_TRACE",
+     "weighted_hat_trace"
+    ],
+    [
+     "EFFECTIVE_DOF",
+     "effective_dof"
+    ]
+   ],
+   "members": {}
+  },
   "AutoSignMethod": {
    "kind": "enum",
    "module": "factorlasso.priors._signs",
@@ -9234,7 +9298,8 @@
    "solve_lasso_cvx_problem",
    "solve_unilasso_cvx_problem",
    "GroupPenalty",
-   "LossNormalization"
+   "LossNormalization",
+   "ResidualVarianceEstimator"
   ],
   "cluster": [
    "ClusterCorrelationTransform",

@@ -110,7 +110,7 @@ from factorlasso.diagnostics import (
     suggest_tolerance,
 )
 from factorlasso.linear_model import (
-    GroupPenalty, LossNormalization,
+    GroupPenalty, LossNormalization, ResidualVarianceEstimator,
     PooledLoadingShrinkageResult, fit_pooled_loading_shrinkage,
     LassoEstimationResult,
     LassoModel,
@@ -291,6 +291,7 @@ __all__ = [
     "partition_variance_share",
     "GroupPenalty",
     "LossNormalization",
+    "ResidualVarianceEstimator",
     "AutoSignMethod",
     "SignVariance",
     "UnidentifiedPolicy",

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added `LassoModel(residual_variance_estimator="effective_dof")` for a joint
+  residual bootstrap conditional on the supplied history. `edf_draws` and
+  `edf_seed` control refits. The default `weighted_hat_trace` and the original
+  `in_sample_mse` are available explicitly. Selection affects `residual_var`
+  and its floor count. `effective_residual_fraction` reports the bootstrap
+  divisor. Coefficients and in-sample fit statistics are unchanged.
 - `LassoModel.__repr__` shows enum settings by class and member name, as in `LassoModelType.RIDGE`.
 
 ## 2.1.0 — 2026-12-27

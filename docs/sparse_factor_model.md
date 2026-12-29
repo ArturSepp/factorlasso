@@ -556,13 +556,14 @@ All names below are exported from the top-level package and documented in the
 |---|---|
 | `LassoModel` | The estimator. `fit(x, y)` returns `self`; `predict(x)` returns $\hat\alpha + X\hat\beta^{\top}$; `score(x, y)` returns the mean $R^2$ over responses; `get_params` and `set_params` follow scikit-learn; `summary()` prints a one-screen description of a fitted model. |
 | `LassoModelType` | Selects the penalty. `LASSO` is the cell-wise L1 penalty; `RIDGE` is the zero-centred squared-L2 baseline; the other members are the group, cluster, cooperative and univariate-guided variants. |
+| `ResidualVarianceEstimator` | Selects how a fitted model estimates residual variance. |
 | `LassoEstimationResult` | `estimation_result_` holds `estimated_beta`, `alpha` (the residual mean that becomes `intercept_`), in-sample mean squares `ss_total` and `ss_res`, and `r2`. Fitted models also report `response_var`, `residual_var` and `n_floored_responses`. |
 | `solve_lasso_cvx_problem` | The CVXPY programme for NumPy inputs. `LassoModel` calls it after centring; it accepts `valid_mask`, `span`, `factors_beta_loading_signs`, `factors_beta_prior` and `penalty_weights`. |
 | `get_x_y_np` | Converts identically indexed pandas panels to the arrays the solver receives: centred, zero-filled where missing, with the validity mask. With EWMA demeaning the first row is dropped. |
 | `fit_pooled_loading_shrinkage` | Standalone complete-panel weighted fit toward supplied response groups' mean joint WLS loadings, with squared target distance and an unpenalized intercept. |
 | `PooledLoadingShrinkageResult` | Owned `coefficients`, `pooled_target` and `individual_wls` frames; `intercept`, `target_intercept`, `x_mean`, `y_mean`, copied groups/date weights, penalty/rank and numerical diagnostics. Its pandas contents remain mutable. |
 
-The two variance arrays have one entry per response. They use the original observations
+The two variance arrays have one entry per response. By default they use the original observations
 after exclusions and warm-up, including the first row used to initialise a running mean.
 The low-level solver receives only the transformed panel and leaves both arrays as `None`.
 
@@ -575,7 +576,48 @@ leverage in the weighted design of nonzero loadings and the intercept. Redundant
 columns count only once through the rank of the design. With `demean=False`, use
 uncentred observations, divisor $W$ for the response and no intercept in the design.
 The count `n_floored_responses` records how often the residual divisor needed the
-$W/n$ floor. These estimates leave the objective and in-sample $R^2$ unchanged.
+$W/n$ floor. This is the default `residual_variance_estimator="weighted_hat_trace"`.
+The original `"in_sample_mse"` copies `ss_res` from the prepared regression.
+Both alternatives to the default report zero floors. The choice leaves the
+objective, loadings, `response_var`, `ss_res` and in-sample $R^2$ unchanged.
+
+With `residual_variance_estimator="effective_dof"`, fit only the history through
+the estimation date. Restrict any external groups, signs and priors to information
+available then. Each call recomputes the pilot from that history. It takes the
+fitted mean and the joint sample covariance of observed residuals, using the
+second moment for uncentred fits. Each residual column is scaled by the square
+root of its observation count less the intercept count before zero-padding gaps.
+The resulting Gram matrix allows correlated responses with unequal start dates.
+
+The bootstrap adds independent Gaussian innovation vectors across dates, keeps
+the observation mask and refits the entire estimator. It recomputes learned
+restrictions and preserves externally supplied clusters. Incomplete factor rows
+are held fixed in the refits and excluded from the pilot and variance moments.
+For each response let $p_s$ be the normalized date weights on complete observed
+rows, $z_s^*$ the simulated innovation and $e_s^*$ the refitted residual, centred
+over dates if the model fits an intercept. Using sample variances across refits
+at each date, the remaining fraction of noise variance is
+
+$$
+d = \frac{\sum_s p_s \operatorname{Var}_*(e_s^*)}
+         {\sum_s p_s \operatorname{Var}_*(z_s^*)}.
+$$
+
+The estimate is $\sum_s p_s e_s^2/d$ for the observed residuals $e_s$.
+`estimation_result_.effective_residual_fraction` reports $d$ for each
+response. The other methods leave this field at `None`.
+Expanding the numerator gives $d=1-2C+V$, where $C$ is weighted innovation
+and prediction covariance and $V$ is weighted prediction variance, both relative
+to weighted innovation variance. No coefficient threshold or divisor floor
+applies. Missing warm-up history, zero innovation dispersion or zero residual
+dispersion returns `NaN`. A raised refit error propagates to the caller.
+
+The private generator restarts at `edf_seed` (default 0) on every fit.
+`edf_draws` sets the number of additional fits (default 16, minimum 2).
+Increasing it reduces simulation noise at greater cost. The pilot assumes
+constant innovation covariance over the supplied history. Serial dependence,
+penalty bias, poorly estimated covariance and a noisy reciprocal divisor can
+all leave bias in the estimate. The correction carries no unbiasedness guarantee.
 
 The standalone fit accepts only real finite DataFrames `x` and `y`, including a one-column
 frame for one response. Their unique nonmissing row indexes must match exactly in order;

@@ -17,6 +17,14 @@ class GroupPenalty(str, Enum):
     YUAN_LIN = "yuan_lin"  #: Square root of group size.
 
 
+class ResidualVarianceEstimator(str, Enum):
+    """Choose the residual variance reported by a fitted model."""
+
+    IN_SAMPLE_MSE = "in_sample_mse"  #: Prepared solver mean square.
+    WEIGHTED_HAT_TRACE = "weighted_hat_trace"  #: Active-design projection.
+    EFFECTIVE_DOF = "effective_dof"  #: Conditional bootstrap of the full estimator.
+
+
 class LossNormalization(str, Enum):
     """Choose the denominator of the weighted squared loss."""
 
@@ -169,10 +177,11 @@ class LassoEstimationResult:
     r2 : np.ndarray, shape (N,)
         R-squared computed from the two in-sample mean squares.
     residual_var : np.ndarray, shape (N,), optional
-        Weighted residual sum of squares on original observations divided
-        by weight mass minus the weighted hat trace of the active design.
-        A demeaned fit includes an intercept. The divisor is at least the
-        mean observed weight. Rows missing an active factor are omitted.
+        Residual variance selected by the model. The default divides the
+        original weighted residual sum of squares by weight mass minus the
+        active-design weighted hat trace, including a fitted intercept if
+        demeaned. Only this method floors the divisor at the mean weight.
+        The alternatives return the solver MSE or a bootstrap adjustment.
     response_var : np.ndarray, shape (N,), optional
         Variance about the weighted response mean with the finite-history
         correction, or the second moment about zero for uncentred fits.
@@ -181,6 +190,10 @@ class LassoEstimationResult:
         responses in a fit have NaN entries.
     n_floored_responses : int
         Number of residual divisors raised to the mean observed weight.
+    effective_residual_fraction : np.ndarray, shape (N,), optional
+        Ratio of weighted refitted residual dispersion to innovation
+        dispersion for ``effective_dof``. Unidentified entries are NaN.
+        Other methods and direct solver calls leave the field at None.
     """
     estimated_beta: np.ndarray
     alpha: np.ndarray
@@ -190,6 +203,7 @@ class LassoEstimationResult:
     residual_var: Optional[np.ndarray] = None
     response_var: Optional[np.ndarray] = None
     n_floored_responses: int = 0
+    effective_residual_fraction: Optional[np.ndarray] = None
 
 
 @dataclass(frozen=True)

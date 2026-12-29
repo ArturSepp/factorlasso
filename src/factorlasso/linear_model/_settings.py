@@ -8,7 +8,7 @@ selectors convert input panels to frames. Settings retain the values the caller 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from numbers import Real
+from numbers import Integral, Real
 from typing import Optional, Tuple, Union
 
 import numpy as np
@@ -24,7 +24,7 @@ from factorlasso.linear_model._solvers.common import (
     _validate_group_penalty, _validate_loss_normalization,
 )
 from factorlasso.linear_model._types import (
-    GroupPenalty, LassoModelType, LossNormalization, _mode_spec,
+    GroupPenalty, LassoModelType, LossNormalization, ResidualVarianceEstimator, _mode_spec,
 )
 from factorlasso.priors._bounds import _validate_expert_bound_settings
 from factorlasso.priors._budget_modes import BudgetRule
@@ -57,6 +57,14 @@ def expert_bounds_enabled(model) -> bool:
 def validate_loss_mode(model) -> None:
     """Reject invalid or unsupported objective conventions, including after mutation."""
     _validate_loss_normalization(model.loss_normalization)
+    if (not isinstance(model.residual_variance_estimator, str)
+            or model.residual_variance_estimator not in tuple(ResidualVarianceEstimator)):
+        raise ValueError("residual_variance_estimator must be in_sample_mse, "
+                         "weighted_hat_trace or effective_dof")
+    for name, minimum in (("edf_draws", 2), ("edf_seed", 0)):
+        value = getattr(model, name)
+        if not isinstance(value, Integral) or isinstance(value, bool) or value < minimum:
+            raise ValueError(f"{name} must be an integer >= {minimum}")
     if (model.model_type == LassoModelType.UNILASSO
             and model.loss_normalization != LossNormalization.SAMPLE):
         raise ValueError('UNILASSO uses its existing unweighted two-stage loss; '

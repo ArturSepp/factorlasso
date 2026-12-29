@@ -372,7 +372,7 @@ to portfolio allocation or capital market assumptions.
   title   = {factorlasso: Sparse Multi-Output Factor-Model Estimation in
              {Python}},
   year    = {2026},
-  version = {2.1.0},
+  version = {2.2.0},
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 

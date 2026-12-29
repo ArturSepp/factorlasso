@@ -223,6 +223,7 @@ def prepare_fit(
         if asset_clusters is None:
             raise ValueError(f'cluster_mean requires a response partition, got {asset_clusters!r}')
         first = model.copy(kwargs=dict(
+            residual_variance_estimator='weighted_hat_trace',
             expert_prior_budget_rule='n_std', expert_prior_bound_n_std=None,
             expert_prior_exposure_budget=None, apply_ols_prior=False,
             factor_for_prior=None, factors_beta_prior=None))

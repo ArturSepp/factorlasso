@@ -10,7 +10,8 @@ operations. All public names are also exported from :mod:`factorlasso`.
 """
 
 from factorlasso.linear_model._types import (
-    GroupPenalty, LossNormalization, LassoEstimationResult, LassoModelType, LassoNowcastResult,
+    GroupPenalty, LossNormalization, ResidualVarianceEstimator,
+    LassoEstimationResult, LassoModelType, LassoNowcastResult,
 )
 from factorlasso.linear_model._estimator import LassoModel
 from factorlasso.linear_model._pooled_shrinkage import (
@@ -49,4 +50,5 @@ __all__ = [
     "solve_unilasso_cvx_problem",
     "GroupPenalty",
     "LossNormalization",
+    "ResidualVarianceEstimator",
 ]

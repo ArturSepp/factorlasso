@@ -66,6 +66,7 @@ from factorlasso.cluster._dependence import (
 )
 from factorlasso.linear_model import _inspection, _nowcast
 from factorlasso.linear_model._dispatch import solve_prepared, solve_prepared_path
+from factorlasso.linear_model._effective_dof import bootstrap_residual_variance
 from factorlasso.linear_model._preparation import _PreparedFit, prepare_fit
 from factorlasso.linear_model._settings import (
     coerce_fit_inputs, resolve_spans, validate_configuration, validate_external_clusters,
@@ -76,7 +77,7 @@ from factorlasso.linear_model._state import (
 )
 from factorlasso.linear_model._types import (
     GroupPenalty, LassoEstimationResult, LassoModelType, LassoNowcastResult,
-    LossNormalization, _mode_spec,
+    LossNormalization, ResidualVarianceEstimator, _mode_spec,
 )
 from factorlasso.priors._bounds import PriorBoundCentre, PriorBoundScope
 from factorlasso.priors._budget_modes import BudgetRule
@@ -506,6 +507,15 @@ class LassoModel:
         ``UNILASSO`` only. If True, the stage-two coefficients are
         non-negative, so each final loading keeps the sign of its univariate
         slope.
+    residual_variance_estimator : ResidualVarianceEstimator or str, default "weighted_hat_trace"
+        Select the active-design correction, the prepared solver mean square
+        (``in_sample_mse``), or full-model bootstrap refits (``effective_dof``).
+        Supply only rows available at the estimation date. This controls
+        ``estimation_result_.residual_var`` independently of the fitted betas.
+    edf_draws : int, default 16
+        Number of joint bootstrap refits for ``effective_dof``. At least two.
+    edf_seed : int, default 0
+        Nonnegative seed for a private random generator reset on each fit.
 
 
     Attributes
@@ -711,6 +721,11 @@ class LassoModel:
     # UniLasso
     unilasso_loo: bool = True
     unilasso_non_negative: bool = True
+
+    # Residual variance reporting
+    residual_variance_estimator: Union[ResidualVarianceEstimator, str] = "weighted_hat_trace"
+    edf_draws: int = 16
+    edf_seed: int = 0
 
     # Fitted state
     x_: Optional[pd.DataFrame] = field(default=None, init=False)
@@ -1004,6 +1019,7 @@ class LassoModel:
                 result=result, x=x, y=y, valid_mask=valid_mask, eff_span=eff_span,
                 eff_cluster_correlation_span=eff_cluster_correlation_span,
                 asset_clusters=prep.asset_clusters, linkage=prep.linkage, cutoff=prep.cutoff,
+                external=(external_clusters, external_linkage, external_cutoff),
             )
         return self
 
@@ -1047,6 +1063,7 @@ class LassoModel:
         asset_clusters: Optional[pd.Series],
         linkage,
         cutoff,
+        external=(None, None, None),
     ) -> None:
         """store fitted state from a solver result.
 
@@ -1060,6 +1077,14 @@ class LassoModel:
             eff_cluster_correlation_span=eff_cluster_correlation_span,
             asset_clusters=asset_clusters, linkage=linkage, cutoff=cutoff,
         ))
+        if self.residual_variance_estimator == ResidualVarianceEstimator.IN_SAMPLE_MSE:
+            result.residual_var = result.ss_res.copy()
+            result.n_floored_responses = 0
+        elif self.residual_variance_estimator == ResidualVarianceEstimator.EFFECTIVE_DOF:
+            result.residual_var, result.effective_residual_fraction = bootstrap_residual_variance(
+                self, external
+            )
+            result.n_floored_responses = 0
 
     def fit_reg_lambda_path(
         self,
