@@ -25,9 +25,11 @@ from factorlasso.linear_model._solvers.common import _compute_solver_weights
 from factorlasso.linear_model._types import LassoEstimationResult, LassoModelType
 
 
-def _fit_variances(x, y, beta, span, demean, short):
+def _fit_variances(x, y, beta, span, demean, short, *, centred_residuals=False):
     """Estimate variances on original rows, after exclusions and warm-up.
 
+    For covariance assembly, deduct only the fitted mean on the residual
+    rows. The default instead accounts for all fitted coefficients.
     The weighted design's left singular vectors span its estimable columns.
     Their squared row norms are the leverages, so weighting them once more
     gives the trace correction even for redundant or saturated designs.
@@ -70,6 +72,12 @@ def _fit_variances(x, y, beta, span, demean, short):
         errors = y[use, j] - design @ loadings[active]
         if demean:
             errors -= w @ errors / mass
+        if centred_residuals:
+            divisor = mass - w @ w / mass if demean else mass
+            if (not demean or len(w) >= 2) and divisor > 0:
+                residual_var[j] = w @ np.square(errors) / divisor
+            continue
+        if demean:
             design = np.column_stack((np.ones(len(w)), design))
         h = 0.
         if design.shape[1] and span is None:
@@ -102,6 +110,7 @@ def fitted_state(
     linkage,
     cutoff,
     stacklevel: int = 3,
+    centred_residuals: bool = False,
 ) -> Dict[str, Any]:
     """The solve-dependent fitted attributes, in the order they are stored.
 
@@ -209,6 +218,7 @@ def fitted_state(
     )
     result.residual_var, result.response_var, result.n_floored_responses = _fit_variances(
         x_snapshot, y_snapshot, beta_snapshot, eff_span, model.demean, short,
+        centred_residuals=centred_residuals,
     )
     state["estimation_result_"] = result
     # asset_clusters is already populated by the upstream dispatch (HCGL

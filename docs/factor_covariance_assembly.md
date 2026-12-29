@@ -118,6 +118,18 @@ For a fitted `LassoModel`, `coef_` is $\hat\beta$. The example below uses the in
 squares `estimation_result_.ss_res` and `ss_total` with the same divisor $T$ as its factor
 covariance. Their ratio determines the fit diagnostic $R^2$.
 
+Every exponentially weighted variance and covariance is centred on the weighted mean
+at the cutoff and divided by W − Q/W, where W and Q sum the weights and their squares.
+The factor covariance F and the residual variances D of a covariance B F B′ + D follow
+the same rule. D uses the fitted errors about their weighted mean with no deduction
+for fitted loadings, because B F B′ with fitted loadings already contains the noise
+that the fit absorbed. A hat-trace or effective-dof divisor estimates the error variance
+for standard errors and GLS weights and does not enter a covariance. Against the former
+running-mean convention a variance on a complete history rises by N(N+1)/(N−1)²:
+1.060 at span 52, 1.087 at span 36 and 1.289 at span 12.
+
+For covariance assembly, select [`residual_variance_estimator="centred"`](sparse_factor_model.md)
+when fitting `LassoModel`.
 For an EW risk estimate, pass the observed factor returns to
 `compute_ewm_covar(returns, span=span, mean_adj_type="ewma")`. Use the fitted
 `estimation_result_.residual_var` for the diagonal of $D$ and `response_var` for the

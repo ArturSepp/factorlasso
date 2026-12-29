@@ -60,7 +60,7 @@ def validate_loss_mode(model) -> None:
     if (not isinstance(model.residual_variance_estimator, str)
             or model.residual_variance_estimator not in tuple(ResidualVarianceEstimator)):
         raise ValueError("residual_variance_estimator must be in_sample_mse, "
-                         "weighted_hat_trace or effective_dof")
+                         "weighted_hat_trace, effective_dof or centred")
     for name, minimum in (("edf_draws", 2), ("edf_seed", 0)):
         value = getattr(model, name)
         if not isinstance(value, Integral) or isinstance(value, bool) or value < minimum:

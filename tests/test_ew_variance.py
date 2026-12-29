@@ -125,6 +125,49 @@ def test_fit_variances_use_original_observations_and_the_active_design():
     assert result.n_floored_responses == 0
 
 
+@pytest.mark.parametrize("demean", [True, False])
+def test_centred_and_legacy_residual_variances_on_ragged_history(demean):
+    rng = np.random.default_rng(42)
+    x = rng.normal(size=(48, 2))
+    y = 1.5 + x @ np.array([0.6, -0.8]) + rng.normal(size=len(x))
+    x[[2, 41], 0] = np.nan
+    y[[3, 29, 45]] = np.nan
+    weights = (1 - 2 / 13) ** np.arange(len(y) - 1, -1, -1)
+    use = np.isfinite(y) & np.isfinite(x).all(axis=1)
+    w, design = weights[use], x[use]
+
+    def fit(method):
+        return fl.LassoModel(
+            model_type=fl.LassoModelType.RIDGE, reg_lambda=0.1, span=12, demean=demean,
+            residual_variance_estimator=method, edf_draws=4, edf_seed=91,
+        ).fit(x, y).estimation_result_
+
+    hat = fit("weighted_hat_trace")
+    beta = hat.estimated_beta[0]
+    assert np.count_nonzero(beta) == 2
+    errors = y[use] - design @ beta
+    if demean:
+        errors -= np.average(errors, weights=w)
+        design = np.column_stack((np.ones(len(w)), design))
+    rss = w @ errors**2
+    h = np.trace(np.linalg.solve(design.T @ (w[:, None] * design),
+                                 design.T @ (w[:, None]**2 * design)))
+    assert hat.residual_var[0] == pytest.approx(rss / (w.sum() - h))
+    mse = fit("in_sample_mse")
+    np.testing.assert_array_equal(mse.residual_var, mse.ss_res)
+    edf = fit("effective_dof")
+    expected_edf = rss / (w.sum() * edf.effective_residual_fraction[0])
+    assert edf.residual_var[0] == pytest.approx(expected_edf)
+
+    result = fit("centred")
+    divisor = w.sum() - w @ w / w.sum() if demean else w.sum()
+    assert result.residual_var[0] == pytest.approx(rss / divisor, rel=1e-12)
+    assert result.n_floored_responses == 0
+    for other in (hat, mse, edf):
+        for field in ("estimated_beta", "ss_res", "ss_total", "r2", "response_var"):
+            np.testing.assert_array_equal(getattr(result, field), getattr(other, field))
+
+
 def test_redundant_support_and_one_observation_floor():
     x = np.array([[1., 1.], [2., 2.], [3., 3.], [4., 4.]])
     y = np.array([[0.], [3.], [2.], [4.]])

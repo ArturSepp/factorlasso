@@ -509,7 +509,10 @@ class LassoModel:
         slope.
     residual_variance_estimator : ResidualVarianceEstimator or str, default "weighted_hat_trace"
         Select the active-design correction, the prepared solver mean square
-        (``in_sample_mse``), or full-model bootstrap refits (``effective_dof``).
+        (``in_sample_mse``), full-model bootstrap refits (``effective_dof``) or
+        the residual moment for covariance assembly (``centred``). The last
+        uses W - Q / W for a fitted mean and W without an intercept, where
+        W sums the observed weights and Q sums their squares.
         Supply only rows available at the estimation date. This controls
         ``estimation_result_.residual_var`` independently of the fitted betas.
     edf_draws : int, default 16
@@ -1076,6 +1079,7 @@ class LassoModel:
             self, result=result, x=x, y=y, valid_mask=valid_mask, eff_span=eff_span,
             eff_cluster_correlation_span=eff_cluster_correlation_span,
             asset_clusters=asset_clusters, linkage=linkage, cutoff=cutoff,
+            centred_residuals=self.residual_variance_estimator == ResidualVarianceEstimator.CENTRED,
         ))
         if self.residual_variance_estimator == ResidualVarianceEstimator.IN_SAMPLE_MSE:
             result.residual_var = result.ss_res.copy()

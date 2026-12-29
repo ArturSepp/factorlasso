@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `residual_variance_estimator="centred"` for factor covariance assembly without a fitted-slope deduction.
 - Added `LassoModel(residual_variance_estimator="effective_dof")` for a joint
   residual bootstrap conditional on the supplied history. `edf_draws` and
   `edf_seed` control refits. The default `weighted_hat_trace` and the original

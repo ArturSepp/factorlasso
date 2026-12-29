@@ -578,7 +578,11 @@ uncentred observations, divisor $W$ for the response and no intercept in the des
 The count `n_floored_responses` records how often the residual divisor needed the
 $W/n$ floor. This is the default `residual_variance_estimator="weighted_hat_trace"`.
 The original `"in_sample_mse"` copies `ss_res` from the prepared regression.
-Both alternatives to the default report zero floors. The choice leaves the
+For [factor covariance assembly](factor_covariance_assembly.md), select
+`"centred"`. On those same residual rows divide by $W-\sum_s w_s^2/W$ for a
+demeaned fit, or by $W$ for a fit without an intercept. A demeaned fit with
+fewer than two usable rows reports NaN. Only the default can apply a floor.
+The choice leaves the
 objective, loadings, `response_var`, `ss_res` and in-sample $R^2$ unchanged.
 
 With `residual_variance_estimator="effective_dof"`, fit only the history through

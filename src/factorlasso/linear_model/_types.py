@@ -23,6 +23,7 @@ class ResidualVarianceEstimator(str, Enum):
     IN_SAMPLE_MSE = "in_sample_mse"  #: Prepared solver mean square.
     WEIGHTED_HAT_TRACE = "weighted_hat_trace"  #: Active-design projection.
     EFFECTIVE_DOF = "effective_dof"  #: Conditional bootstrap of the full estimator.
+    CENTRED = "centred"  #: Residual moment for covariance with the same fitted loadings.
 
 
 class LossNormalization(str, Enum):
@@ -181,7 +182,9 @@ class LassoEstimationResult:
         original weighted residual sum of squares by weight mass minus the
         active-design weighted hat trace, including a fitted intercept if
         demeaned. Only this method floors the divisor at the mean weight.
-        The alternatives return the solver MSE or a bootstrap adjustment.
+        For covariance assembly, ``centred`` corrects only for the weighted
+        mean when demeaned and uses the raw second moment otherwise.
+        Other alternatives return the solver MSE or a bootstrap adjustment.
     response_var : np.ndarray, shape (N,), optional
         Variance about the weighted response mean with the finite-history
         correction, or the second moment about zero for uncentred fits.
