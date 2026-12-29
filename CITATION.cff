@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "factorlasso: Sparse multi-output factor-model estimation with sign constraints, prior-centered shrinkage, data-driven grouped penalties, and consistent factor covariance assembly"
-message: "If you use this software, please cite it as below."
+message: "Please cite the version of factorlasso used in your research."
 type: software
 abstract: "factorlasso is a Python library for sparse multi-output factor-model estimation with sign constraints, prior-centred shrinkage, data-driven grouped penalties, and consistent factor covariance assembly."
 authors:
@@ -29,18 +29,6 @@ keywords:
   - covariance-estimation
   - cvxpy
   - python
-preferred-citation:
-  type: article
-  authors:
-    - given-names: Artur
-      family-names: Sepp
-      orcid: "https://orcid.org/0000-0002-7038-1748"
-    - given-names: Mika
-      family-names: Kastenholz
-  title: "factorlasso: Sparse Multi-Output Regression with Cluster-Grouped Sign Constraints in Python"
-  journal: "Journal of Statistical Software"
-  year: 2026
-  notes: "Software paper describing the package; submitted."
 references:
   - type: report
     authors:
