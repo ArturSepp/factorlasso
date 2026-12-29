@@ -29,6 +29,8 @@ Methods are cited to these papers; the software itself is cited through
 
 **Companion manuscripts and availability**
 
+- Sepp, A. (2026). [*A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors*](https://arxiv.org/abs/2612.42943).
+  Working paper, arXiv:2612.42943.
 - Sepp, A. and Kastenholz, M. A. (2026). *factorlasso: Sparse Multi-Output Regression with
   Cluster-Grouped Sign Constraints in Python*. Submitted to the Journal of Statistical Software.
   Manuscript and replication workspace retained locally; not distributed here.
@@ -54,8 +56,8 @@ Methods are cited to these papers; the software itself is cited through
   Asset Allocation for Multi-Asset Portfolios*.
   [The Journal of Portfolio Management, 52(4), 86–120](https://www.pm-research.com/content/iijpormgmt/52/4/86).
   It introduced hierarchical clustering group LASSO (HCGL) for multi-asset covariance estimation.
-- Sepp, A., Hansen, E. H. and Kastenholz, M. (2027). *Capital Market Assumptions and Strategic Asset
-  Allocation Using Multi-Asset Tradable Factors*. *The Journal of Portfolio Management*, forthcoming.
+- Sepp, A., Hansen, E. and Kastenholz, M. (2026). *Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors*. [*The Journal of Portfolio Management*](https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108).
   [SSRN supplement 6785958](https://ssrn.com/abstract=6785958).
 
 **Working papers** (links to be added when the papers are posted)

@@ -202,6 +202,13 @@
         "factorlasso: Constrained Factor Model Estimation in Python"
       ]
     },
+    "sign_guided_lasso": {
+      "title": "A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors",
+      "authors": "Sepp, A.",
+      "status": "Working paper (2026)",
+      "doi": "10.48550/arXiv.2612.42943",
+      "url": "https://arxiv.org/abs/2612.42943"
+    },
     "sign_pooling": {
       "title": "Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression",
       "authors": "Sepp, A. and Kastenholz, M. A.",
@@ -233,10 +240,13 @@
     },
     "matf_cma": {
       "title": "Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors",
-      "authors": "Sepp, A., Hansen, E. H. and Kastenholz, M.",
-      "status": "The Journal of Portfolio Management, 2027, forthcoming",
-      "url": "https://ssrn.com/abstract=6785958",
-      "source": "https://ssrn.com/abstract=6785958",
+      "authors": "Sepp, A., Hansen, E. and Kastenholz, M.",
+      "status": "The Journal of Portfolio Management, published online 24 December 2026",
+      "url": "https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108",
+      "doi": "10.3905/jpm.2026.108",
+      "supplement_doi": "10.2139/ssrn.6785958",
+      "supplement": "https://ssrn.com/abstract=6785958",
+      "source": "https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108",
       "replication": "https://github.com/ArturSepp/FactorModels/tree/main/papers/matf_cma_jpm_2026/replication"
     },
     "cluster_lineage": {

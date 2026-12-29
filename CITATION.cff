@@ -30,6 +30,15 @@ keywords:
   - cvxpy
   - python
 references:
+  - type: unpublished
+    authors:
+      - given-names: Artur
+        family-names: Sepp
+    title: "A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors"
+    year: 2026
+    notes: "Working paper"
+    doi: "10.48550/arXiv.2612.42943"
+    url: "https://arxiv.org/abs/2612.42943"
   - type: report
     authors:
       - given-names: Artur
@@ -41,15 +50,16 @@ references:
     authors:
       - given-names: Artur
         family-names: Sepp
-      - given-names: Emilie H.
+      - given-names: Emilie
         family-names: Hansen
       - given-names: Mika
         family-names: Kastenholz
     title: "Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors"
     journal: "The Journal of Portfolio Management"
-    year: 2027
-    url: "https://ssrn.com/abstract=6785958"
-    notes: "Forthcoming. Supplement DOI 10.2139/ssrn.6785958. Methodology paper documenting the framework in which factorlasso is deployed."
+    year: 2026
+    doi: "10.3905/jpm.2026.108"
+    url: "https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108"
+    notes: "Published online 24 December 2026. Supplement DOI 10.2139/ssrn.6785958. Methodology paper documenting the framework in which factorlasso is deployed."
   - type: article
     authors:
       - given-names: Artur

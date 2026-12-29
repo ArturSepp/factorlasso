@@ -265,6 +265,8 @@ The methods are described in the following papers. The
 [research papers page](scientific-replication.md) lists which article uses which paper and how to
 reproduce each one.
 
+- Sepp, A. (2026). [*A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors*](https://arxiv.org/abs/2612.42943).
+  Working paper, arXiv:2612.42943.
 - Sepp, A. and Kastenholz, M. A. (2026). *factorlasso: Sparse Multi-Output Regression with
   Cluster-Grouped Sign Constraints in Python*. Submitted to the Journal of Statistical Software.
 - Sepp, A. and Kastenholz, M. A. (2026). *Gated Cluster-Pooled Sign Constraints for Multi-Output
@@ -274,8 +276,8 @@ reproduce each one.
 - Sepp, A., Ossa, I. and Kastenholz, M. (2026). *Robust Optimization of Strategic and Tactical
   Asset Allocation for Multi-Asset Portfolios*.
   [The Journal of Portfolio Management, 52(4), 86–120](https://www.pm-research.com/content/iijpormgmt/52/4/86).
-- Sepp, A., Hansen, E. H. and Kastenholz, M. (2027). *Capital Market Assumptions and Strategic
-  Asset Allocation Using Multi-Asset Tradable Factors*. *The Journal of Portfolio Management*, forthcoming.
+- Sepp, A., Hansen, E. and Kastenholz, M. (2026). *Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors*. [*The Journal of Portfolio Management*](https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108).
   [SSRN supplement 6785958](https://ssrn.com/abstract=6785958).
 
 Four further working papers use factorlasso; they are listed with their status on the
