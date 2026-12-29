@@ -458,6 +458,8 @@ python examples/docs/gated_cluster_pooled_signs.py
 - Richland, J., Kiiskinen, T., Wang, W., Lu, S., Narasimhan, B., Hastie, T., Rivas, M., and
   Tibshirani, R. (2025). Univariate-guided sparse regression for biobank-scale high-dimensional
   omics data. arXiv:2511.22049.
+- Sepp, A. (2026). [*A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors*](https://arxiv.org/abs/2612.42943).
+  Working paper, arXiv:2612.42943.
 - Sepp, A., and Kastenholz, M. A. (2026a). Gated Cluster-Pooled Sign Constraints for Multi-Output
   Sparse Regression. Revised working manuscript; prepared for *Computational Statistics*.
   Current manuscript and replication maintained privately.

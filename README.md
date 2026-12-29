@@ -43,8 +43,8 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 **Reading the code?** Open the [package map](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/README.md) or go directly to
 [`LassoModel`](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/_estimator.py).
 
-**Paper:** Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with
-Cluster-Grouped Sign Constraints in Python*, submitted to the *Journal of Statistical Software*.
+**Sign-guided Lasso:** Sepp, A. (2026), [*A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors*](https://arxiv.org/abs/2612.42943).
+
 **Methodology:** Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for
 Multi-Output Sparse Regression*, a revised working manuscript prepared for *Computational Statistics*. See
 [Statement of need](#statement-of-need) for what each paper contributes, [Citation](#citation)
@@ -159,12 +159,13 @@ show how sign constraints, prior centres and grouped penalties affect factor att
 allocation framework: the loadings it produces feed the ROSAA framework for robust strategic and
 tactical asset allocation and the MATF-CMA framework for capital market assumptions.
 
-| Paper | Implemented analytics | Where |
+| Software or paper | Implemented analytics | Where |
 |---|---|---|
-| Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with Cluster-Grouped Sign Constraints in Python*, submitted to the Journal of Statistical Software | The estimator: `LassoModel` with its model types, sign constraints, priors, cross-validation, residual diagnostics and factor covariance assembly; sklearn interoperability | [sparse factor model](https://factorlasso.readthedocs.io/en/stable/sparse_factor_model.html), [software design](https://factorlasso.readthedocs.io/en/stable/software_design.html), [research availability](https://factorlasso.readthedocs.io/en/stable/scientific-replication.html) (manuscript and replication workspace retained locally) |
+| [`factorlasso` software](#citation) | `LassoModel` supports sign constraints, priors, cross-validation, residual diagnostics, factor covariance assembly and scikit-learn integration. | [Sparse factor model](https://factorlasso.readthedocs.io/en/stable/sparse_factor_model.html), [software design](https://factorlasso.readthedocs.io/en/stable/software_design.html) |
+| Sepp, A. (2026), [*A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors*](https://arxiv.org/abs/2612.42943), working paper | Multi-factor sign screening for correlated predictors | [Sign-guided Lasso](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html) |
 | Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression*, revised working manuscript prepared for Computational Statistics | Cluster-pooled sign screening (`auto_sign_constraints`, `auto_sign_threshold_t`), matched fitted-estimator comparisons and limitations; the revised experiments do not validate adaptive weights or prior targets | [gated cluster-pooled signs](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html), [research availability](https://factorlasso.readthedocs.io/en/stable/scientific-replication.html) (current manuscript and replication maintained privately) |
 | Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios*, The Journal of Portfolio Management 52(4), 86–120 | The loadings that feed the ROSAA risk model, consumed through `factormodels` and `optimalportfolios` | [portfolio risk models](https://factorlasso.readthedocs.io/en/stable/app_portfolio_risk_models.html) |
-| Sepp, A., Hansen, E. H. and Kastenholz, M. (2027), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, *The Journal of Portfolio Management*, forthcoming. [SSRN supplement 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html) |
+| Sepp, A., Hansen, E. H. and Kastenholz, M. (2027), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [*The Journal of Portfolio Management*](https://doi.org/10.3905/jpm.2026.108), forthcoming. [SSRN supplement 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html) |
 
 ## Overview
 
@@ -361,10 +362,9 @@ Release history is maintained in [CHANGELOG.md](https://github.com/ArturSepp/fac
 
 A machine-readable citation is available in [`CITATION.cff`](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
-If you use `factorlasso` in academic work, please cite the software, the software paper
-(submitted to the *Journal of Statistical Software*), the methodology paper for the
-cluster-pooled sign derivation and screening gate (revised working manuscript prepared for
-*Computational Statistics*), and the framework papers in which it was developed:
+Please cite the version of `factorlasso` you used. For sign-guided Lasso or cluster-pooled
+screening, also cite the relevant methodology paper below. Cite the relevant framework papers for applications
+to portfolio allocation or capital market assumptions.
 
 ```bibtex
 @software{factorlasso,
@@ -376,13 +376,13 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
   url     = {https://github.com/ArturSepp/factorlasso},
 }
 
-@article{SeppKastenholz2026factorlasso,
-  author  = {Sepp, Artur and Kastenholz, Mika},
-  title   = {{factorlasso}: Sparse Multi-Output Regression with
-             Cluster-Grouped Sign Constraints in {Python}},
-  journal = {Journal of Statistical Software},
+@unpublished{sepp2026signguided,
+  author  = {Sepp, Artur},
+  title   = {A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors},
   year    = {2026},
-  note    = {Submitted.}
+  note    = {Working paper},
+  doi     = {10.48550/arXiv.2612.42943},
+  url     = {https://arxiv.org/abs/2612.42943}
 }
 
 @misc{SeppKastenholz2026sign,
@@ -407,13 +407,13 @@ cluster-pooled sign derivation and screening gate (revised working manuscript pr
 }
 
 @article{SeppHansenKastenholz2026MATF,
-  author       = {Sepp, Artur and Hansen, Emilie H. and Kastenholz, Mika},
-  title        = {Capital Market Assumptions and Strategic Asset Allocation Using
-                  Multi-Asset Tradable Factors},
-  journal      = {The Journal of Portfolio Management},
-  year         = {2027},
-  note         = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958},
-  url          = {https://ssrn.com/abstract=6785958}
+  author  = {Sepp, Artur and Hansen, Emilie H. and Kastenholz, Mika},
+  title   = {Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors},
+  journal = {The Journal of Portfolio Management},
+  year    = {2027},
+  doi     = {10.3905/jpm.2026.108},
+  note    = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958},
+  url     = {https://doi.org/10.3905/jpm.2026.108}
 }
 ```
 
