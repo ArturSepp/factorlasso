@@ -165,7 +165,7 @@ tactical asset allocation and the MATF-CMA framework for capital market assumpti
 | Sepp, A. (2026), [*A Sign-Guided Lasso for Multi-Response Regression with Correlated Predictors*](https://arxiv.org/abs/2612.42943), working paper | Multi-factor sign screening for correlated predictors | [Sign-guided Lasso](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html) |
 | Sepp, A. and Kastenholz, M. A. (2026), *Gated Cluster-Pooled Sign Constraints for Multi-Output Sparse Regression*, revised working manuscript prepared for Computational Statistics | Cluster-pooled sign screening (`auto_sign_constraints`, `auto_sign_threshold_t`), matched fitted-estimator comparisons and limitations; the revised experiments do not validate adaptive weights or prior targets | [gated cluster-pooled signs](https://factorlasso.readthedocs.io/en/stable/gated_cluster_pooled_signs.html), [research availability](https://factorlasso.readthedocs.io/en/stable/scientific-replication.html) (current manuscript and replication maintained privately) |
 | Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios*, The Journal of Portfolio Management 52(4), 86–120 | The loadings that feed the ROSAA risk model, consumed through `factormodels` and `optimalportfolios` | [portfolio risk models](https://factorlasso.readthedocs.io/en/stable/app_portfolio_risk_models.html) |
-| Sepp, A., Hansen, E. and Kastenholz, M. (2026), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [*The Journal of Portfolio Management*](https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108). [SSRN supplement 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html) |
+| Sepp, A., Hansen, E. H. and Kastenholz, M. (2027), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [*The Journal of Portfolio Management*](https://doi.org/10.3905/jpm.2026.108), forthcoming. [SSRN supplement 6785958](https://ssrn.com/abstract=6785958) | The loadings and factor covariance behind the MATF capital market assumptions, consumed through `factormodels` | [factor covariance assembly](https://factorlasso.readthedocs.io/en/stable/factor_covariance_assembly.html) |
 
 ## Overview
 
@@ -407,13 +407,13 @@ to portfolio allocation or capital market assumptions.
 }
 
 @article{SeppHansenKastenholz2026MATF,
-  author  = {Sepp, Artur and Hansen, Emilie and Kastenholz, Mika},
+  author  = {Sepp, Artur and Hansen, Emilie H. and Kastenholz, Mika},
   title   = {Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors},
   journal = {The Journal of Portfolio Management},
-  year    = {2026},
+  year    = {2027},
   doi     = {10.3905/jpm.2026.108},
-  note    = {Published online 24 December 2026. Supplement DOI 10.2139/ssrn.6785958},
-  url     = {https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108}
+  note    = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958},
+  url     = {https://doi.org/10.3905/jpm.2026.108}
 }
 ```
 
