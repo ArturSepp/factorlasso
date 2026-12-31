@@ -36,7 +36,7 @@ Install with `python -m pip install factorlasso` and try the [five-minute quicks
 | [Getting started](https://factorlasso.readthedocs.io/en/stable/getting-started.html) | Fit a model and [inspect the results](https://factorlasso.readthedocs.io/en/stable/completed_estimator.html). |
 | [Choose a model](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/linear_model/README.md) | Compare all eight models by how they group responses and which constraints and priors they support. |
 | [Choose a prior](https://github.com/ArturSepp/factorlasso/blob/main/src/factorlasso/priors/README.md) | Decide when to set a target, a bound or a penalty weight. [Trace one loading through four fits](https://github.com/ArturSepp/factorlasso/blob/main/examples/prior_decisions.py). |
-| [Illustrative examples](https://factorlasso.readthedocs.io/en/stable/task-guides.html) | Browse 42 offline Python scripts by question, with suggestions for what to vary and inspect. |
+| [Illustrative examples](https://factorlasso.readthedocs.io/en/stable/task-guides.html) | Browse 43 offline Python scripts by question, with suggestions for what to vary and inspect. |
 | [Analytics gallery](https://factorlasso.readthedocs.io/en/stable/analytics_gallery.html) | Explore 22 figures with the synthetic data, assumptions and code behind each result. |
 | [What's new](https://github.com/ArturSepp/factorlasso/releases/latest) | Read the latest release notes and see which guides, examples and package features changed. |
 

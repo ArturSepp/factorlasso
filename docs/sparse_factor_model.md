@@ -719,6 +719,7 @@ and the hash of the image.
   the factors leave behind.
 - [Factor covariance assembly](factor_covariance_assembly.md) for the use of $\hat\beta$ in
   $\Sigma_y$.
+- [Centred EW variance in a factor covariance](centred_ew_variance_in_factor_covariance.md) for how fitted loadings affect the variance split.
 - [API reference](api.rst) for signatures.
 
 ## References

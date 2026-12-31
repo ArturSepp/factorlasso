@@ -426,6 +426,7 @@ an explicit request and remain labelled as a sensitivity.
 - [FactorModels](https://github.com/ArturSepp/FactorModels) for the mixed-cadence pipeline.
 
 - [Quickstart](quickstart.md) for the assembly at the end of a full workflow.
+- [Centred EW variance in a factor covariance](centred_ew_variance_in_factor_covariance.md) for the choice of residual variance in the diagonal.
 - [Sparse factor model](sparse_factor_model.md) for $\hat\beta$, `ss_res` and the weights behind
   them.
 - [Residual diagnostics](residual_diagnostics.md) for the test of a diagonal $D$.

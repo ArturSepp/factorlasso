@@ -51,7 +51,7 @@ and [versions and compatibility](#versions-and-compatibility).
 <a id="what-s-new-in-1-4-1"></a>
 <a id="whats-new-in-141"></a>
 
-Browse the [42 offline examples](task-guides.md#scripts-by-article) by question
+Browse the [43 offline examples](task-guides.md#scripts-by-article) by question
 or explore the [22 gallery figures](analytics_gallery.md) with the code behind each result.
 
 <a id="what-s-new-in-1-4-0"></a>
@@ -116,7 +116,7 @@ structure; and the covariance is assembled from the fitted loadings.
 | Clusters of responses | [Cluster discovery](cluster_discovery.md), [common-mode removal](common_mode_removal.md), [rolling smoothing](rolling_cluster_smoothing.md), [stability statistics](cluster_stability_and_pooled_scoring.md), [lineage](cluster_lineage.md) |
 | Penalty selection | [Regularisation path and penalty selection](penalty_selection.md) |
 | Residual diagnostics | [Residual diagnostics](residual_diagnostics.md) |
-| Factor covariance | [Factor covariance assembly](factor_covariance_assembly.md), [empirical residual correlation](empirical_residual_correlation.md), [residual-alpha nowcasting](residual_alpha_nowcasting.md) |
+| Factor covariance | [Factor covariance assembly](factor_covariance_assembly.md), [centred EW variance](centred_ew_variance_in_factor_covariance.md), [empirical residual correlation](empirical_residual_correlation.md), [residual-alpha nowcasting](residual_alpha_nowcasting.md) |
 
 ## Model and estimation
 
@@ -211,6 +211,9 @@ maps each choice to its inputs and fitted diagnostics.
 
 - [Factor covariance assembly](factor_covariance_assembly.md): the two covariance containers,
   residual variance, model volatilities and the unit contract on their inputs.
+
+- [Centred EW variance in a factor covariance](centred_ew_variance_in_factor_covariance.md)
+  shows how the choice of residual variance changes the diagonal of the assembled matrix.
 
 - [Empirical residual correlation](empirical_residual_correlation.md): a residual correlation
   estimated from available pairs on a common grid, its availability date, and the residual block
@@ -407,6 +410,7 @@ cluster_lineage
 :caption: Covariance and forecasts
 
 factor_covariance_assembly
+centred_ew_variance_in_factor_covariance
 empirical_residual_correlation
 residual_alpha_nowcasting
 alpha_uncertainty

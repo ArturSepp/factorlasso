@@ -15,7 +15,7 @@ myst:
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
 
-Choose from **42 offline examples**. Jump to [scripts by article](#scripts-by-article)
+Choose from **43 offline examples**. Jump to [scripts by article](#scripts-by-article)
 or [standalone examples](#standalone-examples). Download a script by selecting its
 filename, or run it from a checkout that matches your installed version.
 See [versions and compatibility](index.md#versions-and-compatibility).
@@ -106,6 +106,7 @@ Run a script with its relative path, for example `python examples/docs/quickstar
 | [Which memberships are reliable?](cluster_stability_and_pooled_scoring.md) | [`cluster_stability_and_pooled_scoring.py`](../examples/docs/cluster_stability_and_pooled_scoring.py) | Vary `STABILITY_SPAN` and compare stable and reassigned members. |
 | [Did a group change or just its ID?](cluster_lineage.md) | [`cluster_lineage.py`](../examples/docs/cluster_lineage.py) | Compare `mcf` and `hungarian` matches across dates. |
 | [How much risk is systematic?](factor_covariance_assembly.md) | [`factor_covariance_assembly.py`](../examples/docs/factor_covariance_assembly.py) | Compare March and June releases, then check monthly sample and annual scenario units. |
+| [Which residual variance belongs in a factor covariance?](centred_ew_variance_in_factor_covariance.md) | [`centred_ew_variance_in_factor_covariance.py`](../examples/docs/centred_ew_variance_in_factor_covariance.py) | Vary the span and factor count, then compare the assembled variance with the response variance. |
 | [Do residuals move together?](empirical_residual_correlation.md) | [`empirical_residual_correlation.py`](../examples/docs/empirical_residual_correlation.py) | Move shrinkage from zero to one and compare portfolio and individual risk. |
 | [How precise is a residual mean?](alpha_uncertainty.md) | [`alpha_uncertainty.py`](../examples/docs/alpha_uncertainty.py) | Lengthen the initial gap in series b and inspect its weight mass. |
 | [What does a nowcast add?](residual_alpha_nowcasting.md) | [`residual_alpha_nowcasting.py`](../examples/docs/residual_alpha_nowcasting.py) | Vary `ALPHA_SPAN` and compare errors by group. |

@@ -36,6 +36,7 @@
     "docs/cluster_stability_and_pooled_scoring.md": {"form": "methodology", "status": "adopted", "example": "examples/docs/cluster_stability_and_pooled_scoring.py"},
     "docs/cluster_lineage.md": {"form": "methodology", "status": "adopted", "example": "examples/docs/cluster_lineage.py"},
     "docs/factor_covariance_assembly.md": {"form": "methodology", "status": "adopted", "example": "examples/docs/factor_covariance_assembly.py"},
+    "docs/centred_ew_variance_in_factor_covariance.md": {"form": "methodology", "status": "adopted", "example": "examples/docs/centred_ew_variance_in_factor_covariance.py"},
     "docs/empirical_residual_correlation.md": {"form": "methodology", "status": "adopted", "example": "examples/docs/empirical_residual_correlation.py"},
     "docs/residual_alpha_nowcasting.md": {"form": "methodology", "status": "adopted", "example": "examples/docs/residual_alpha_nowcasting.py"},
     "docs/app_multi_asset_credit_attribution.md": {"form": "case_study", "status": "adopted", "example": "examples/docs/app_multi_asset_credit_attribution.py"},
