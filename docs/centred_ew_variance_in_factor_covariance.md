@@ -9,7 +9,7 @@ myst:
 
 # Centred EW variance in a factor covariance
 
-*Author: [Artur Sepp](https://github.com/ArturSepp)*
+*Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-12-31](https://github.com/ArturSepp/factorlasso/commit/ce4ce71538011798f96575d81882fc7413fdfe4d)*
 
 Implemented in [factorlasso](https://github.com/ArturSepp/factorlasso).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/factorlasso/blob/main/CITATION.cff).
