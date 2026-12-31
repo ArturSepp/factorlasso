@@ -5,7 +5,7 @@ Worked example for ``docs/centred_ew_variance_in_factor_covariance.md``: varianc
 A factor covariance ``Sigma_y = beta Sigma_x beta' + D`` is assembled from fitted loadings. The
 script shows which residual variance makes its diagonal reproduce the variance of each response.
 
-1. One exponentially weighted panel of 200 responses is fitted once without a penalty. The three
+1. We fit 200 exponentially weighted responses in two batches without a penalty. The three
    closed-form residual estimators of :class:`factorlasso.LassoModel` share the loadings and
    differ in the divisor. The centred estimator reproduces the response variance. The hat-trace
    estimator exceeds it by the residual share times ``h_s / (c - h_s)``.
@@ -36,6 +36,7 @@ SPAN = 36                            # EWMA span in rows for the fitted panels
 N_ROWS = 360                         # rows of history, ten spans
 N_FACTORS = 4
 N_RESPONSES = 200                    # responses that share one factor panel
+RESPONSE_BATCH_SIZE = 100
 INTERCEPT = 0.2
 LOADING = 0.4                        # every loading of the dense panels
 ESTIMATORS = ["in_sample_mse", "weighted_hat_trace", "centred"]
@@ -234,14 +235,33 @@ def run_local(local: Locals) -> None:
     # ten spans of history reach the long-run values (s + 1) / 2 and (s^2 - 1) / (2 s)
     assert np.isclose(mass, (SPAN + 1.0) / 2.0)
     assert np.isclose(divisor, (SPAN**2 - 1.0) / (2.0 * SPAN))
-    models = {name: fit_model(x, y, reg_lambda=0.0, estimator=name) for name in ESTIMATORS}
-    beta = models["centred"].coef_.to_numpy()
-    residual_var = {name: model.estimation_result_.residual_var for name, model in models.items()}
-    response_var = models["centred"].estimation_result_.response_var
-    closure = {name: assembled_variances(model, x) / response_var for name, model in models.items()}
-
-    for model in models.values():
-        assert np.array_equal(model.coef_.to_numpy(), beta)        # one fit under every estimator
+    # The unpenalised loss separates by response. Keep every row in each fit and batch
+    # columns to avoid a 32-bit index overflow in CVXPY 1.5.2 when it formats constraints.
+    batches = [
+        y.iloc[:, i:i + RESPONSE_BATCH_SIZE] for i in range(0, y.shape[1], RESPONSE_BATCH_SIZE)
+    ]
+    fits = {
+        name: [fit_model(x, batch, reg_lambda=0.0, estimator=name) for batch in batches]
+        for name in ESTIMATORS
+    }
+    coefficients = {
+        name: pd.concat([model.coef_ for model in models]) for name, models in fits.items()
+    }
+    beta = coefficients["centred"].to_numpy()
+    for frame in coefficients.values():
+        assert frame.index.equals(y.columns)
+        assert np.array_equal(frame.to_numpy(), beta)              # one fit under every estimator
+    residual_var = {
+        name: np.concatenate([model.estimation_result_.residual_var for model in models])
+        for name, models in fits.items()
+    }
+    response_var = np.concatenate([
+        model.estimation_result_.response_var for model in fits["centred"]
+    ])
+    closure = {
+        name: np.concatenate([assembled_variances(model, x) for model in models]) / response_var
+        for name, models in fits.items()
+    }
     # the response variance and the factor covariance are the pandas EW estimates
     assert np.allclose(response_var, y.ewm(span=SPAN).var().iloc[-1])
     x_covar = fl.compute_ewm_covar(x.to_numpy(), span=SPAN, mean_adj_type="ewma")
