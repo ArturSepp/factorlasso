@@ -61,6 +61,23 @@ def test_full_rank_weighted_hat_trace_is_independent_of_svd_roundoff(monkeypatch
         assert other_floored == floored == 0
 
 
+@pytest.mark.parametrize("rows", [36, 41])
+def test_weighted_hat_trace_single_column_and_ragged_design(rows):
+    """Use the finite histories of the two incomplete-panel regression cases."""
+    from factorlasso.linear_model._state import _weighted_hat_trace
+
+    x = _panel()[0].to_numpy()[:rows, :2]
+    w = (1 - 2 / 13) ** np.arange(rows - 1, -1, -1)
+    intercept = np.ones((rows, 1))
+    np.testing.assert_allclose(_weighted_hat_trace(intercept, w), w @ w / w.sum(), rtol=1e-13)
+    design = np.column_stack((intercept, x))
+    gram = design.T @ (w[:, None] * design)
+    expected = np.trace(np.linalg.solve(gram, design.T @ (w[:, None]**2 * design)))
+    trace = _weighted_hat_trace(design, w)
+    np.testing.assert_allclose(trace, expected, rtol=1e-13, atol=0)
+    assert _weighted_hat_trace(np.asfortranarray(design), w) == trace
+
+
 @pytest.mark.parametrize("rows", [3, 48])
 def test_weighted_hat_trace_with_redundant_columns_matches_projector(rows):
     from factorlasso.linear_model._state import _weighted_hat_trace

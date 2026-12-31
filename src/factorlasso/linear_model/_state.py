@@ -39,13 +39,14 @@ def _weighted_hat_trace(design, w):
         # basis in factor order so last-bit changes in LAPACK's singular vectors
         # cannot change a repeated fit. Two passes of classical Gram-Schmidt
         # restore orthogonality when columns are nearly collinear.
-        basis = weighted
+        basis = np.asfortranarray(weighted)
         basis /= np.max(np.abs(basis), axis=0)
         for i, column in enumerate(basis.T):
-            previous = basis[:, :i]
-            for _ in range(2):
-                coefficients = np.einsum("ij,i->j", previous, column)
-                column -= np.einsum("ij,j->i", previous, coefficients)
+            if i:
+                previous = basis[:, :i]
+                for _ in range(2):
+                    coefficients = np.sum(previous * column[:, None], axis=0)
+                    column -= np.sum(previous * coefficients, axis=1)
             column /= np.sqrt(np.sum(np.square(column)))
     leverage = np.square(basis).sum(axis=1)
     return np.sum(w * leverage)
@@ -100,7 +101,7 @@ def _fit_variances(x, y, beta, span, demean, short, *, centred_residuals=False):
             rss = w @ np.square(errors)
         else:
             # Use fixed-order contractions for the EW hat-trace numerator as well.
-            errors = y[use, j] - np.einsum("ij,j->i", design, loadings[active])
+            errors = y[use, j] - np.sum(design * loadings[active], axis=1)
             if demean:
                 errors -= np.sum(w * errors) / mass
             rss = np.sum(w * np.square(errors))
