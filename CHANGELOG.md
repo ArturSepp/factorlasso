@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 2.2.1 — 2026-12-31
+
+The default `weighted_hat_trace` estimator keeps the same formula, rank cutoff
+and variance floor. The order of floating-point operations has changed, so
+the last digits of an exponentially weighted residual variance can differ.
+
+### Fixed
+
+- Stabilised `LassoModel` residual variances across repeated fits of a full-rank
+  weighted design. The leverage calculation now orthogonalises columns in factor
+  order and uses explicit sums. Rank-deficient designs retain the truncated SVD.
+- Fixed a CVXPY 1.5.2 integer overflow in the centred EW variance example on
+  Python 3.10. The example fits the same 200 independent responses in two
+  batches and checks their order. The reported results and dependency floors
+  are unchanged.
+
 ## 2.2.0 — 2026-12-29
 
 The default residual variance estimator remains `weighted_hat_trace`.
