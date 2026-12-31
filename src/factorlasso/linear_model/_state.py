@@ -25,14 +25,38 @@ from factorlasso.linear_model._solvers.common import _compute_solver_weights
 from factorlasso.linear_model._types import LassoEstimationResult, LassoModelType
 
 
+def _weighted_hat_trace(design, w):
+    """Sum the row leverages of the weighted design against the same weights."""
+    weighted = np.sqrt(w)[:, None] * design
+    u, singular, _ = np.linalg.svd(weighted, full_matrices=False)
+    tol = singular[0] * max(weighted.shape) * np.finfo(float).eps
+    keep = singular > tol
+    if np.count_nonzero(keep) < weighted.shape[1]:
+        # Preserve the truncated SVD projector for redundant or wide designs.
+        basis = u[:, keep]
+    else:
+        # For full column rank the column space determines the projector. Build its
+        # basis in factor order so last-bit changes in LAPACK's singular vectors
+        # cannot change a repeated fit. Two passes of classical Gram-Schmidt
+        # restore orthogonality when columns are nearly collinear.
+        basis = weighted
+        basis /= np.max(np.abs(basis), axis=0)
+        for i, column in enumerate(basis.T):
+            previous = basis[:, :i]
+            for _ in range(2):
+                coefficients = np.einsum("ij,i->j", previous, column)
+                column -= np.einsum("ij,j->i", previous, coefficients)
+            column /= np.sqrt(np.sum(np.square(column)))
+    leverage = np.square(basis).sum(axis=1)
+    return np.sum(w * leverage)
+
+
 def _fit_variances(x, y, beta, span, demean, short, *, centred_residuals=False):
     """Estimate variances on original rows, after exclusions and warm-up.
 
     For covariance assembly, deduct only the fitted mean on the residual
     rows. The default instead accounts for all fitted coefficients.
-    The weighted design's left singular vectors span its estimable columns.
-    Their squared row norms are the leverages, so weighting them once more
-    gives the trace correction even for redundant or saturated designs.
+    The weighted hat trace counts only the estimable columns of the design.
     """
     t, n = y.shape
     weights = np.ones(t)
@@ -69,13 +93,21 @@ def _fit_variances(x, y, beta, span, demean, short, *, centred_residuals=False):
         w = weights[use]
         mass = w.sum()
         design = x[np.ix_(use, active)]
-        errors = y[use, j] - design @ loadings[active]
-        if demean:
-            errors -= w @ errors / mass
+        if centred_residuals or span is None:
+            errors = y[use, j] - design @ loadings[active]
+            if demean:
+                errors -= w @ errors / mass
+            rss = w @ np.square(errors)
+        else:
+            # Use fixed-order contractions for the EW hat-trace numerator as well.
+            errors = y[use, j] - np.einsum("ij,j->i", design, loadings[active])
+            if demean:
+                errors -= np.sum(w * errors) / mass
+            rss = np.sum(w * np.square(errors))
         if centred_residuals:
             divisor = mass - w @ w / mass if demean else mass
             if (not demean or len(w) >= 2) and divisor > 0:
-                residual_var[j] = w @ np.square(errors) / divisor
+                residual_var[j] = rss / divisor
             continue
         if demean:
             design = np.column_stack((np.ones(len(w)), design))
@@ -85,16 +117,12 @@ def _fit_variances(x, y, beta, span, demean, short, *, centred_residuals=False):
             # on the boundary without a spurious floor from round-off.
             h = np.linalg.matrix_rank(design)
         elif design.shape[1]:
-            weighted = np.sqrt(w)[:, None] * design
-            u, singular, _ = np.linalg.svd(weighted, full_matrices=False)
-            tol = singular[0] * max(weighted.shape) * np.finfo(float).eps
-            leverage = np.square(u[:, singular > tol]).sum(axis=1)
-            h = w @ leverage
+            h = _weighted_hat_trace(design, w)
         divisor = mass - h
         floor = mass / len(w)
         if divisor < floor:
             floored += 1
-        residual_var[j] = w @ np.square(errors) / max(divisor, floor)
+        residual_var[j] = rss / max(divisor, floor)
     return residual_var, response_var, floored
 
 

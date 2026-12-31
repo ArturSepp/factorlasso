@@ -36,6 +36,44 @@ def test_methods_share_the_same_fit_and_raw_diagnostics():
             assert not np.array_equal(result.residual_var, base.estimation_result_.residual_var)
 
 
+def test_full_rank_weighted_hat_trace_is_independent_of_svd_roundoff(monkeypatch):
+    """Vary the decomposition order while keeping observations, weights and fit fixed."""
+    from factorlasso.linear_model._state import _fit_variances
+
+    x, y = _panel()
+    beta = LassoModel(span=12, reg_lambda=0.1).fit(x, y).estimation_result_.estimated_beta
+    args = x.to_numpy(), y.to_numpy(), beta, 12, True, np.zeros(2, dtype=bool)
+    expected, response, floored = _fit_variances(*args)
+    assert np.isfinite(expected).all()
+    svd = np.linalg.svd
+
+    # P A = U S V' implies A = (P' U) S V'. Undo the permutation of the left
+    # vectors so only the factorisation's floating-point evaluation order changes.
+    def shifted_svd(a, *args, **kwargs):
+        u, s, vt = svd(np.roll(a, shift, axis=0), *args, **kwargs)
+        return np.roll(u, -shift, axis=0), s, vt
+
+    monkeypatch.setattr(np.linalg, "svd", shifted_svd)
+    for shift in range(1, 9):
+        actual, other_response, other_floored = _fit_variances(*args)
+        np.testing.assert_array_equal(actual, expected)
+        np.testing.assert_array_equal(other_response, response)
+        assert other_floored == floored == 0
+
+
+@pytest.mark.parametrize("rows", [3, 48])
+def test_weighted_hat_trace_with_redundant_columns_matches_projector(rows):
+    from factorlasso.linear_model._state import _weighted_hat_trace
+
+    x = _panel()[0].to_numpy()[:rows]
+    design = np.column_stack((np.ones(rows), x, x[:, 0]))
+    w = (1 - 2 / 13) ** np.arange(rows - 1, -1, -1)
+    weighted = np.sqrt(w[:, None]) * design
+    projector = weighted @ np.linalg.pinv(weighted, rcond=max(weighted.shape) * np.finfo(float).eps)
+    expected = np.trace(w[:, None] * projector)
+    np.testing.assert_allclose(_weighted_hat_trace(design, w), expected, rtol=1e-13, atol=0)
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [{"edf_draws": 1}, {"edf_draws": 2.5}, {"edf_seed": -1},
