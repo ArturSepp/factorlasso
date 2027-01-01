@@ -136,6 +136,7 @@ select = ["E", "F", "W"]
 extend-select = ["TID251", "TID253", "ICN"]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
+"vol_trading_strats".msg = "Run option strategy backtests in VolTradingStrats or in a downstream application."
 # A1: factorlasso is a leaf. It must never import qis -- the small dependency surface
 # (numpy, pandas, scipy, cvxpy, openpyxl) is a JSS submission constraint, not a preference.
 "qis".msg = "A1/JSS: factorlasso must never import qis; the dependency surface is a JSS constraint."
